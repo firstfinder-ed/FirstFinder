@@ -13,7 +13,7 @@ PLUGIN_DIR = Path(__file__).resolve().parent.parent  # dossier du plugin (celui 
 PLUGIN_NAME = "FirstFinder"
 
 
-VERSION = "1.2.5"
+VERSION = "1.2.6"
 
 
 __version__ = VERSION

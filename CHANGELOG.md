@@ -1,5 +1,11 @@
 # Changements de FirstFinder
 
+## 1.2.6 — 2026-12-15
+
+- Menu du mode d'itinéraire (Auto, Rapide, Économique, Neutrons, FSD surchargé) : la coche
+  est maintenant écrite après le libellé. Sous Windows, avec une mise à l'échelle de l'écran
+  au-dessus de 100 %, la coche de Tk recouvrait la première lettre.
+
 ## 1.2.5 — 2026-12-15
 
 - Saut auto : quand le jeu ne trouve pas une étape de l'itinéraire, elle est remplacée par un

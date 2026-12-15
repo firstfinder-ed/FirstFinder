@@ -98,14 +98,16 @@ def _popup(btn, menu) -> None:
 def _mode_menu(btn) -> None:
     from .itineraire import route_mode
     menu = tk.Menu(btn, tearoff=0)
-    _vars["mode"] = tk.StringVar(value=route_mode())
+    # 1.2.6 : coche ecrite apres le libelle (la coche native de Tk recouvrait la premiere
+    # lettre sous Windows avec une mise a l'echelle de l'ecran au-dessus de 100 %)
+    current = route_mode()
     for code, text in MODES:
-        menu.add_radiobutton(label=text, value=code, variable=_vars["mode"],
-                             command=lambda c=code: _set_mode(c))
+        menu.add_command(label=text + ("  ✔" if code == current else ""),
+                         command=lambda c=code: _set_mode(c))
     menu.add_separator()
-    _vars["super"] = tk.IntVar(value=_setting_int(K_ROUTE_SUPER, 0))
-    menu.add_checkbutton(label=_L('FSD supercharged at start'), variable=_vars["super"],
-                         command=lambda: _toggle(K_ROUTE_SUPER, 0))
+    sup = _setting_int(K_ROUTE_SUPER, 0)
+    menu.add_command(label=_L('FSD supercharged at start') + ("  ✔" if sup else ""),
+                     command=lambda: _toggle(K_ROUTE_SUPER, 0))
     _popup(btn, menu)
 
 
