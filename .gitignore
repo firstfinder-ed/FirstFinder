@@ -1,0 +1,14 @@
+# Données locales du joueur et fichiers de travail : jamais publiés
+donnees/
+__pycache__/
+*.pyc
+*.avant-*
+apercus/
+Capture/
+_release/
+_transfert/
+_a_supprimer/
+_publication/
+tmp_*.json
+CLAUDE.md
+.ruff_cache/
