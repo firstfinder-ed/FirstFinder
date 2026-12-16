@@ -719,6 +719,10 @@ class _NativeOverlay:
         if not (forced or (_setting_int(K_OVERLAY, 1) and _overlay_allowed())):
             self.hide()
             return
+        gal = _gal_hold()
+        if gal and not forced and not _mods_down():
+            self.hide()  # 1.2.7 : carte galactique, rien tant qu'aucune touche de depliage n'est tenue
+            return
         data = _folded(S.last_sections)
         if not data["notes"] and not data["sections"]:
             self.hide()
@@ -731,15 +735,16 @@ class _NativeOverlay:
         below = bool(_setting_int(K_DETAIL_BELOW, 0))
         maxw = _lay(K_MAXW, 0)
         cardw = max(0, min(1200, _setting_int(K_CARDW, 460)))
-        horiz = bool(_lay(K_HORIZ, 1))
+        horiz = bool(_lay(K_HORIZ, 1)) and not gal  # carte galactique : toujours empilees
         mode = "h" if horiz else "v"
         offsets = {
-            b: (_lay(K_BLK[(mode, b, "x")], 0), _lay(K_BLK[(mode, b, "y")], 0)) for b in BLOCKS
+            b: (0, 0) if gal else (_lay(K_BLK[(mode, b, "x")], 0), _lay(K_BLK[(mode, b, "y")], 0))
+            for b in BLOCKS
         }
         sig = (
             repr(data), scale, alpha, _pal("accent"), _pal("around"), _pal("route"),
             _pal("undisc"), _pal("partial"), pady, below, maxw, horiz, cardw,
-            tuple(sorted(offsets.items())),
+            tuple(sorted(offsets.items())), gal,
         )
         if S.native_dirty or sig != self.sig:
             fonts = self._fonts(scale)
@@ -761,7 +766,12 @@ class _NativeOverlay:
         rect = _game_rect()
         left, top = (rect[0], rect[1]) if rect else (0, 0)
         game_w = (rect[2] - rect[0]) if rect else self.win.winfo_screenwidth()
-        if horiz:
+        if gal:
+            # 1.2.7 : a gauche, juste a droite de la colonne d'icones de la carte du jeu
+            game_h = (rect[3] - rect[1]) if rect else self.win.winfo_screenheight()
+            x = left + int(game_w * GAL_LEFT) + self.origin[0]
+            y = top + int(game_h * GAL_TOP) + self.origin[1]
+        elif horiz:
             align = _lay(K_HALIGN, 1)
             pivot = getattr(self, "pivot_w", 0)
             if align == 1 and pivot:
@@ -898,6 +908,16 @@ class _Banner:
 
 
 BANNER = _Banner()
+
+
+GAL_LEFT, GAL_TOP = 0.05, 0.12  # 1.2.7 : position des bandeaux dans la carte galactique (part de l'ecran)
+
+
+def _gal_hold() -> bool:
+    """1.2.7 : carte galactique ouverte et option « bandeaux a gauche, touche tenue » cochee."""
+    from .constants import K_GAL_HOLD
+    from .overlay import _where
+    return _where() == "gal" and bool(_setting_int(K_GAL_HOLD, 1))
 
 
 def _mods_down() -> bool:

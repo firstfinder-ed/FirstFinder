@@ -63,6 +63,8 @@ PLOT_WAIT_S = 150          # attente maximale du calcul Spansh
 POLL_S = 3.0               # intervalle entre deux interrogations du resultat
 REFUEL_MARGIN = 1.15       # on refait le plein si le carburant ne couvre pas 115 % du besoin
 SEARCH_SIZE = 200          # systemes demandes a Spansh autour de chaque saut
+SCOOP_SEARCH_SIZE = 100    # 1.2.7 : plein necessaire, systemes les plus proches (tri par distance)
+_SCOOP_CACHE: dict[tuple, tuple[float, list]] = {}
 TRY_PER_JUMP = 12          # candidats essayes (simulation) par saut
 ROUTES_DIR = "itineraires"
 ACTIVE_FILE = "actif.json"
@@ -70,6 +72,7 @@ SHIP_FILE = "vaisseau_fsd.json"
 
 _FSD: dict[str, Any] | None = None
 _GEN = 0                   # change a chaque nouvel itineraire : les anciens fils s'arretent
+_PLOT_GEN = 0              # 1.2.7 : change a chaque calcul demande ; un calcul perime est jete
 _LOCK = threading.Lock()
 
 
@@ -324,7 +327,12 @@ def _safe(name: str) -> str:
 
 
 def save(itin: dict[str, Any]) -> None:
-    """Enregistre l'itineraire (meme fichier a chaque mise a jour) et le marque actif."""
+    """Enregistre l'itineraire (meme fichier a chaque mise a jour) et le marque actif.
+
+    1.2.7 (cas de l'auteur, 2026-12-15) : seul l'itineraire en cours (S.itin) est marque actif.
+    Un fil de remplacements encore au travail sur un ANCIEN itineraire (trajet Auto) finissait
+    son etape apres le calcul d'une autoroute a neutrons et remettait l'ancien trajet dans
+    actif.json ; a la relance d'EDMC, c'est lui qui etait recharge puis recalcule en mode Auto."""
     if not itin.get("file"):
         stamp = time.strftime("%Y%m%d-%H%M%S")
         itin["file"] = f"{stamp}_{_safe(itin['dest']['name'])}.json"
@@ -332,7 +340,11 @@ def save(itin: dict[str, Any]) -> None:
     try:
         folder = _routes_dir()
         (folder / itin["file"]).write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
-        (folder / ACTIVE_FILE).write_text(json.dumps({"file": itin["file"]}), encoding="utf-8")
+        with _LOCK:  # meme verrou que _activate / clear : pas de changement d'itineraire entre-temps
+            if S.itin is itin:
+                (folder / ACTIVE_FILE).write_text(json.dumps({"file": itin["file"]}), encoding="utf-8")
+            else:
+                logger.debug(f"Itineraire {itin['file']} enregistre sans etre marque actif (remplace)")
     except Exception as ex:
         logger.warning(f"Itineraire non enregistre : {ex}")
 
@@ -393,9 +405,10 @@ def load_active() -> None:
 
 
 def clear() -> None:
-    global _GEN
+    global _GEN, _PLOT_GEN
     with _LOCK:
         _GEN += 1
+        _PLOT_GEN += 1  # 1.2.7 : un calcul encore en cours ne remet pas l'itineraire efface
         S.itin = None
     try:
         (_routes_dir() / ACTIVE_FILE).unlink()
@@ -610,6 +623,7 @@ def target_next(delay: float | None = None, patience: float = 60) -> None:
             S.toast = (_L('FUEL: {v1} is not scoopable, you would arrive with {v2} t. Target a K G B F O A M star.').format(v1=nxt['name'], v2='?' if left is None else f'{left:.1f}'),
                        time.time() + 30)
             _notify()
+            _scoop_hint(nxt["name"], left)
             return
     from . import autotarget
     args = _voyage_args(nxt) or _boxel_args(nxt)
@@ -981,6 +995,12 @@ def replot_after_restart() -> None:
         # enregistre ne s'en sert pas (1re etape a 44 al) -> nouveau calcul avec le saut x4
         logger.info(f"Relance d'EDMC : FSD surcharge dans {S.current}, recalcul avec le 1er saut x4")
         idx = -1
+    if (idx >= 0 and it.get("source") == "autoroute"
+            and str(jumps[idx].get("name") or "").lower() == S.current.lower()):
+        # 1.2.7 : autoroute a neutrons = etapes de plusieurs sauts, sans simulation du carburant :
+        # pas de test « trop juste », le trajet enregistre (mode Neutrons) est garde
+        logger.info(f"Relance d'EDMC : toujours dans {S.current}, autoroute enregistree gardee")
+        return
     if idx >= 0 and str(jumps[idx].get("name") or "").lower() == S.current.lower():
         # sauf si le trajet enregistre passe trop bas en carburant (calcule avant la securite
         # de la 0.56.0) : moins de 2 sauts complets a l'arrivee d'une etape
@@ -1131,6 +1151,11 @@ def plot(
 ) -> None:
     """Demande a Spansh le trajet depuis le systeme actuel (fil separe). highway : autoroute a
     neutrons (None : automatique selon la distance et les reglages)."""
+    global _PLOT_GEN, _RESTART_REPLOT
+    # 1.2.7 (cas de l'auteur, 2026-12-15) : tout nouveau calcul rend les precedents perimes et
+    # annule le recalcul prevu a la relance d'EDMC. Avant, le recalcul Auto de la relance (lent)
+    # finissait apres l'autoroute a neutrons demandee par l'auteur et la remplacait.
+    _RESTART_REPLOT = False
     if not _setting_int(K_ROUTE_SPANSH, 1):
         return
     if not S.current:
@@ -1160,8 +1185,11 @@ def plot(
     S.dest_msg = _L('Plotting the route to {name} ({kind})…').format(name=dest_name, kind=kind)
     S.plot_busy = dest_name  # 1.1.28 (demande de l'auteur) : « Calcul en cours… » aussi en jeu
     _notify()
+    with _LOCK:
+        _PLOT_GEN += 1
+        gen = _PLOT_GEN
     threading.Thread(
-        target=_plot_worker, args=(S.current, dest_name, dest_xyz, dict(S.fsd_model), opts),
+        target=_plot_worker, args=(S.current, dest_name, dest_xyz, dict(S.fsd_model), opts, gen),
         name=f"{PLUGIN_NAME}-itineraire", daemon=True,
     ).start()
 
@@ -1248,8 +1276,13 @@ def _highway_jumps(result: dict[str, Any], reach: float = 0.0) -> list[dict[str,
     return jumps
 
 
-def _plot_worker(src: str, dst: str, dst_xyz, m: dict[str, Any], opts: dict[str, Any]) -> None:
+def _plot_worker(src: str, dst: str, dst_xyz, m: dict[str, Any], opts: dict[str, Any],
+                 gen: int | None = None) -> None:
     from .net import _new_session
+
+    def stale() -> bool:
+        # 1.2.7 : un calcul plus recent a ete demande (ou l'itineraire efface) : resultat jete
+        return gen is not None and gen != _PLOT_GEN
     highway = bool(opts.get("autoroute"))
     try:
         session = _new_session()
@@ -1305,13 +1338,18 @@ def _plot_worker(src: str, dst: str, dst_xyz, m: dict[str, Any], opts: dict[str,
         if not highway and _boosted_here(jumps[0]["name"]):
             jumps[0]["boosted"] = True  # 1.1.36 : 1er saut calcule avec le FSD surcharge
         dest = {"name": jumps[-1]["name"], "xyz": jumps[-1]["xyz"]}
+        if stale():
+            logger.info(f"Itineraire vers {dst} ({'autoroute' if highway else 'spansh'}) jete : "
+                        "un calcul plus recent a ete demande")
+            return
         _new_itinerary("autoroute" if highway else "spansh", dest, jumps, opts, m)
     except Exception as ex:
         logger.debug("Itineraire Spansh impossible", exc_info=ex)
-        S.dest_msg = _L('Spansh route impossible: {v1} (previous plot used)').format(v1=str(ex)[:90])
-        _notify()
+        if not stale():
+            S.dest_msg = _L('Spansh route impossible: {v1} (previous plot used)').format(v1=str(ex)[:90])
+            _notify()
     finally:
-        if S.plot_busy == dst:
+        if not stale() and S.plot_busy == dst:
             S.plot_busy = ""
         _notify()
 
@@ -1455,8 +1493,83 @@ def _search_net(session, center, radius: float) -> list[dict[str, Any]]:
     }
     resp = session.post(SPANSH_SEARCH_URL, json=payload, timeout=30)
     resp.raise_for_status()
+    return _search_nodes((resp.json() or {}).get("results") or [])
+
+
+def _scoop_search(session, center, radius: float) -> list[dict[str, Any]]:
+    """1.2.7 (panne evitee de justesse par l'auteur, Thaileia, 2026-12-15) : etoiles
+    ravitaillables pour un plein. La recherche habituelle est triee par valeur estimee
+    croissante : dans une zone dense, sa page ne contient que des naines brunes peu connues et
+    les etoiles M ou K connues (a 7-13 al) n'y figuraient pas. Ici : une petite requete triee
+    par distance, seulement quand un plein est necessaire, gardee 10 min."""
+    key = (round(center[0], 1), round(center[1], 1), round(center[2], 1), round(radius, 1))
+    hit = _SCOOP_CACHE.get(key)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    payload = {
+        "filters": {"distance": {"min": "0", "max": str(round(radius, 2))}},
+        "sort": [{"distance": {"direction": "asc"}}],
+        "size": SCOOP_SEARCH_SIZE, "page": 0,
+        "reference_coords": {"x": center[0], "y": center[1], "z": center[2]},
+    }
+    resp = session.post(SPANSH_SEARCH_URL, json=payload, timeout=30)
+    resp.raise_for_status()
+    out = [n for n in _search_nodes((resp.json() or {}).get("results") or []) if n["scoop"]]
+    if len(_SCOOP_CACHE) > 100:
+        _SCOOP_CACHE.clear()
+    _SCOOP_CACHE[key] = (time.time(), out)
+    return out
+
+
+_HINT_DONE = ""  # systeme ou l'etoile ravitaillable la plus proche a deja ete cherchee
+
+
+def _scoop_hint(blocked: str, left: float | None) -> None:
+    """1.2.7 (cas de l'auteur, Thaileia WQ-H a23-6, 2026-12-15) : le saut auto refuse une etape
+    non ravitaillable faute de carburant ; on cherche (une fois par systeme, en arriere-plan)
+    l'etoile ravitaillable la plus proche a portee du carburant actuel, et on la nomme."""
+    global _HINT_DONE
+    here, pos, m, fuel = S.current or "", S.pos, S.fsd_model, S.fuel_level
+    if not here or not pos or not m or fuel is None or _HINT_DONE == here:
+        return
+    _HINT_DONE = here
+
+    def work() -> None:
+        from .net import _new_session
+        try:
+            rng = full_range(m, fuel, S.cargo or 0)
+            # portee d'un saut avec le carburant restant (moins qu'un saut complet possible)
+            reach = rng if fuel >= m["maxfuel"] else rng * (max(fuel, 0.0) / m["maxfuel"]) ** (1 / m["power"])
+            reach = min(reach * 0.97, rng)
+            if reach < 1:
+                return
+            stars = [c for c in _scoop_search(_new_session(), pos, reach)
+                     if c["name"].lower() != here.lower() and math.dist(pos, c["xyz"]) <= reach]
+            if S.current != here:
+                return
+            if not stars:
+                logger.warning(f"Saut auto : aucune etoile ravitaillable connue a {reach:.0f} al de {here}")
+                return
+            best = min(stars, key=lambda c: math.dist(pos, c["xyz"]))
+            d = math.dist(pos, best["xyz"])
+            logger.info(f"Saut auto : etoile ravitaillable la plus proche de {here} : {best['name']} "
+                        f"({best.get('star')}, {d:.1f} al)")
+            S.toast = (_L('FUEL: {v1} is not scoopable, you would arrive with {v2} t. Nearest scoopable star: {v3} (class {v4}, {v5} ly).').format(
+                v1=blocked, v2='?' if left is None else f'{left:.1f}', v3=best["name"],
+                v4=best.get("star") or "?", v5=f"{d:.1f}"), time.time() + 60)
+            if S.itin:
+                S.itin["msg"] = _L('nearest scoopable star: {v1} ({v2} ly)').format(v1=best["name"], v2=f"{d:.1f}")
+            _notify()
+        except Exception as ex:
+            logger.debug("Etoile ravitaillable la plus proche introuvable", exc_info=ex)
+
+    threading.Thread(target=work, name=f"{PLUGIN_NAME}-plein", daemon=True).start()
+
+
+def _search_nodes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Resultats de recherche Spansh -> candidats (nom, position, etat, etoile)."""
     out = []
-    for item in (resp.json() or {}).get("results") or []:
+    for item in items:
         if not item.get("name") or item.get("x") is None:
             continue
         star = _star_of(item)
@@ -1538,7 +1651,7 @@ def _fuel_profile(m: dict[str, Any], jumps: list[dict[str, Any]], start: int, fu
 def _pick(
     session, a: dict[str, Any], b: dict[str, Any], reach: float, jumps: list[dict[str, Any]],
     skip: set[str], scoop_only: bool, need_scoop: bool = False, orig_kind: str | None = None,
-    boxels: bool = True,
+    boxels: bool = True, refuel: bool = False,
 ) -> list[dict[str, Any]]:
     """Candidats (non decouverts puis partiels) a portee de a et de b, du meilleur au moins bon.
     scoop_only (option « que des ravitaillables ») : seulement des etoiles ravitaillables, et une
@@ -1554,6 +1667,11 @@ def _pick(
     names = {j["name"].lower() for j in jumps}
     limit = _RANK_ALL.get(orig_kind, 99) if orig_kind else 99
     found = _search(session, zone[0], zone[1])
+    if refuel:
+        # 1.2.7 : plein necessaire : aussi les etoiles ravitaillables les plus proches
+        have = {c["name"].lower() for c in found}
+        found = found + [c for c in _scoop_search(session, zone[0], zone[1])
+                         if c["name"].lower() not in have]
     cands = [
         c for c in found
         if c["kind"] in rank and _RANK_ALL[c["kind"]] < limit and c["name"].lower() not in names
@@ -1739,7 +1857,7 @@ def _subst_worker(it: dict[str, Any], gen: int) -> None:
                 if isinstance(low, (int, float)) and low < 2 * m["maxfuel"]:
                     r_prev = reach * (m["mult"] if _boosts(neutron, jumps[i - 1]) else 1)
                     for c in _pick(session, jumps[i - 1], jumps[i + 1], min(r_prev, reach), jumps, skip,
-                                   True, boxels=False):
+                                   True, boxels=False, refuel=True):
                         trial = [dict(j) for j in jumps]
                         trial[i] = dict(c, refuel=False, fuel=None, orig=node["name"], seen=True,
                                         reserve=True)
@@ -1788,7 +1906,7 @@ def _subst_worker(it: dict[str, Any], gen: int) -> None:
                 if low_i is None or low_i < 2 * m["maxfuel"]:
                     r_prev = reach * (m["mult"] if _boosts(neutron, jumps[i - 1]) else 1)
                     for c in _pick(session, jumps[i - 1], jumps[i], min(r_prev, reach), jumps,
-                                   skip, True, boxels=False):
+                                   skip, True, boxels=False, refuel=True):
                         trial = [dict(j) for j in jumps]
                         trial.insert(i, dict(c, refuel=False, fuel=None, orig="", inserted=True,
                                              seen=True, skip_to=jumps[i]["name"], refuel_stop=True))

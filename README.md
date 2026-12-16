@@ -158,9 +158,10 @@ No other plugin is required. EDMCModernOverlay (or EDMCOverlay) is only used by 
 <td valign="top">
 File > Settings > FirstFinder. <b>Simple mode</b> keeps the essentials:<br><br>
 <b>What you look for</b>: undiscovered systems, unmapped biology, signals on unvisited planets, rings.<br>
-<b>In-game display</b>: side by side at the top or stacked on the left, text size.<br>
+<b>In-game display</b>: side by side at the top or stacked on the left, text size. In the galaxy map the cards stay hidden so they do not cover the map icons: hold Ctrl, Alt or Shift to see them, on the left.<br>
 <b>Cards shown</b>: each card can be turned off.<br>
 <b>Route</b>: how many detours, scoopable stars only, copy the next system on arrival.<br>
+<b>Accepted stars</b> (Advanced > Route): the star classes kept for the bubble, guessed boxels (Alt+1), detours and auto jump. A system found with a refused star is skipped and the next name is tried. In brown dwarf zones, tick L, T and Y, or Alt+1 finds nothing.<br>
 <b>Sounds</b> and the <b>shortcuts</b> to know.<br><br>
 <b>Advanced</b> shows everything else, sorted by topic, and the full help.
 </td>

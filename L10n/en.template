@@ -1270,3 +1270,12 @@
 
 /* 1.2.5 */
 "{name} not found by the game: replaced by {new}, auto jump continues" = "{name} not found by the game: replaced by {new}, auto jump continues";
+"FUEL: {v1} is not scoopable, you would arrive with {v2} t. Nearest scoopable star: {v3} (class {v4}, {v5} ly)." = "FUEL: {v1} is not scoopable, you would arrive with {v2} t. Nearest scoopable star: {v3} (class {v4}, {v5} ly).";
+"nearest scoopable star: {v1} ({v2} ly)" = "nearest scoopable star: {v1} ({v2} ly)";
+"    Alt+1 (boxel search): a system the game finds but whose star is refused" = "    Alt+1 (boxel search): a system the game finds but whose star is refused";
+"    is skipped and the next name is tried. In brown dwarf zones (L, T, Y)," = "    is skipped and the next name is tried. In brown dwarf zones (L, T, Y),";
+"    tick them in Advanced > Route > Accepted stars, or Alt+1 finds nothing." = "    tick them in Advanced > Route > Accepted stars, or Alt+1 finds nothing.";
+"Galaxy map: cards on the left, only while holding the unfold keys" = "Galaxy map: cards on the left, only while holding the unfold keys";
+"The cards no longer hide the galaxy map icons: nothing is shown until you hold Ctrl, Alt or Shift (Overlay > Text, keys that unfold). Takes priority over the box above." = "The cards no longer hide the galaxy map icons: nothing is shown until you hold Ctrl, Alt or Shift (Overlay > Text, keys that unfold). Takes priority over the box above.";
+"  • Galaxy map: the cards stay hidden so they do not cover the map icons." = "  • Galaxy map: the cards stay hidden so they do not cover the map icons.";
+"    Hold Ctrl, Alt or Shift: they appear, unfolded, on the left. Release: they go." = "    Hold Ctrl, Alt or Shift: they appear, unfolded, on the left. Release: they go.";

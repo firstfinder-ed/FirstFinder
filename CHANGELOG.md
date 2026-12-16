@@ -1,5 +1,36 @@
 # Changements de FirstFinder
 
+## 1.2.7 — 2026-12-15
+
+- Itinéraire en mode Neutrons : il pouvait être remplacé par l'ancien trajet Auto. Quand on
+  recalculait un itinéraire pendant que l'ancien était encore examiné en arrière-plan, l'ancien
+  était réenregistré comme itinéraire en cours ; à la relance d'EDMC, c'est lui qui revenait,
+  sans étoiles à neutrons et avec beaucoup plus de sauts. Seul l'itinéraire en cours est
+  désormais enregistré comme actif.
+- Relance d'EDMC : une autoroute à neutrons enregistrée est gardée telle quelle quand le
+  vaisseau n'a pas bougé (plus de faux « trop juste en carburant », ce mode ne simule pas le
+  carburant).
+- Calcul d'itinéraire : un calcul terminé après un calcul plus récent est désormais jeté. À la
+  relance d'EDMC, le recalcul automatique de l'ancien trajet (lent) finissait après le calcul en
+  mode Neutrons demandé ensuite et le remplaçait. Un calcul demandé, ou le bouton ✕, annule
+  aussi le recalcul prévu à la relance.
+- Carburant : la recherche d'un plein sur le trajet ne voyait pas les étoiles ravitaillables
+  connues proches dans les zones denses (sa page de résultats ne contenait que des naines
+  brunes). Une petite recherche par distance s'y ajoute, seulement quand un plein est
+  nécessaire.
+- Saut auto arrêté faute de carburant : le message donne l'étoile ravitaillable la plus
+  proche à portée du carburant restant (nom, classe, distance).
+- Alt+1 (recherche de boxels, carte galactique ouverte) : quand le jeu ne connaît pas un nom
+  deviné, aucune touche « à l'aveugle » n'est plus envoyée. Avant, la validation par les icônes
+  (Droite ×2, Bas ×8, Valider) partait dans les panneaux de droite, dont celui du vaisseau, et
+  y cliquait ; le nom suivant était ensuite tapé dans une carte dérangée. La recherche de
+  boxels valide seulement par un appui long, et s'arrête si la carte se ferme au lieu de la
+  rouvrir. Après un nom sans réponse du jeu, plus d'appui sur Retour (il fermait la carte).
+- Carte galactique (nouvelle option, cochée par défaut) : les bandeaux sont cachés pour ne plus
+  couvrir les icônes de la carte ; tant qu'une touche qui déplie l'overlay est tenue (Ctrl, Alt,
+  Maj), ils apparaissent dépliés, empilés à gauche. Réglages : mode Simple (Affichage en jeu)
+  et Avancé > Overlay > Général.
+
 ## 1.2.6 — 2026-12-15
 
 - Menu du mode d'itinéraire (Auto, Rapide, Économique, Neutrons, FSD surchargé) : la coche

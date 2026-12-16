@@ -834,6 +834,8 @@ def _build_prefs(parent) -> tk.Frame:
     t.check(_L('In the SRV'), "ovl_srv")
     t.check(_L('On foot (Odyssey)'), "ovl_foot")
     t.check(_L('Show in the galaxy map'), "ovl_gal")
+    t.check(_L('Galaxy map: cards on the left, only while holding the unfold keys'), "gal_hold",
+            tip=_L('The cards no longer hide the galaxy map icons: nothing is shown until you hold Ctrl, Alt or Shift (Overlay > Text, keys that unfold). Takes priority over the box above.'))
     t.check(_L('Show in the system map'), "ovl_sys")
     t.note(
         _L('Visible only in the cockpit itself, game in the foreground: hidden in panels,\nstation services and as soon as another window is active. Game in borderless window.')
@@ -1363,6 +1365,8 @@ def _build_simple(frame, open_help) -> None:
     fold = [_L("Shift") if k.strip().lower() == "maj" else k for k in fold]  # affichage seulement
     keys = ", ".join(fold[:-1]) + _L(" or ") + fold[-1] if len(fold) > 1 else (fold[0] if fold else "Ctrl")
     t.help(_L('Hold {keys} to see the full details in the game.').format(keys=keys))
+    t.check(_L('Galaxy map: cards on the left, only while holding the unfold keys'), "gal_hold",
+            parent="overlay")
     t.title(_L('Banners shown'))
     _banners_block(t, parent="overlay")
 

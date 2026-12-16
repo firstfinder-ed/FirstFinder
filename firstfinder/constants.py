@@ -13,7 +13,7 @@ PLUGIN_DIR = Path(__file__).resolve().parent.parent  # dossier du plugin (celui 
 PLUGIN_NAME = "FirstFinder"
 
 
-VERSION = "1.2.6"
+VERSION = "1.2.7"
 
 
 __version__ = VERSION
@@ -642,6 +642,9 @@ K_HALIGN = "firstfinder_halign"
 
 
 K_OVL_GAL = "firstfinder_ovl_gal"
+# 1.2.7 (souhait de l'auteur) : carte galactique : bandeaux caches, visibles a gauche seulement
+# tant qu'une touche de depliage (K_FOLD_KEYS) est tenue ; prioritaire sur K_OVL_GAL
+K_GAL_HOLD = "firstfinder_gal_hold"
 
 
 K_OVL_SYS = "firstfinder_ovl_sys"
@@ -1061,7 +1064,7 @@ _INT_SETTINGS: list[tuple[str, str, int, int]] = [
     (K_NX, "nx", -3000, 10000), (K_NY, "ny", 0, 10000),
     (K_PADY, "pady", 0, 40), (K_HONK, "honk", 0, 1), (K_HONKHOLD, "honkhold", 1, 10),
     (K_HONKDELAY, "honkdelay", 0, 30), (K_MAXW, "maxw", 0, 900), (K_CARDW, "cardw", 0, 1200), (K_O_BANNER, "o_banner", 0, 1), (K_FSS_SPECTRE, "fss_spectre", 0, 1), (K_FSS_AUTO, "fss_auto", 0, 1), (K_SND_BIO, "snd_bio", 0, 1), (K_SND_WORLD, "snd_world", 0, 1), (K_SND_VOL, "snd_vol", 0, 100), (K_O_FOLD, "o_fold", 0, 1), (K_HORIZ, "horiz", 0, 1),
-    (K_HALIGN, "halign", 0, 2), (K_OVL_GAL, "ovl_gal", 0, 1), (K_OVL_SYS, "ovl_sys", 0, 1), (K_HERE_COMPACT, "here_compact", 0, 1),
+    (K_HALIGN, "halign", 0, 2), (K_OVL_GAL, "ovl_gal", 0, 1), (K_GAL_HOLD, "gal_hold", 0, 1), (K_OVL_SYS, "ovl_sys", 0, 1), (K_HERE_COMPACT, "here_compact", 0, 1),
     (K_BIO_SHIP, "bio_ship", 0, 1), (K_BIO_SRV, "bio_srv", 0, 1), (K_BIO_FOOT, "bio_foot", 0, 1),
     (K_BIO_SYS, "bio_sys", 0, 1), (K_BIO_GAL, "bio_gal", 0, 1), (K_BIO_SAA, "bio_saa", 0, 1),
     (K_RADAR_SHIP, "radar_ship", 0, 1), (K_RADAR_SRV, "radar_srv", 0, 1), (K_RADAR_FOOT, "radar_foot", 0, 1),
@@ -1096,7 +1099,7 @@ _INT_DEFAULTS: dict[str, int] = {
     K_NUMPAD: 0, K_MINSCORE: 45, K_DETOUR: 40, K_STOPS: 8, K_BOXEL: 0, K_MAXGAPS: 6,
     K_CHAIN: 4, K_BOXELROUTE: 1, K_NEUTRON: 0, K_AUTOPASTE: 1, K_PASTEENTER: 1,
     K_PASTEMODE: 0, K_VERIFY: 1, K_VERIFYMAX: 12, K_ROUTE: 1, K_ROUTESCAN: 1, K_OVL_MAPS: 0, K_NATIVE: 1, K_OVSCALE: 100,
-    K_OVALPHA: 92, K_NX: 24, K_NY: 380, K_PADY: 0, K_HONK: 0, K_HONKHOLD: 5, K_HONKDELAY: 4, K_MAXW: 0, K_CARDW: 460, K_O_BANNER: 1, K_FSS_SPECTRE: 1, K_FSS_AUTO: 1, K_SND_BIO: 1, K_HK_TARGET: 1, K_SND_WORLD: 1, K_SND_VOL: 60, K_O_FOLD: 1, K_HORIZ: 1, K_HALIGN: 1, K_OVL_GAL: 0, K_OVL_SYS: 0, K_HERE_COMPACT: 1, K_BIO_SHIP: 0, K_BIO_SRV: 1, K_BIO_FOOT: 1, K_BIO_SYS: 1, K_BIO_GAL: 0, K_BIO_SAA: 1, K_RADAR_SHIP: 1, K_RADAR_SRV: 1, K_RADAR_FOOT: 1, K_SHIPPROF: 0, K_DETAIL_BELOW: 1, K_O_STAR: 1, K_O_PLANETS: 1, K_O_BIO: 1, K_O_SCANS: 1, K_BOXRANGE_MAX: 1, K_BOXRANGE: 50, K_O_TITLE: 1, K_O_AROUND: 1,
+    K_OVALPHA: 92, K_NX: 24, K_NY: 380, K_PADY: 0, K_HONK: 0, K_HONKHOLD: 5, K_HONKDELAY: 4, K_MAXW: 0, K_CARDW: 460, K_O_BANNER: 1, K_FSS_SPECTRE: 1, K_FSS_AUTO: 1, K_SND_BIO: 1, K_HK_TARGET: 1, K_SND_WORLD: 1, K_SND_VOL: 60, K_O_FOLD: 1, K_HORIZ: 1, K_HALIGN: 1, K_OVL_GAL: 0, K_GAL_HOLD: 1, K_OVL_SYS: 0, K_HERE_COMPACT: 1, K_BIO_SHIP: 0, K_BIO_SRV: 1, K_BIO_FOOT: 1, K_BIO_SYS: 1, K_BIO_GAL: 0, K_BIO_SAA: 1, K_RADAR_SHIP: 1, K_RADAR_SRV: 1, K_RADAR_FOOT: 1, K_SHIPPROF: 0, K_DETAIL_BELOW: 1, K_O_STAR: 1, K_O_PLANETS: 1, K_O_BIO: 1, K_O_SCANS: 1, K_BOXRANGE_MAX: 1, K_BOXRANGE: 50, K_O_TITLE: 1, K_O_AROUND: 1,
     K_O_BUBBLE: 1, K_O_ROUTE: 1, K_O_FUEL: 1, K_O_STATE: 1, K_O_TOAST: 1, K_O_SHORT: 1, K_CHARW: 46, K_HKSCOPE: 1, K_CTRLPASTE: 1, K_SKIN: 1, K_SKINBG: 1, K_SCOOP: 0, K_STARCHECK: 0, K_STARPASTE: 0, K_SCOOP_UNK: 1, K_OVL_SHIP: 1, K_OVL_SRV: 0, K_OVL_FOOT: 0, K_VERIFYHOUR: 240, K_LOOKUPS: 80, K_RESULTS: 8,
     K_RADIUS: 50, K_SCANMAX: 200, K_RL_EDSM: 10, K_RL_SPANSH: 30, K_RL_EDASTRO: 20,
     K_RL_GAP: 5,

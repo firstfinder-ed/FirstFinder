@@ -684,6 +684,9 @@ def _main_allowed(where: str | None) -> bool:
         return False
     legacy = _setting_int(K_OVL_MAPS, 0)
     if where == "gal":
+        from .constants import K_GAL_HOLD
+        if _setting_int(K_GAL_HOLD, 1):
+            return True  # 1.2.7 : visibles seulement touche de depliage tenue (native.tick)
         return bool(_setting_int(K_OVL_GAL, legacy))
     if where == "sys":
         return bool(_setting_int(K_OVL_SYS, legacy))

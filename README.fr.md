@@ -158,9 +158,10 @@ overlay « legacy », facultatif ; par défaut, FirstFinder dessine son propre o
 <td valign="top">
 Fichier > Paramètres > FirstFinder. Le <b>mode Simple</b> garde l'essentiel :<br><br>
 <b>Ce que tu cherches</b> : systèmes non découverts, bio jamais cartographiée, signaux sur des planètes jamais visitées, anneaux.<br>
-<b>Affichage en jeu</b> : côte à côte en haut ou empilées à gauche, taille du texte.<br>
+<b>Affichage en jeu</b> : côte à côte en haut ou empilées à gauche, taille du texte. Dans la carte galactique, les bandeaux restent cachés pour ne pas couvrir les icônes de la carte : tiens Ctrl, Alt ou Maj pour les voir, à gauche.<br>
 <b>Bandeaux affichés</b> : chaque carte peut être masquée.<br>
 <b>Trajet</b> : combien de détours, étoiles écopables seulement, copie du prochain système à l'arrivée.<br>
+<b>Étoiles acceptées</b> (Avancé > Itinéraire) : les classes d'étoile gardées pour la bulle, les boxels devinés (Alt+1), les détours et le saut auto. Un système trouvé dont l'étoile est refusée est sauté, le nom suivant est essayé. Dans les zones de naines brunes, coche L, T et Y, sinon Alt+1 ne trouve rien.<br>
 <b>Sons</b> et les <b>raccourcis</b> à connaître.<br><br>
 Le mode <b>Avancé</b> montre tout le reste, rangé par sujet, avec l'aide complète.
 </td>

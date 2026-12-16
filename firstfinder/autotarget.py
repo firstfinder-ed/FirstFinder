@@ -322,7 +322,7 @@ def _wait_confirm(gen: int, name: str, prefix: str, started: float, secs: float)
 
 
 def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
-              stay_open: bool = False) -> str:
+              stay_open: bool = False, cont: bool = False, back: bool = True) -> str:
     """Une recherche dans la carte galactique : ouvrir, chercher, viser ou tracer, fermer.
     Rend le nom confirme par le jeu ("" sinon).
 
@@ -360,10 +360,15 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
 
     # ouvrir la carte galactique ; deja ouverte (recherche de boxels, 0.67.0) : un « retour »
     # pour quitter le panneau du systeme precedent, puis le champ de recherche comme d'habitude
-    if S.gui_focus == GUI_GALAXY and "UI_Back" in found:
+    # 1.2.7 : Retour seulement si le nom precedent a ouvert le panneau d'un systeme (cible prise
+    # puis refusee par le filtre) ; apres un nom sans confirmation aucun panneau n'est ouvert et
+    # Retour fermait la carte (cas de l'auteur, 2026-12-15 19:08)
+    if S.gui_focus == GUI_GALAXY and "UI_Back" in found and back:
         keys.tap("UI_Back")
         _sleep(gen, _t(0.6, 0.3))
         logger.info(f"Recherche de boxels : carte gardee ouverte, focus apres retour = {S.gui_focus}")
+    if cont and S.gui_focus != GUI_GALAXY:
+        raise _Abort(_L('galaxy map closed'))  # 1.2.7 : recherche de boxels, pas de reouverture
     if S.gui_focus != GUI_GALAXY:
         keys.tap("GalaxyMapOpen")
         _wait_focus(gen, GUI_GALAXY, 8.0)
@@ -391,7 +396,12 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
     _sleep(gen, _t(_flight_time(xyz), 1.0, K_AUTOTARGET_SPEED_VAL), GUI_GALAXY)
     tries = (by_icons, by_hold) if _one_jump(xyz) else (by_hold, by_icons)
     if stay_open:
-        tries = tries[:1]  # recherche de boxels : une seule methode, un nom inconnu echoue vite
+        # 1.2.7 (cas de l'auteur, Alt+1, 2026-12-15) : recherche de boxels = seulement l'appui long.
+        # Avec un nom inconnu du jeu, aucun systeme n'est selectionne : les icones (Droite x2,
+        # Bas x8, Valider) partaient dans les panneaux de droite (dont celui du vaisseau) et y
+        # cliquaient, puis le nom suivant etait tape dans une carte derangee. L'appui long sans
+        # systeme selectionne ne declenche rien.
+        tries = (by_hold,)
     got = ""
     for how in tries:
         if S.gui_focus != GUI_GALAXY:
@@ -487,12 +497,19 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
         queue_ = [name] + [a for a in (alts or []) if a and a != name]
         cur_xyz = xyz
         hunt_max = 15
+        back = True
         while queue_:
             cand = queue_.pop(0)
             tried.append(cand)
+            cont = hunt and len(tried) > 1
+            if cont and S.gui_focus != GUI_GALAXY:
+                # 1.2.7 (cas de l'auteur, Alt+1) : la carte s'est fermee pendant la recherche de
+                # boxels : on s'arrete au lieu de la rouvrir et de taper le nom suivant ailleurs
+                raise _Abort(_L('galaxy map closed'))
             if S.gui_focus != GUI_GALAXY:
                 _check(gen, 0)
-            got = _sequence(keys, user32, found, gen, cand, cur_xyz, prefix, stay_open=hunt)
+            got = _sequence(keys, user32, found, gen, cand, cur_xyz, prefix, stay_open=hunt,
+                            cont=cont, back=back)
             if got:
                 _toast(_L('Target: {got} ✓ (route plotted)').format(got=got))
                 if on_done:
@@ -501,8 +518,9 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
                     except Exception as ex:
                         logger.debug("Suite du ciblage en erreur", exc_info=ex)
                 return
+            refused = _REJECTED.pop(cand, "") if hunt else ""
+            back = bool(refused)  # panneau du systeme ouvert seulement si le jeu l'a cible
             if hunt and len(tried) < hunt_max:
-                refused = _REJECTED.pop(cand, "")
                 nxt = next_alt(cand, not refused)
                 if gen != _GEN:
                     raise _Abort(_L('stopped'))
