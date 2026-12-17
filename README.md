@@ -8,7 +8,7 @@ along your route, and shows in the game what is left to do where you are.
 
 **[Download the latest release](https://github.com/firstfinder-ed/FirstFinder/releases/latest)** · [Installation](#installation) · [Changes](CHANGELOG.md)
 
-The screenshots show the French interface. FirstFinder is in English and French and follows the
+The screenshots show the French interface, some from earlier versions. FirstFinder is in English and French and follows the
 language of EDMC; the card names below are given in English.
 
 ## In the cockpit
@@ -69,7 +69,7 @@ in 20 jumps.
 
 ## Worth a look
 
-In a system with a ringed water world, the <b>Worth a look</b> card ranks the 12 bodies worth the detour.
+In a system with a ringed water world, the <b>Worth a look</b> card ranks what deserves a detour, in three levels.
 
 <img src="docs/images/ringed-world.jpg" alt="Ringed water world" width="100%">
 
@@ -77,8 +77,15 @@ In a system with a ringed water world, the <b>Worth a look</b> card ranks the 12
 <tr>
 <td width="386" valign="top"><img src="docs/images/card-worth-a-look.png" alt="Worth a look card" width="386"></td>
 <td valign="top">
-Two stars for the best ones: the water world with rings (1.6 M cr), two very close twins with
-geology, a planet grazing its star. One star for geology, moons of moons and rings.<br><br>
+<b>★★★</b> must-see: Guardian and Thargoid sites, Titans, non-human signals, notable stellar
+phenomena. Only these play a sound.<br>
+<b>★★</b> rare: earth-like, water and ammonia worlds, terraformables, black holes, neutron,
+Wolf-Rayet and other exotic stars.<br>
+<b>★</b> curiosities: megaships, tourist beacons, high grade emissions, very close orbits, rings
+seen from the ground, oxygen atmospheres.<br>
+Levels never mix; within a level, the most interesting first, then the closest.<br><br>
+Folded, the card is a single line with the best point. The overlay shows 10 points at most: the
+<b>Worth a look</b> button in the EDMC window lists them all.<br><br>
 The distance in light seconds says how long the trip will take in supercruise. You know where to
 fly before you leave the arrival star.
 </td>
@@ -90,6 +97,8 @@ fly before you leave the arrival star.
 <img src="docs/images/bio-sampling.jpg" alt="Sampling biology on foot" width="100%">
 
 On foot or in the SRV, the <b>Surface</b> radar appears in the top right. It shows where you took each sample and the distance needed before the next one, which depends on the genus.
+
+In the bio lines, each species name is written in the colour of the plant you are looking for on the ground: predicted from the star (or the planet's elements), then the colour noted by the game after your first sample. When several colours are possible, the name stays white, with one small dot per colour.
 
 <table>
 <tr>
@@ -112,7 +121,7 @@ EDMC shows the same lists in text, with the commands.
 
 <b>Destination</b>: type a system, choose the mode (Auto, Fast, Economical, Neutrons) and <b>Calculate</b>. The route goes through systems to discover on the way: here 6 undiscovered and 2 partial in 14 jumps.
 
-<b>Go exploring</b> and <b>Map</b> open the windows below. <b>More ▾</b> holds the route history and the full analysis.
+<b>Go exploring</b> and <b>Map</b> open the windows below. <b>Worth a look</b> lists every point of interest of the current system. <b>More ▾</b> holds the route history and the full analysis.
 
 ## Go exploring
 
@@ -163,7 +172,8 @@ File > Settings > FirstFinder. <b>Simple mode</b> keeps the essentials:<br><br>
 <b>Route</b>: how many detours, scoopable stars only, copy the next system on arrival.<br>
 <b>Accepted stars</b> (Advanced > Route): the star classes kept for the bubble, guessed boxels (Alt+1), detours and auto jump. A system found with a refused star is skipped and the next name is tried. In brown dwarf zones, tick L, T and Y, or Alt+1 finds nothing.<br>
 <b>Sounds</b> and the <b>shortcuts</b> to know.<br><br>
-<b>Advanced</b> shows everything else, sorted by topic, and the full help.
+<b>Advanced</b> shows everything else, sorted by topic, and the full help.<br><br>
+FirstFinder is free. The <b>♥ Support</b> link at the top of the settings opens its Ko-fi page if you want to help.
 </td>
 </tr>
 </table>

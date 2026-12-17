@@ -1,6 +1,6 @@
 """Barre de commandes de la fenetre EDMC (deux lignes, uniquement des boutons) :
 
-    Destination [............] [Auto ▾] [Calculer] [✕] [Carte]
+    Destination [............] [Auto ▾] [Calculer] [✕] [Carte] [À voir]
     [Bulle 100 al] [Copier #1] [Explorer] [Retour bulle] [Saut auto : oui] [Plus ▾]
 
 Pas de cases a cocher (illisibles avec le theme sombre d'EDMC) : des boutons qui changent de
@@ -156,6 +156,15 @@ def _open_sale(btn) -> None:
         logger.error("Carte de vente", exc_info=ex)
 
 
+def _open_poi(btn) -> None:
+    """Liste complete « À voir » (1.2.21, demande de l'auteur)."""
+    from .interet_fenetre import open_window
+    try:
+        open_window(btn.winfo_toplevel())
+    except Exception as ex:
+        logger.error("Fenetre A voir", exc_info=ex)
+
+
 def _open_voyage(btn) -> None:
     from .voyage_fenetre import open_window
     try:
@@ -197,6 +206,9 @@ def build_dest_bar(frame, entry_var, on_calc, on_clear, on_explore, on_home, on_
     carte = tk.Button(row0, text=_L('Map'))  # 1.1.26 (auteur) : « Vendre au plus près » sur une carte
     carte.configure(command=lambda: _open_sale(carte))  # 1.1.27 (auteur) : a droite de la croix
     bulle(carte, _L('Map to sell nearby: the nearest station and fleet carrier buying exploration and exobiology data, and Sol. « Go » plots the route.')).grid(row=0, column=5, padx=(4, 0))
+    voir = tk.Button(row0, text=_L('Worth a look'))  # 1.2.21 (auteur) : liste complete
+    voir.configure(command=lambda: _open_poi(voir))
+    bulle(voir, _L('Everything worth a look in the current system, ranked by interest (the overlay shows the first {n} only).').format(n=10)).grid(row=0, column=6, padx=(4, 0))
 
     row1 = tk.Frame(bar)
     row1.grid(row=1, column=0, sticky=tk.W, pady=(4, 0))

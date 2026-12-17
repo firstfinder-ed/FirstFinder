@@ -7,6 +7,7 @@ Les noms qui viennent du jeu (bio, etc.) suivent la langue du jeu : voir noms.py
 from __future__ import annotations
 
 import os
+import re
 
 try:
     from l10n import translations as _tr
@@ -49,3 +50,43 @@ def tt(text: str) -> str:
             loc = _L(en)
             out = out.replace(fr, loc).replace(fr.upper(), loc.upper())
     return out
+
+
+# 1.2.18 (demande de l'auteur) : accords et virgules des phrases assemblees
+_PL_RE = re.compile(r"(\d+(?:[.,]\d+)?)|([^\W\d_]+)\(s\)")
+_DEC_RE = re.compile(r"(\d)\.(\d+)(?=\s?(?:t|al|%)(?!\w))")
+
+
+def _is_fr() -> bool:
+    return _L("scoopable") != "scoopable"
+
+
+def dsep() -> str:
+    """1.2.23 : separateur decimal de la langue (virgule en francais, point en anglais)."""
+    return "," if _is_fr() else "."
+
+
+def fix(text: str) -> str:
+    """« saut(s) » -> « saut » ou « sauts » selon le dernier nombre qui precede (francais : 0 et 1
+    au singulier, anglais : 1 seul) ; en francais, virgule decimale devant t, al et %."""
+    if not text or not isinstance(text, str):
+        return text
+    fr = _is_fr()
+    last = [None]
+
+    def rep(m):
+        if m.group(1) is not None:
+            try:
+                last[0] = float(m.group(1).replace(",", "."))
+            except ValueError:
+                last[0] = None
+            return m.group(0)
+        n = last[0]
+        single = n is not None and (n < 2 if fr else n == 1)
+        return m.group(2) + ("" if single else "s")
+
+    if "(s)" in text:
+        text = _PL_RE.sub(rep, text)
+    if fr:
+        text = _DEC_RE.sub(r"\1,\2", text)
+    return text

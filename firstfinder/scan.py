@@ -180,9 +180,9 @@ def _result_label(r: dict[str, Any]) -> str:
     base = _remaining_text(r)
     base += f" | {r['where']}"
     suffix = {
-        "route": " | EDAstro : route seulement",
-        "absent": " | absent d'EDAstro",
-        "unclear": " | EDAstro : format à vérifier",
+        "route": _L(' | EDAstro: route only'),
+        "absent": _L(' | not in EDAstro'),
+        "unclear": _L(' | EDAstro: format to check'),
     }.get(edastro, "")
     return base + suffix
 
@@ -345,7 +345,7 @@ def _scan_worker(scan: dict[str, Any], limit: int) -> None:
                 label for label, present in
                 (("EDSM", e), ("Spansh", s), ("Outrider", o)) if present
             ]
-            where = f"{labels[0]} seul" if len(labels) == 1 else "+".join(labels)
+            where = _L('{v1} only').format(v1=labels[0]) if len(labels) == 1 else "+".join(labels)
             partial_flag = bool(o and partial_ok and o["status"] == "partial")
 
             if _is_discovered(name) and not detail:

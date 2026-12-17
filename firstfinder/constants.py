@@ -13,7 +13,7 @@ PLUGIN_DIR = Path(__file__).resolve().parent.parent  # dossier du plugin (celui 
 PLUGIN_NAME = "FirstFinder"
 
 
-VERSION = "1.2.7"
+VERSION = "1.2.23"
 
 
 __version__ = VERSION
@@ -475,6 +475,19 @@ for _t in THEMES.values():
 
 
 DEFAULT_THEME = "FirstFinder (compact, par défaut)"
+# 1.2.23 : nom affiche des themes (texte anglais traduit par _L) ; les cles francaises restent
+# celles enregistrees dans les reglages.
+THEME_EN = {
+    "FirstFinder (compact, par défaut)": "FirstFinder (compact, default)",
+    "Orange ED (HUD)": "ED orange (HUD)",
+    "Bleu glacier (HUD bleu)": "Glacier blue (blue HUD)",
+    "Vert militaire (HUD vert)": "Military green (green HUD)",
+    "Rouge alerte (HUD rouge)": "Alert red (red HUD)",
+    "Violet Thargoid": "Thargoid violet",
+    "Empire (or)": "Empire (gold)",
+    "Fédération (blanc-bleu)": "Federation (blue-white)",
+    "Alliance (turquoise)": "Alliance (turquoise)",
+}
 
 
 K_MODBOXEL = "firstfinder_mod_boxel"
@@ -932,8 +945,8 @@ _VK_CAPTURE = {
 NUMPAD_NAV = {1: 0x23, 2: 0x28, 3: 0x22, 4: 0x25, 5: 0x0C, 6: 0x27, 7: 0x24, 8: 0x26, 9: 0x21}
 
 
-NAV_NAMES = {1: "Fin", 2: "Bas", 3: "PgBas", 4: "Gauche", 5: "Centre", 6: "Droite",
-             7: "Debut", 8: "Haut", 9: "PgHaut"}
+NAV_NAMES = {1: "End", 2: "Down", 3: "PgDn", 4: "Left", 5: "Centre", 6: "Right",
+             7: "Home", 8: "Up", 9: "PgUp"}  # 1.2.23 : en anglais, traduits par _L
 
 
 ORANGE_ED = "#ff7100"
@@ -1001,6 +1014,20 @@ def genus_role(text: str) -> str | None:
     return None
 
 
+# 1.2.12 (souhait de l'auteur) : couleurs reelles des plantes (noms de variantes d'ExploData),
+# proches de celles du jeu mais assez claires pour le fond graphite (#11171a) : le nom de
+# l'espece est ecrit dans la couleur a chercher au sol, sans jamais ecrire le nom de la couleur.
+PLANT_COLORS = {
+    "Amethyst": "#b98cff", "Aquamarine": "#6fe8c8", "Blue": "#4f8cff", "Cobalt": "#5d7dff",
+    "Cyan": "#3fe0ff", "Emerald": "#2fd27c", "Gold": "#ffc93a", "Green": "#5fe35f",
+    "Grey": "#a9b3b8", "Indigo": "#8a7bff", "Lime": "#c2f23d", "Magenta": "#ff4fd8",
+    "Maroon": "#d0606a", "Mauve": "#d69ad9", "Mulberry": "#d0629f", "Ocher": "#d9a440",
+    "Orange": "#ff8c33", "Peach": "#ffb48f", "Red": "#ff4b4b", "Sage": "#a9c79b",
+    "Teal": "#2fc4b2", "Turquoise": "#52ecdf", "White": "#f4f4f4", "Yellow": "#ffec4d",
+}
+PLANT_ROLES = {f"p:{c}": h for c, h in PLANT_COLORS.items()}
+
+
 CARD_EDGE = "#1f4a52"  # bord cyan
 
 
@@ -1014,6 +1041,7 @@ TXT_DIM = "#8eaab2"
 TXT_SEP = "#4a6a72"  # separateurs « · » des lignes Planetes/Spectre (0.61.0)
 ED_ORANGE = "#ff7100"  # orange Elite Dangerous : nom du systeme (0.72.1, souhait de l'auteur)
 ED_ORANGE_LIGHT = "#ffa04d"  # orange ED plus clair : destination de l'itineraire (0.72.3, l'auteur)
+ALERT_RED = "#ff3b3b"  # 1.2.15 : alerte carburant de la carte Itineraire (demande de l'auteur)
 STATE_GREY = "#6b777c"  # 1.1.37 : voyant gris (examen / analyse pas finis), choix de l'auteur
 SYS_DOT = "#4dff88"  # point vert devant « Systeme : » (0.61.0, souhait de l'auteur)
 

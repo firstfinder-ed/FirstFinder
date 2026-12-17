@@ -22,9 +22,12 @@ except ImportError as _first_error:
     _here = os.path.dirname(os.path.abspath(__file__))
     if not os.path.isfile(os.path.join(_here, "firstfinder", "plugin.py")):
         raise ImportError(
-            "FirstFinder : le dossier 'firstfinder' est introuvable a cote de load.py "
-            f"({_here}). Copiez TOUT le contenu de l'archive FirstFinder dans ce dossier : "
-            "load.py ET le dossier firstfinder (avec son sous-dossier ressources)."
+            "FirstFinder: the 'firstfinder' folder was not found next to load.py "
+            f"({_here}). Copy ALL the content of the FirstFinder archive into this folder: "
+            "load.py, L10n AND the firstfinder folder (with its ressources subfolder). / "
+            "FirstFinder : le dossier 'firstfinder' est introuvable à côté de load.py. Copiez TOUT "
+            "le contenu de l'archive FirstFinder dans ce dossier : load.py, L10n ET le dossier "
+            "firstfinder (avec son sous-dossier ressources)."
         ) from _first_error
     if _here not in sys.path:
         sys.path.insert(0, _here)

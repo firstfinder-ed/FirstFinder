@@ -60,10 +60,10 @@ def _relevance(r: dict[str, Any]) -> int:
 
 def _score_label(score: int) -> str:
     if score >= 70:
-        return "haute"
+        return _L('high')
     if score >= 45:
-        return "moyenne"
-    return "basse"
+        return _L('medium')
+    return _L('low')
 
 
 def _route_score(dist: float, partial: bool) -> int:

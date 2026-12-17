@@ -17,7 +17,7 @@ survivre a une relance d'EDMC en plein systeme. Un point disparait quand on y es
 """
 from __future__ import annotations
 
-from .i18n import _L, tt
+from .i18n import _L, tt, dsep
 from datetime import datetime, timezone
 from typing import Any
 import json
@@ -31,7 +31,14 @@ from .constants import (
 )
 from .core import S, _setting_int, logger
 
-RARE_SCORE = 80  # a partir de ce score, petit son doux (si coche)
+RARE_SCORE = 80  # ancien seuil du son (avant 1.2.19), garde pour compatibilite
+# 1.2.19 (demande de l'auteur) : 4 niveaux qui ne se melangent jamais. Un point d'un niveau
+# plus bas ne passe jamais devant un niveau plus haut, quels que soient ses bonus.
+#   1 incontournable ★★★ (Guardian, Thargoid, Titan, non humain, phenomene stellaire) : son ;
+#   2 rare ★★ (mondes rares et terraformables, etoiles rares) ;
+#   3 a voir ★ (megavaisseaux, installations, orbites serrees, anneaux vus du sol...) ;
+#   4 si tu passes a cote (sans etoile).
+T_MUST, T_RARE, T_SEE, T_PASS = 1, 2, 3, 4
 AU_KM = 149_597_870.7
 SUN_KM = 695_700.0
 
@@ -49,6 +56,7 @@ def _new_state(system: str, address: Any) -> dict[str, Any]:
         "system": system, "address": address,
         "signals": {},       # cle -> {label, detail, score, count, until, names}
         "visited": set(),    # noms de corps visites (nom complet)
+        "left": set(),       # 1.2.20 : corps visites puis quittes (LeaveBody)
         "sig_visited": set(),  # SignalName (ou USSType) des signaux visites
         "journal": set(),    # noms des corps scannes dans le journal (option Spansh coupee)
         "announced": set(),  # cles deja signalees par le son
@@ -109,7 +117,7 @@ def _replay(system: str, address: int) -> None:
         with _lock:
             if _st.get("address") != address:
                 return
-            for key in ("signals", "visited", "sig_visited", "journal"):
+            for key in ("signals", "visited", "left", "sig_visited", "journal"):
                 # le direct (deja recu) prime ; le journal complete
                 if isinstance(_st[key], dict):
                     for k, v in tmp[key].items():
@@ -126,13 +134,13 @@ def _replay(system: str, address: int) -> None:
 # signaux USS ignores : combat, detresse, convois (souhait de l'auteur)
 _USS_SKIP = ("distress", "weaponsfire", "aftermath", "convoy", "power", "combat")
 _USS = {
-    "$uss_type_nonhuman;": (_L('Non-human signal'), 85, False),
-    "$uss_type_veryvaluablesalvage;": (_L('High grade emissions'), 60, False),
-    "$uss_type_valuablesalvage;": (_L('Encoded emissions'), 30, True),
-    "$uss_type_salvage;": (_L('Degraded emissions'), 15, True),
-    "$uss_type_missiontarget;": (_L('Mission target'), 50, False),
-    "$uss_type_ceremonial;": (_L('Ceremonial comms'), 20, False),
-    "$uss_type_tradingbeacon;": (_L('Trade beacon'), 20, False),
+    "$uss_type_nonhuman;": (_L('Non-human signal'), 85, False, T_MUST),
+    "$uss_type_veryvaluablesalvage;": (_L('High grade emissions'), 60, False, T_SEE),
+    "$uss_type_valuablesalvage;": (_L('Encoded emissions'), 30, True, T_PASS),
+    "$uss_type_salvage;": (_L('Degraded emissions'), 15, True, T_PASS),
+    "$uss_type_missiontarget;": (_L('Mission target'), 50, False, T_PASS),
+    "$uss_type_ceremonial;": (_L('Ceremonial comms'), 20, False, T_PASS),
+    "$uss_type_tradingbeacon;": (_L('Trade beacon'), 20, False, T_PASS),
 }
 _SKIP_TYPES = {"fleetcarrier", "navbeacon", "outpost", "stationcoriolis", "stationoneilcylinder",
                "stationoneilorbis", "stationbernalsphere", "stationasteroid", "stationmegaship",
@@ -152,36 +160,38 @@ def _signal(e: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
         uss = str(e.get("USSType") or name).lower()
         if any(k in uss for k in _USS_SKIP):
             return None
-        label, score, mats = _USS.get(uss, (str(e.get("USSType_Localised") or loc or "Signal"), 20, False))
+        label, score, mats, tier = _USS.get(
+            uss, (str(e.get("USSType_Localised") or loc or "Signal"), 20, False, T_PASS))
         key = uss
     elif low.startswith("$fixed_event_life_"):
-        label, score, key = _L('Notable stellar phenomenon'), 90, name
+        label, score, key, tier = _L('Notable stellar phenomenon'), 90, name, T_MUST
         loc = loc if loc and "notable" not in loc.lower() else ""
     elif stype == "titan" or "titan" in low:
-        label, score, key = loc or _L('Thargoid Titan'), 95, name
+        label, score, key, tier = loc or _L('Thargoid Titan'), 95, name, T_MUST
         loc = ""
     elif stype == "megaship" or "megaship" in low:
-        label, score, key = _L('Megaship'), 45, name
+        label, score, key, tier = _L('Megaship'), 45, name, T_SEE
     elif stype == "installation":
-        label, score, key = "Installation", 45, name
+        label, score, key, tier = "Installation", 45, name, T_SEE
     elif stype == "touristbeacon" or "tourist" in low:
-        label, score, key = _L('Tourist beacon'), 35, name
+        label, score, key, tier = _L('Tourist beacon'), 35, name, T_SEE
     elif "numberstation" in low or "listeningpost" in low:
-        label, score, key = _L('Listening post'), 45, name
+        label, score, key, tier = _L('Listening post'), 45, name, T_SEE
     elif "ancient" in low or "guardian" in low:
-        label, score, key = loc or _L('Guardian site'), 95, name
+        label, score, key, tier = loc or _L('Guardian site'), 95, name, T_MUST
         loc = ""
     else:
         if not (loc or name):
             return None
-        label, score, key = loc or name.strip("$;"), 30, name
+        label, score, key, tier = loc or name.strip("$;"), 30, name, T_PASS
         loc = ""
     if mats and not _opt(K_POI_MATS):
         return None
     detail = loc if loc and loc != label else ""
     left = e.get("TimeRemaining")
     until = _ts(e) + float(left) if isinstance(left, (int, float)) else 0.0
-    return key, {"label": label, "detail": detail, "score": score, "count": 1, "until": until,
+    return key, {"label": label, "detail": detail, "score": score, "tier": tier, "count": 1,
+                 "until": until,
                  "names": {name.lower(), str(e.get("USSType") or "").lower()} - {""}}
 
 
@@ -220,6 +230,14 @@ def _apply(st: dict[str, Any], e: dict[str, Any]) -> bool:
             st["visited"].add(body)
             return True
         return False
+    if ev == "LeaveBody":
+        # 1.2.20 (choix de l'auteur) : un site incontournable reste affiche tant qu'on est sur
+        # sa planete (sonde, approche, au sol) et part quand on la quitte
+        body = str(e.get("Body") or "")
+        if body and body in st["visited"] and body not in st["left"]:
+            st["left"].add(body)
+            return True
+        return False
     if ev in ("Scan", "FSSBodySignals", "SAASignalsFound") and e.get("BodyName"):
         st["journal"].add(str(e["BodyName"]))
         return False  # le corps lui-meme arrive par le dump du systeme (filters)
@@ -232,6 +250,13 @@ def on_event(entry: dict[str, Any]) -> bool:
         if not _st:
             return False
         changed = _apply(_st, entry)
+        try:
+            if _opt(K_POI):
+                keys = _must_keys(_st, entry)
+                if keys:
+                    _ring(_st, keys)
+        except Exception as ex:
+            logger.debug("Son des sites incontournables rate", exc_info=ex)
     if changed:
         S.native_dirty = True
     return changed
@@ -266,41 +291,42 @@ def _peri_km(b: dict[str, Any]) -> float | None:
     return a * (1.0 - ecc) * AU_KM
 
 
-def _star_feature(b: dict[str, Any]) -> tuple[str, int] | None:
+def _star_feature(b: dict[str, Any]) -> tuple[str, int, int] | None:
     st = str(b.get("subType") or "")
     low = st.lower()
     if st in ("H", "SupermassiveBlackHole") or "black hole" in low:
-        return _L('black hole'), 85
+        return _L('black hole'), 85, T_RARE
     if st == "X" or "exotic" in low:
-        return _L('exotic star'), 90
+        return _L('exotic star'), 90, T_RARE
     if st == "N" or "neutron" in low:
-        return _L('neutron star'), 60
+        return _L('neutron star'), 60, T_RARE
     if (st.startswith("W") and len(st) <= 3) or "wolf-rayet" in low:
-        return "Wolf-Rayet", 75
+        return "Wolf-Rayet", 75, T_RARE
     if st in ("C", "CN", "CJ", "CH", "CHd", "CS") or low in (
             "c star", "cn star", "cj star", "ch star", "chd star", "cs star"):
-        return _L('carbon star'), 60
+        return _L('carbon star'), 60, T_RARE
     if st in ("MS", "S") or low in ("ms-type star", "s-type star"):
-        return _L('S-type star'), 55
+        return _L('S-type star'), 55, T_PASS
     if (st.startswith("D") and len(st) <= 3) or "white dwarf" in low:
-        return _L('white dwarf'), 50
+        return _L('white dwarf'), 50, T_PASS
     if "supergiant" in low.replace(" ", "").replace("-", ""):
-        return _L('supergiant'), 55
+        return _L('supergiant'), 55, T_PASS
     if "giant" in low:
-        return _L('giant'), 45
+        return _L('giant'), 45, T_PASS
     if st == "AeBe" or "herbig" in low:
-        return _L('Herbig Ae/Be star'), 35
+        return _L('Herbig Ae/Be star'), 35, T_PASS
     return None
 
 
 _SURF = (
-    ("guardian", "Guardian", 95), ("thargoid", "Thargoid", 90), ("geological", _L('geology'), 45),
-    ("human", _L('human sites'), 40), ("other", _L('other signals'), 50),
+    ("guardian", "Guardian", 95, T_MUST), ("thargoid", "Thargoid", 90, T_MUST),
+    ("geological", _L('geology'), 45, T_PASS), ("human", _L('human sites'), 40, T_PASS),
+    ("other", _L('other signals'), 50, T_PASS),
 )
 
 
-def _planet_features(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, list]) -> list[tuple[str, int]]:
-    out: list[tuple[str, int]] = []
+def _planet_features(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, list]) -> list[tuple[str, int, int]]:
+    out: list[tuple[str, int, int]] = []
     st = str(b.get("subType") or "").lower()
     gas = "gas giant" in st or "giant" in st
     tf = str(b.get("terraformingState") or "")
@@ -308,21 +334,22 @@ def _planet_features(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[A
     land = bool(b.get("isLandable"))
     if _opt(K_POI_RARE):
         if "earth" in st:
-            out.append(("tellurique" + (" terraformable" if terra else ""), 88))
+            out.append(("tellurique" + (" terraformable" if terra else ""), 88, T_RARE))
         elif "water world" in st:
-            out.append(("aquatique" + (" terraformable" if terra else ""), 78 if terra else 70))
+            out.append(("aquatique" + (" terraformable" if terra else ""), 78 if terra else 70, T_RARE))
         elif "ammonia world" in st:
-            out.append(("ammoniaque", 70))
+            out.append(("ammoniaque", 70, T_RARE))
         elif terra:
-            out.append(("terraformable", 55))
+            out.append(("terraformable", 55, T_RARE))
     if _opt(K_POI_RINGS):
         rings = b.get("rings")
         if isinstance(rings, list) and any(
                 isinstance(r, dict) and "belt" not in str(r.get("name") or "").lower() for r in rings):
-            out.append((_L('rings seen from the ground') if land else "anneaux", 55 if land else 15 if gas else 25))
+            out.append((_L('rings seen from the ground') if land else "anneaux", 55 if land else 15 if gas else 25,
+                        T_SEE if land else T_PASS))
     parents = b.get("parents") if isinstance(b.get("parents"), list) else []
     if _opt(K_POI_MOON) and sum(1 for p in parents if isinstance(p, dict) and "Planet" in p) >= 2:
-        out.append((_L('moon of a moon'), 40))
+        out.append((_L('moon of a moon'), 40, T_PASS))
     if _opt(K_POI_CLOSE):
         close = _close_orbit(b, by_id, siblings)
         if close:
@@ -331,25 +358,28 @@ def _planet_features(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[A
         rot = _num(b.get("rotationalPeriod"))
         if rot and abs(rot) * 24 < 2.0:
             h = abs(rot) * 24
-            txt = f"{h * 60:.0f} min" if h < 1 else f"{h:.1f} h".replace(".", ",")
-            out.append((f"rotation {txt}", 50 if land else 35))
+            txt = f"{h * 60:.0f} min" if h < 1 else f"{h:.1f} h".replace(".", dsep())
+            out.append((f"rotation {txt}", 50 if land else 35, T_PASS))
     if land and _opt(K_POI_ATMO):
         atmo = str(b.get("atmosphereType") or "")
         if atmo and atmo.lower() not in ("none", "no atmosphere"):
-            out.append((_L('landable, {v1} atm.').format(v1=_atmo_fr(atmo)), 50 if "oxygen" in atmo.lower() else 25 if any(
-                k in atmo.lower() for k in ("argon", "neon")) else 35))
+            oxy = "oxygen" in atmo.lower()
+            out.append((_L('landable, {v1} atm.').format(v1=_atmo_fr(atmo)), 50 if oxy else 25 if any(
+                k in atmo.lower() for k in ("argon", "neon")) else 35, T_SEE if oxy else T_PASS))
     if land and _opt(K_POI_GRAV):
         g = _num(b.get("gravity"))
         if g and g >= 2.5:
-            out.append((_L('gravity {g:.1f} g').format(g=g).replace(".", ","), 30))
+            out.append((_L('gravity {g:.1f} g').format(g=g).replace(".", dsep()), 30, T_PASS))
     return out
 
 
+# 1.2.23 : noms traduits par _L ; « ammonia » et « earth-like » existent deja comme types de
+# planetes (ammoniaque, tellurique) : l'espace final donne une cle a part (ammoniac, terrestre).
 _ATMO_FR = (
-    ("carbondioxide", "CO₂"), ("sulphurdioxide", "SO₂"), ("ammonia", "ammoniac"),
-    ("methane", _L('methane')), ("nitrogen", "azote"), ("oxygen", _L('oxygen')), ("helium", _L('helium')),
-    ("argon", "argon"), ("neon", _L('neon')), ("water", _L('water vapour')), ("earthlike", "terrestre"),
-    ("silicate", "silicates"), ("iron", "fer"),
+    ("carbondioxide", "CO₂"), ("sulphurdioxide", "SO₂"), ("ammonia", _L('ammonia ').strip()),
+    ("methane", _L('methane')), ("nitrogen", _L('nitrogen')), ("oxygen", _L('oxygen')), ("helium", _L('helium')),
+    ("argon", _L('argon')), ("neon", _L('neon')), ("water", _L('water vapour')), ("earthlike", _L('earth-like ').strip()),
+    ("silicate", _L('silicates')), ("iron", _L('iron')),
 )
 
 
@@ -358,11 +388,11 @@ def _atmo_fr(atmo: str) -> str:
     low = atmo.lower().replace(" ", "").replace("thin", "").replace("thick", "").replace("hot", "")
     for k, fr in _ATMO_FR:
         if k in low:
-            return fr + (" riche" if "rich" in low else "")
+            return fr + (_L(' rich') if "rich" in low else "")
     return atmo.lower()
 
 
-def _close_orbit(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, list]) -> tuple[str, int] | None:
+def _close_orbit(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, list]) -> tuple[str, int, int] | None:
     """Corps presque colle a son parent (ou a son jumeau autour d'un barycentre)."""
     fp = _first_parent(b)
     rb = _radius_km(b)
@@ -380,9 +410,9 @@ def _close_orbit(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, 
         ecc = _num(b.get("orbitalEccentricity")) or 0.0
         gap = (pa + po) * (1 - ecc) * AU_KM / (rb + ro)
         if gap < 1.6:
-            return _L('nearly colliding twins'), 75
+            return _L('nearly colliding twins'), 75, T_SEE
         if gap < 4:
-            return _L('very tight twins'), 65
+            return _L('very tight twins'), 65, T_SEE
         return None
     parent = by_id.get(pid)
     peri = _peri_km(b)
@@ -391,11 +421,11 @@ def _close_orbit(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[Any, 
         return None
     ratio = peri / (rp + rb)
     if kind == "Star":
-        return (_L('grazes its star'), 60) if ratio < 5 else None
+        return (_L('grazes its star'), 60, T_SEE) if ratio < 5 else None
     if ratio < 1.6:
-        return _L('nearly colliding'), 75
+        return _L('nearly colliding'), 75, T_SEE
     if ratio < 3:
-        return _L('very tight orbit'), 65
+        return _L('very tight orbit'), 65, T_SEE
     return None
 
 
@@ -414,9 +444,9 @@ def _body_points(dump: dict[str, Any], st: dict[str, Any]) -> list[dict[str, Any
     out = []
     for b in bodies:
         name = str(b["name"])
-        if name in st["visited"]:
+        if name in st["left"]:
             continue
-        feats: list[tuple[str, int]] = []
+        feats: list[tuple[str, int, int]] = []
         if b.get("type") == "Star":
             if _opt(K_POI_STAR):
                 f = _star_feature(b)
@@ -427,24 +457,30 @@ def _body_points(dump: dict[str, Any], st: dict[str, Any]) -> list[dict[str, Any
                     if fp and fp[0] == "Null":
                         c = _close_orbit(b, by_id, siblings)
                         if c:
-                            feats.append((_L('stars ') + c[0].replace("jumeaux ", ""), c[1]))
+                            feats.append((_L('stars ') + c[0].replace("jumeaux ", ""), c[1], c[2]))
         elif b.get("type") == "Planet":
             if _opt(K_POI_PLAN):
                 feats += _planet_features(b, by_id, siblings)
         if _opt(K_POI_SURF):
             sig = (b.get("signals") or {}).get("signals") or {}
-            for key, label, score in _SURF:
+            for key, label, score, ftier in _SURF:
                 n = sum(int(v or 0) for k, v in sig.items() if key in str(k).lower())
                 if n > 0:
-                    feats.append((f"{label} {n}", score))
+                    feats.append((f"{label} {n}", score, ftier))
         if not feats:
             continue
-        feats.sort(key=lambda f: -f[1])
+        # 1.2.19 : le niveau du corps est celui de son meilleur detail ; les autres details
+        # ajoutent un petit bonus, mais ne font jamais changer de niveau
+        feats.sort(key=lambda f: (f[2], -f[1]))
         short = name[len(system) + 1:] if name.startswith(system + " ") else (
             _L('main star') if name == system else name)
         if b.get("type") == "Planet":
             from .filters import planet_label
             short = planet_label(short)  # 1.1.16 : « n°7 »
+        tier = feats[0][2]
+        here = name in st["visited"]
+        if here and tier != T_MUST:
+            continue  # deja visite ; seuls les sites incontournables restent jusqu'au depart
         score = feats[0][1] + 3 * (len(feats) - 1)
         detail = " · ".join(tt(f[0]) for f in feats)
         if b.get("type") == "Planet" and any(f[1] >= 55 and ("terraform" in f[0] or f[0] in (
@@ -462,8 +498,9 @@ def _body_points(dump: dict[str, Any], st: dict[str, Any]) -> list[dict[str, Any
         dist = _num(b.get("distanceToArrival"))
         out.append({
             "key": f"body:{name}", "name": short, "detail": detail, "score": score,
-            "dist": f"{dist:,.0f} ls".replace(",", " ") if dist is not None else "",
-            "rare": feats[0][1] >= RARE_SCORE,
+            "tier": tier, "distv": -1.0 if here else dist if dist is not None else 1e12,
+            "dist": _L('here') if here else f"{dist:,.0f} ls".replace(",", " ") if dist is not None else "",
+            "rare": tier == T_MUST,
         })
     return out
 
@@ -486,8 +523,10 @@ def points() -> list[dict[str, Any]]:
                 if p["names"] & st["sig_visited"]:
                     continue
                 label = p["label"]
+                tier = p.get("tier", T_PASS)
                 out.append({"key": f"sig:{key}", "name": label, "detail": p["detail"],
-                            "score": p["score"], "dist": "", "rare": p["score"] >= RARE_SCORE})
+                            "score": p["score"], "tier": tier, "distv": 0.0, "dist": "",
+                            "rare": tier == T_MUST})
         here = S.here_bio
         dump = here.get("dump") if here and here.get("system") == S.current else None
         if dump:
@@ -495,17 +534,19 @@ def points() -> list[dict[str, Any]]:
                 out += _body_points(dump, st)
             except Exception as ex:
                 logger.debug("Points d'interet : corps illisibles", exc_info=ex)
-        out.sort(key=lambda p: -p["score"])
+        # 1.2.19 : niveau d'abord, puis le plus interessant, puis le plus proche
+        out.sort(key=lambda p: (p["tier"], -p["score"], p["distv"]))
         _announce(st, out)
     return out
 
 
-def _announce(st: dict[str, Any], pts: list[dict[str, Any]]) -> None:
-    """Petit son doux (une fois) quand un point rare apparait."""
-    new = [p for p in pts if p["rare"] and p["key"] not in st["announced"]]
+def _ring(st: dict[str, Any], keys: list[str]) -> None:
+    """Son des sites incontournables (niveau 1), une seule fois par site et par visite.
+    1.2.19 : les mondes rares (niveau 2) ne sonnent plus ici, ils ont deja le son des mondes."""
+    new = [k for k in keys if k not in st["announced"]]
     if not new:
         return
-    st["announced"].update(p["key"] for p in new)
+    st["announced"].update(new)
     if time.time() < st["quiet_until"] or not _opt(K_POI_SND):
         return
     try:
@@ -515,10 +556,39 @@ def _announce(st: dict[str, Any], pts: list[dict[str, Any]]) -> None:
         logger.debug("Son des points d'interet rate", exc_info=ex)
 
 
-def stars(score: int) -> str:
-    """Classement par interet (0.72.1, souhait de l'auteur) : ★★★ incontournable, ★★ a voir,
-    ★ si tu passes a cote."""
-    return "★★★" if score >= RARE_SCORE else "★★" if score >= 50 else "★"
+def _announce(st: dict[str, Any], pts: list[dict[str, Any]]) -> None:
+    """Son quand un site incontournable apparait dans la liste (corps connus de Spansh...)."""
+    _ring(st, [p["key"] for p in pts if p.get("tier") == T_MUST])
+
+
+def _must_keys(st: dict[str, Any], e: dict[str, Any]) -> list[str]:
+    """1.2.19 : sites incontournables annonces des l'evenement du journal, sans attendre que
+    la carte se redessine (elle est cachee pendant le FSS, ou peut etre desactivee)."""
+    ev = e.get("event")
+    if ev == "FSSSignalDiscovered":
+        if not _opt(K_POI_SYS):
+            return []
+        res = _signal(e)
+        if res and res[1].get("tier") == T_MUST:
+            return [f"sig:{res[0]}"]
+        return []
+    if ev in ("FSSBodySignals", "SAASignalsFound") and _opt(K_POI_SURF):
+        body = str(e.get("BodyName") or "")
+        if not body or body in st["left"]:
+            return []
+        for s in e.get("Signals") or []:
+            if not isinstance(s, dict):
+                continue
+            typ = str(s.get("Type") or "").lower()
+            if ("guardian" in typ or "thargoid" in typ) and int(s.get("Count") or 0) > 0:
+                return [f"body:{body}"]
+    return []
+
+
+def stars(tier: int) -> str:
+    """Classement par niveau (1.2.19, demande de l'auteur) : ★★★ incontournable, ★★ rare,
+    ★ a voir, rien : si tu passes a cote."""
+    return {T_MUST: "★★★", T_RARE: "★★", T_SEE: "★"}.get(tier, "")
 
 
 _last_log: dict[str, Any] = {}
@@ -533,4 +603,4 @@ def rows() -> tuple[list[tuple], int]:
         _last_log["sig"] = sig
         logger.info(f"Points d'interet : {len(pts)} dans {S.current}"
                     + (f" (1er : {pts[0]['name']} {pts[0]['detail']})" if pts else ""))
-    return [(stars(p["score"]), p["name"], p["dist"], p["detail"], None) for p in pts], len(pts)
+    return [(stars(p.get("tier", T_PASS)), p["name"], p["dist"], p["detail"], None) for p in pts], len(pts)

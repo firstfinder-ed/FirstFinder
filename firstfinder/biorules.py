@@ -158,6 +158,7 @@ def _load() -> dict[str, Any] | None:
                 sets.append(rs)
             species.append({
                 "name": sp["name"], "genus": sp["genus"], "genus_id": sp.get("genus_id"),
+                "id": sp.get("id"),
                 "rulesets": sets,
                 "value": prices.get(sp["name"]) or sp.get("value") or 0,
                 "colours": sp.get("colors") or colours.get(f"{sp.get('genus_id')}|{sp.get('id')}"),
@@ -366,6 +367,7 @@ def _colour_possible(col, b, s) -> bool:
 def _system_facts(system: dict[str, Any]) -> dict[str, Any]:
     bodies = [b for b in system.get("bodies") or [] if isinstance(b, dict)]
     stars, planets, by_id = [], [], {}
+    bary: dict[Any, list[str]] = {}  # 1.2.12 : barycentre -> etoiles qui tournent autour
     for b in bodies:
         if b.get("type") == "Star":
             code = star_type(b.get("subType"))
@@ -374,6 +376,9 @@ def _system_facts(system: dict[str, Any]) -> dict[str, Any]:
                               "main": bool(b.get("mainStar"))})
             if b.get("bodyId") is not None:
                 by_id[b["bodyId"]] = code
+            first = next((p for p in b.get("parents") or [] if isinstance(p, dict)), None)
+            if code and first and "Null" in first:
+                bary.setdefault(first["Null"], []).append(code)
         elif b.get("type") == "Planet":
             planets.append(planet_class(b.get("subType")))
     count = system.get("bodyCount")
@@ -382,6 +387,7 @@ def _system_facts(system: dict[str, Any]) -> dict[str, Any]:
     pos = (c["x"], c["y"], c["z"]) if all(isinstance(c.get(k), (int, float)) for k in "xyz") else None
     return {
         "name": str(system.get("name") or ""), "pos": pos, "stars": stars, "by_id": by_id,
+        "bary": bary,
         "main": next((st for st in stars if st["main"]), None),
         "region": _region(round(pos[0], 1), round(pos[2], 1)) if pos else None,
         "planets": planets if complete else None, "complete": complete,
@@ -405,7 +411,77 @@ def _body_facts(b: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
         "parents": ([s["by_id"][p] for p in parents]
                     if parents and all(p in s["by_id"] for p in parents) else None),
         "materials": {str(k).lower() for k in mats} if isinstance(mats, dict) else None,
+        "cstars": _colour_stars(b, s),
     }
+
+
+def _colour_stars(b: dict[str, Any], s: dict[str, Any]) -> list[str] | None:
+    """1.2.12 : etoile(s) qui donnent la couleur d'une plante : l'etoile autour de laquelle
+    tourne la planete (premier parent etoile) ; si la planete tourne autour d'un barycentre
+    d'etoiles, les etoiles de ce barycentre. None si on ne sait pas."""
+    for p in b.get("parents") or []:
+        if not isinstance(p, dict) or "Planet" in p:
+            continue
+        if "Star" in p:
+            code = s["by_id"].get(p["Star"])
+            return [code] if code else None
+        if "Null" in p and p["Null"] in s.get("bary", {}):
+            return list(dict.fromkeys(s["bary"][p["Null"]]))
+    return None
+
+
+def colour_options(col: Any, b: dict[str, Any], s: dict[str, Any]) -> list[str]:
+    """1.2.12 : couleurs possibles d'une espece sur cette planete (noms ExploData, « Teal »...).
+    Par etoile : l'etoile parente, sinon toutes les etoiles connues du systeme. Par element :
+    les elements de la planete s'ils sont connus, sinon toutes les couleurs de l'espece.
+    [] = espece sans variante connue."""
+    if not isinstance(col, dict):
+        return []
+    out: list[str] = []
+    if isinstance(col.get("star"), dict):
+        stars = b.get("cstars") or list(dict.fromkeys(st["type"] for st in s["stars"]))
+        for code in stars:
+            for q, c in col["star"].items():
+                if _star_is(q, code):
+                    out.append(c)
+                    break
+    elif isinstance(col.get("element"), dict):
+        mats = b.get("materials")
+        out = [c for e, c in col["element"].items() if mats is None or e in mats]
+    return list(dict.fromkeys(out))
+
+
+def variant_colour(species_id: Any, variant: Any, localised: Any = None) -> str | None:
+    """1.2.12 : couleur notee par le jeu apres un prelevement (ScanOrganic Variant) :
+    '$Codex_Ent_Tubus_02_M_Name;' -> 'Teal' (classe d'etoile M) ;
+    '$Codex_Ent_Bacterial_02_Antimony_Name;' -> 'Magenta' (element)."""
+    d = _load()
+    sid, var = str(species_id or ""), str(variant or "")
+    sp = next((x for x in (d or {}).get("species") or [] if x.get("id") == sid), None)
+    col = (sp or {}).get("colours")
+    if isinstance(col, dict) and sid.endswith("_Name;") and var.endswith("_Name;"):
+        prefix = sid[: -len("_Name;")] + "_"
+        if var.startswith(prefix):
+            key = var[len(prefix): -len("_Name;")]
+            if isinstance(col.get("star"), dict):
+                if key in col["star"]:
+                    return col["star"][key]
+            if isinstance(col.get("element"), dict):
+                hit = col["element"].get(key.lower())
+                if hit:
+                    return hit
+    # jeu en anglais : « Tubus Sororibus - Teal »
+    tail = str(localised or "").rsplit(" - ", 1)
+    if len(tail) == 2 and tail[1].strip() in _COLOUR_NAMES:
+        return tail[1].strip()
+    return None
+
+
+_COLOUR_NAMES = {
+    "Amethyst", "Aquamarine", "Blue", "Cobalt", "Cyan", "Emerald", "Gold", "Green", "Grey",
+    "Indigo", "Lime", "Magenta", "Maroon", "Mauve", "Mulberry", "Ocher", "Orange", "Peach",
+    "Red", "Sage", "Teal", "Turquoise", "White", "Yellow",
+}
 
 
 def possible_species(b: dict[str, Any], s: dict[str, Any]) -> list[dict[str, Any]]:
@@ -419,7 +495,9 @@ def possible_species(b: dict[str, Any], s: dict[str, Any]) -> list[dict[str, Any
             continue
         for rs in sp["rulesets"]:
             if all(_TESTS.get(k, lambda *_: True)(w, b, s) is not False for k, w in rs.items()):
-                found.append({"name": sp["name"], "genus": sp["genus"], "value": sp["value"]})
+                found.append({"name": sp["name"], "genus": sp["genus"], "value": sp["value"],
+                              "sid": sp.get("id"),
+                              "colours": colour_options(sp["colours"], b, s)})
                 break
     found.sort(key=lambda x: -x["value"])
     return found
@@ -447,7 +525,8 @@ def genus_name(codex_id: Any) -> str:
 
 def _genus_group(genus: str) -> dict[str, Any]:
     """Genre trouve par la sonde mais qu'aucune regle ne prevoit ici : toutes ses especes."""
-    sps = [{"name": sp["name"], "genus": genus, "value": sp["value"]}
+    sps = [{"name": sp["name"], "genus": genus, "value": sp["value"], "sid": sp.get("id"),
+            "colours": []}
            for sp in (_load() or {}).get("species") or [] if sp["genus"] == genus]
     sps.sort(key=lambda x: -x["value"])
     vals = [s["value"] for s in sps] or [0]

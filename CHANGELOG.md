@@ -1,471 +1,282 @@
-# Changements de FirstFinder
+# FirstFinder changes
+
+English · [Français](CHANGELOG.fr.md)
+
+## 1.2.23 — 2026-12-17
+
+- English interface: no more French words when EDMC is in English. Theme names, numeric keypad
+  keys in shortcuts (End, Down, Left…), relevance (high, medium, low), the Analysis tab
+  filters, the EDAstro and "Spansh only" notes in the EDMC window, "width" and "unknown
+  position" on the exploration map, atmospheres in "Worth a look" (nitrogen, iron…) and the
+  installation error message are now translated. Your saved theme does not change.
+- Decimal numbers follow the language: "2.1 M" in English, "2,1 M" in French.
+- French: 91 sentences get their accents back; "route only" is translated.
+- Analysis tab filters: "not checked" and "pending" filter boxels again (in English they had no
+  effect).
+- README (English and French): the 3 levels of "Worth a look", the "Worth a look" button and
+  the "♥ Support" link. The change log now exists in English (this file) and French
+  (CHANGELOG.fr.md).
+
+## 1.2.22 — 2026-12-17
+
+- "Worth a look" folded fits on one line: "Worth a look ★★ Mars 831 ls", without the number of
+  points or the detail.
+- "Worth a look" unfolded: the detail sticks to the name on its line (before, it started after
+  the longest name, far to the right); the frame is narrower.
+- Neutron highway fuel alert fixed: when the route plotted by the game to the step has been
+  checked and is enough (neutron star included), the worst-case alert disappears. Without a
+  plotted route it says "Fuel to check" instead of "refuel before jumping".
+
+## 1.2.21 — 2026-12-17
+
+- "Worth a look" in the overlay: 10 points at most, then a line "+n more: "Worth a look" button
+  in EDMC".
+- New "Worth a look" button in the EDMC window, right of "Map": it opens the full list of points
+  of the current system, ranked by interest, updated every 2 s.
+
+## 1.2.20 — 2026-12-17
+
+- "Worth a look": a must-see site (Thargoid, Guardian…) stays shown, marked "here", while you are
+  on its planet. Before, it disappeared as soon as you probed or approached it, just when you were
+  looking for it. It leaves when you leave the planet. Other points still disappear once visited.
+
+## 1.2.19 — 2026-12-17
+
+- "Worth a look" card ranked in 4 levels that never mix: ★★★ must-see (Guardian sites, Thargoid
+  sites, Titan, non-human signal, notable stellar phenomenon), ★★ rare (earth-like, water world,
+  ammonia world, terraformable, black hole, exotic, neutron, Wolf-Rayet and carbon stars),
+  ★ worth a look (megaship, installation, listening post, tourist beacon, high grade emissions,
+  close orbits, rings seen from the ground, oxygen atmosphere), then the rest without a star.
+  Within a level: most interesting first, then closest. Folded, the card always shows a must-see
+  site if there is one.
+- Sound: only must-see sites play a sound, once per site, as soon as the game reports them
+  (signal, FSS scan, probe), even during the FSS or with cards hidden. An earth-like world no
+  longer plays two sounds.
+- New must-see sound: three soft, low, falling notes.
+
+## 1.2.18 — 2026-12-17
+
+- French wording of the cards reviewed (refuel, neutron cone), never the same word twice in an
+  alert.
+- Plurals computed from the number ("1 jump", "4 jumps") instead of "jump(s)", in English too.
+- Decimal comma everywhere in French; 76 French sentences fixed.
+
+## 1.2.17 — 2026-12-16
+
+- Auto jump: the first try waits for the game's search to finish (3.5 s) before choosing the
+  result. Before, it often picked a result that was still greyed out.
+- Auto jump: if the name is still not found, a third try types the characters themselves,
+  whatever the Windows keyboard language (an English keyboard gave "@" instead of a digit). The
+  keyboard language is written in the log at each entry.
+- Auto jump: a screenshot (game in the background for less than 2.5 s) no longer stops it; no key
+  is sent until the game is back.
+- Route card: the detail wraps instead of being cut; short boosted jump text.
+- Help: keep the same keyboard language in Windows while playing.
+
+## 1.2.16 — 2026-12-16
+
+- Auto FSS (experimental option) on a neutron star: waits for the FSD supercharge, opens about
+  3 s later, reads the spectrum and closes; the auto jump then targets the next step. "Target
+  now" (Ctrl+Shift+J) cancels a pending FSS. Nothing changes on other stars.
+- Settings: "♥ Support" link in the top bar (Ko-fi page, opened in the browser).
+
+## 1.2.15 — 2026-12-16
+
+- Auto jump: when the game does not confirm a name, a slower second try is made (map closed and
+  reopened, 3.5 s wait for the results).
+- Neutron highway: if a step stays not found, the game route is plotted to the next step (the
+  missing step is dropped). Before, the auto jump stopped.
+- Auto jump: about 3 s pause after the FSD supercharge before opening the galaxy map.
+- Name entry: if Ctrl or Alt is held (keys that unfold the overlay), typing waits until it is
+  released (4 s at most), otherwise it stops. Ctrl+Alt = AltGr gave "@" characters.
+- Fuel: when you must scoop before jumping to go on, a red line says so in the Route card, even
+  folded. The auto jump is no longer blocked by this check.
+
+## 1.2.14 — 2026-12-16
+
+- Auto jump: when the route plotted in the game already goes to the next step (for example after
+  restarting EDMC in the middle of a neutron route), the plugin no longer retargets it.
+  Confirming that system again in the galaxy map cleared the route instead.
+- Safety net: if the route is cleared anyway right after confirming, one more long press plots it
+  again instead of giving up.
+
+## 1.2.13 — 2026-12-16
+
+- Auto jump on a neutron highway: the next neutron star is targeted again. The fuel check of
+  1.1.42 used the whole distance to it (388 ly for a 92 ly range) and stopped the auto jump; it
+  now only applies to single-jump steps.
+- New check on the route actually plotted by the game (NavRoute): fuel simulated jump by jump,
+  refuel assumed on each scoopable star (K G B F O A M). If you would arrive on a non-scoopable
+  star with less than one jump of fuel, or run dry: alert and nearest scoopable star. Nothing is
+  blocked.
+
+## 1.2.12 — 2026-12-16
+
+- Biology: each species name is written in the real colour of the plant to look for on the
+  ground. The colour is predicted from the parent star (or the elements, for species that depend
+  on them), then replaced by the colour noted by the game after the first sample. When several
+  colours are possible, the name stays white with one small dot per colour (3 at most).
+
+## 1.2.11 — 2026-12-16
+
+- Auto jump on a route plotted in the game map: once the auto jump (Ctrl+Shift+J) targets a step
+  of that route, it takes it over and targets the following steps too, waiting for the
+  supercharge on neutron stars.
+
+## 1.2.10 — 2026-12-16
+
+- Auto jump: a choice shortcut (Alt+n, Ctrl+n or Shift+n) pauses it. The chosen system is
+  targeted and the route is kept. The overlay shows "Auto jump paused: Ctrl+Shift+J to resume".
+- Ctrl+Shift+J after a pause resumes from where you are: it targets the nearest step ahead, or
+  recalculates if the next step is out of range.
+
+## 1.2.9 — 2026-12-16
+
+- Targeting shortcuts in a galaxy map already opened by the player: the search starts directly in
+  that map, which stays open at the end. The route's automatic targeting still waits for the map
+  to be closed.
+- Help: the table of chances by distance is replaced by a rule of thumb.
+
+## 1.2.8 — 2026-12-16
+
+- Auto FSS (experimental option): also opens in partial systems, when the honk finds less than
+  100 % of the bodies.
+- Route: a short route plotted in the galaxy map (1 or 2 jumps to a nearby system) no longer
+  replaces the current route to another destination; it is a detour.
+- Galaxy map: unfolded cards are placed further right (9 % of the screen width) so they no longer
+  cover the game's icon column.
 
 ## 1.2.7 — 2026-12-15
 
-- Itinéraire en mode Neutrons : il pouvait être remplacé par l'ancien trajet Auto. Quand on
-  recalculait un itinéraire pendant que l'ancien était encore examiné en arrière-plan, l'ancien
-  était réenregistré comme itinéraire en cours ; à la relance d'EDMC, c'est lui qui revenait,
-  sans étoiles à neutrons et avec beaucoup plus de sauts. Seul l'itinéraire en cours est
-  désormais enregistré comme actif.
-- Relance d'EDMC : une autoroute à neutrons enregistrée est gardée telle quelle quand le
-  vaisseau n'a pas bougé (plus de faux « trop juste en carburant », ce mode ne simule pas le
-  carburant).
-- Calcul d'itinéraire : un calcul terminé après un calcul plus récent est désormais jeté. À la
-  relance d'EDMC, le recalcul automatique de l'ancien trajet (lent) finissait après le calcul en
-  mode Neutrons demandé ensuite et le remplaçait. Un calcul demandé, ou le bouton ✕, annule
-  aussi le recalcul prévu à la relance.
-- Carburant : la recherche d'un plein sur le trajet ne voyait pas les étoiles ravitaillables
-  connues proches dans les zones denses (sa page de résultats ne contenait que des naines
-  brunes). Une petite recherche par distance s'y ajoute, seulement quand un plein est
-  nécessaire.
-- Saut auto arrêté faute de carburant : le message donne l'étoile ravitaillable la plus
-  proche à portée du carburant restant (nom, classe, distance).
-- Alt+1 (recherche de boxels, carte galactique ouverte) : quand le jeu ne connaît pas un nom
-  deviné, aucune touche « à l'aveugle » n'est plus envoyée. Avant, la validation par les icônes
-  (Droite ×2, Bas ×8, Valider) partait dans les panneaux de droite, dont celui du vaisseau, et
-  y cliquait ; le nom suivant était ensuite tapé dans une carte dérangée. La recherche de
-  boxels valide seulement par un appui long, et s'arrête si la carte se ferme au lieu de la
-  rouvrir. Après un nom sans réponse du jeu, plus d'appui sur Retour (il fermait la carte).
-- Carte galactique (nouvelle option, cochée par défaut) : les bandeaux sont cachés pour ne plus
-  couvrir les icônes de la carte ; tant qu'une touche qui déplie l'overlay est tenue (Ctrl, Alt,
-  Maj), ils apparaissent dépliés, empilés à gauche. Réglages : mode Simple (Affichage en jeu)
-  et Avancé > Overlay > Général.
+- Neutron route mode: it could be replaced by the old Auto route after a recalculation; only the
+  current route is now saved as active. A saved neutron highway is kept as is when EDMC restarts.
+- Route calculation: a calculation that ends after a newer one is discarded; ✕ also cancels the
+  recalculation planned at restart.
+- Fuel: the search for a refuel along the route did not see nearby known scoopable stars in
+  dense areas; a small search by distance is added when a refuel is needed.
+- Auto jump stopped for lack of fuel: the message gives the nearest scoopable star in range.
+- Alt+1 (boxel search, galaxy map open): when the game does not know a guessed name, no "blind"
+  key is sent any more (before, it could click in the ship panel). The search stops if the map
+  closes.
+- Galaxy map (new option, ticked by default): cards are hidden so they do not cover the map; hold
+  Ctrl, Alt or Shift to see them unfolded on the left.
 
 ## 1.2.6 — 2026-12-15
 
-- Menu du mode d'itinéraire (Auto, Rapide, Économique, Neutrons, FSD surchargé) : la coche
-  est maintenant écrite après le libellé. Sous Windows, avec une mise à l'échelle de l'écran
-  au-dessus de 100 %, la coche de Tk recouvrait la première lettre.
+- Route mode menu: the tick mark is written after the label (with Windows scaling above 100 %,
+  Tk's tick covered the first letter).
 
 ## 1.2.5 — 2026-12-15
 
-- Saut auto : quand le jeu ne trouve pas une étape de l'itinéraire, elle est remplacée par un
-  système voisin à portée de l'étape actuelle et de la suivante (de préférence ravitaillable
-  si l'étape l'était), et le saut auto continue. Une seule tentative : au second échec, le
-  nom est copié et le saut auto s'arrête, comme avant. La destination finale n'est jamais
-  remplacée.
+- Auto jump: when the game cannot find a route step, it is replaced by a nearby system in range of
+  the current and next steps, and the auto jump goes on. One try only; the final destination is
+  never replaced.
 
 ## 1.2.4 — 2026-12-15
 
-- Saut auto : quand le jeu ne cible pas une étape remplacée (par exemple une étoile M connue
-  mise à la place d'une étape non ravitaillable), l'étape d'origine du trajet est visée à la
-  place, si le carburant le permet (au moins un saut complet à l'arrivée).
-- Saut auto : un nom que le jeu n'a pas ciblé est copié dans le presse-papiers (hors
-  historique Win+V), prêt à coller dans la recherche de la carte galactique.
+- Auto jump: when the game does not target a replaced step, the original step is targeted
+  instead if fuel allows. A name the game did not target is copied to the clipboard.
 
-## 1.2.3 — 2026-12-15
+## 1.2.1 to 1.2.3 — 2026-12-15
 
-- Aide : phrase des repères reformulée (« Statistiques à titre indicatif : environ 1 800 sauts
-  relevés lors des premières utilisations du plugin. »).
-
-## 1.2.2 — 2026-12-15
-
-- Aide : les repères précisent qu'ils sont les premiers relevés, faits lors des premiers
-  voyages avec le plugin, à titre indicatif.
-
-## 1.2.1 — 2026-12-15
-
-- Aide : « Où trouver des systèmes vierges » vient juste après « À quoi ça sert ? », avec des
-  repères fixes arrondis à 5 %, valables pour tous les joueurs (avant : chiffres tirés des
-  journaux du joueur, en fin d'Aide).
+- Help: "Where to find pristine systems" moved right after "What is it for?", with fixed
+  reference figures for all players.
 
 ## 1.2.0 — 2026-12-15
 
-- Multilangue : les textes du plugin sont maintenant écrits en anglais, avec une traduction
-  française complète (`L10n/fr.strings`). La langue suit celle d'EDMC, donc celle de Windows
-  par défaut (mécanisme officiel des plugins EDMC). Les noms venant du jeu suivent toujours
-  la langue du jeu.
-- Carte « Vendre au plus près » : deux cases « Cartographie universelle (données
-  d'exploration) » et « Vista Genomics (exobiologie) », cochées par défaut. Avec une seule case,
-  la carte cherche aussi les stations qui n'ont que ce service.
-- Les stations où tu t'es posé et que le jeu montrait en construction, endommagées ou en
-  réparation (ou sans ces services) sont écartées, puis reprises dès qu'elles refonctionnent.
-  Les escales des derniers journaux remplissent la liste la première fois.
+- Multilingual: the plugin texts are now in English with a full French translation
+  (`L10n/fr.strings`). The language follows EDMC's, so Windows' by default. Names coming from the
+  game always follow the game language.
+- "Sell nearby" map: two boxes "Universal Cartographics" and "Vista Genomics", ticked by default.
+- Stations the game showed under construction, damaged or under repair are skipped until they
+  work again.
 
 ## 1.1.48 — 2026-12-15
 
-- La bulle se lance aussi quand tu apparais dans un système (connexion au jeu, saut du
-  porte-vaisseaux), pas seulement après un saut. Si EDMC a démarré avant le jeu, la position
-  est relue dans les journaux.
+- The bubble also starts when you appear in a system (game login, carrier jump), not only after
+  a jump.
 
-## 1.1.47 — 2026-12-15
+## 1.1.46 to 1.1.47 — 2026-12-15
 
-- Aide complétée (rien ne change dans le fonctionnement) : filtres des systèmes partiels et
-  types d'étoile, plein ajouté automatiquement, recalcul après un FSD surchargé, reprise de
-  l'itinéraire après une relance d'EDMC, bordereau du système, voyants, bandeaux affichés,
-  thèmes, menu Plus ▾ complet, presse-papiers hors historique Win+V, arrêt du saut auto par
-  son raccourci, veille anti-gel, mise à jour sans toucher à donnees/, modes Simple/Avancé.
-- Aide corrigée : les limites de requêtes sont dans Réglages > Expert (l'onglet « Requêtes »
-  n'existe plus).
-
-## 1.1.46 — 2026-12-15
-
-- Aide : la carte « À voir » (points d'intérêt du système) est présentée dès le début et
-  dans la partie Overlay.
-- Aide : les options expérimentales (saut auto, FSS auto, boxels en chaîne, détecteur auto,
-  fermeture d'urgence) sont présentées comme désactivées par défaut, avec leur onglet ; le
-  démarrage rapide ne suppose plus le saut auto.
-- Aide : les raccourcis affichés suivent tes réglages partout, et une touche changée montre
-  la touche d'origine, par exemple « Ctrl+Shift+K (défaut : Ctrl+Shift+J) ».
-- Aide : un site au sol n'apparaît dans « À voir » qu'après le scan FSS de la planète, sauf
-  si le système est déjà connu de Spansh.
+- Help completed and corrected ("Worth a look", experimental options, shortcuts that follow your
+  settings, filters, status lights, More ▾ menu…).
 
 ## 1.1.45 — 2026-12-15
 
-- Le collage automatique du boxel suivant, quand l'étoile tracée n'est pas ravitaillable, passe
-  dans Réglages > Expérimental et est désactivé par défaut pour une nouvelle installation. Le
-  message « étoile NON ravitaillable » et la copie du boxel suivant restent : il suffit de le
-  coller soi-même. Les réglages déjà enregistrés ne changent pas.
-- Licence : FirstFinder est publié sous GNU GPL v3 (fichier `LICENSE`).
-- Dossier d'installation conseillé : `FirstFinder` (sans tiret ni point, règle d'EDMC).
+- Auto paste of the next boxel after a non-scoopable star moves to Settings > Experimental, off by
+  default for new installs.
+- Licence: FirstFinder is published under the GNU GPL v3 (`LICENSE` file).
+- Recommended install folder: `FirstFinder` (no dash or dot, EDMC rule).
 
-## 1.1.44 — 2026-12-15
+## 1.1.42 to 1.1.44 — 2026-12-15
 
-- « À découvrir près de toi » montre jusqu'où l'analyse du système actuel est arrivée, par
-  exemple « 42/100 al », puis « 100/100 al » quand elle est finie. Le point du titre est gris
-  sous la moitié, orange de la moitié à la fin, vert à 100/100.
-
-## 1.1.43 — 2026-12-15
-
-- Saut auto qui s'arrêtait : quand le jeu ne trouvait pas un système deviné et visait l'étape
-  d'origine à la place, l'arrivée n'était pas reconnue comme une étape. Elle l'est maintenant,
-  et le saut auto continue.
-- Point de « À découvrir près de toi » : vert dès que des systèmes sont affichés, gris tant
-  qu'il n'y a encore rien (avec les limites de requêtes, l'analyse complète finit rarement
-  avant le saut suivant).
-
-## 1.1.42 — 2026-12-15
-
-- Panne de carburant évitée : quand le trajet arrive sur une étape non ravitaillable avec moins
-  de 2 sauts de carburant (ou ne peut pas l'atteindre), un saut de plus vers une étoile
-  ravitaillable connue est ajouté. Avant, seule une étoile à portée des deux étapes voisines
-  pouvait remplacer l'étape, ce qui échouait presque toujours dans les zones de naines brunes.
-  Un trajet déjà infaisable refusait aussi tout essai, même celui qui ajoutait un plein.
-- Le saut auto ne vise plus une étape non ravitaillable où tu arriverais avec moins d'un saut
-  de carburant : il affiche une alerte pour aller écoper.
-- Le point de « À découvrir près de toi » passe au vert dès que l'analyse du système est
-  finie ; les vérifications de noms en fond ne le laissent plus gris.
+- Fuel: when the route reaches a non-scoopable step with less than 2 jumps of fuel, an extra jump
+  to a known scoopable star is added. The auto jump no longer targets such a step.
+- "To discover near you" shows how far the analysis has gone ("42/100 ly") with a grey, orange or
+  green light.
 
 ## 1.1.41 — 2026-12-15
 
-- Fenêtre d'EDMC plus réactive : chaque vérification ou scan en fond refaisait toute la fenêtre
-  et l'overlay sur le fil principal, jusqu'à le figer (deux gels de 13-14 s relevés par la
-  veille). Les mises à jour sont regroupées (une toutes les 150 ms au plus), et les lignes ne
-  sont recréées que si leur texte a changé. Le log indique chaque minute le nombre de mises à
-  jour et le temps passé.
-
-## 1.1.40 — 2026-12-15
-
-- Fermeture d'urgence : refusée seulement en combat ou en interdiction face à un autre joueur
-  (« combat logging », sanctionné par Frontier). Face à un PNJ, ou si le jeu est figé, elle
-  reste permise. Le joueur est reconnu par le journal du jeu (interdiction par un joueur, joueur
-  ciblé, victoire contre un joueur), et oublié au saut suivant. Expliqué dans l'onglet de
-  réglages et dans l'Aide.
-
-## 1.1.39 — 2026-12-15
-
-- Nouvel onglet Réglages « Expérimental » (mode Avancé), avec un avertissement : saut auto après
-  chaque arrivée, recherche de boxels en chaîne dans la carte, détecteur automatique, FSS
-  automatique et fermeture d'urgence du jeu. Ces options appuient sur des touches du jeu à ta
-  place ; les règles de Frontier interdisent en principe l'automatisation. Toutes sont
-  désactivées sur une nouvelle installation (un réglage déjà enregistré ne change pas).
-- Le bouton « Saut auto » de la fenêtre demande de confirmer l'avertissement avant de l'activer.
-- La recherche de boxels en chaîne (jusqu'à 15 noms) a sa propre case ; décochée, Alt+1… fait
-  un seul essai. Qui avait déjà le saut auto activé la garde.
-- La fermeture d'urgence est refusée si le vaisseau est en danger ou en interdiction.
-- L'onglet « Détecteur et sons » devient « Sons » ; le mode Simple n'affiche plus le détecteur.
-
-## 1.1.38 — 2026-12-15
-
-- FSD surchargé puis EDMC relancé : la surcharge est relue dans le journal du jeu, et
-  l'itinéraire est recalculé avec un premier saut x4. Avant, la relance l'oubliait et le saut
-  auto visait une étape à 44 al.
-
-## 1.1.37 — 2026-12-15
-
-- Voyants d'état dans l'overlay : le point du titre de l'itinéraire est vert quand la prochaine
-  étape a été examinée (recherche de systèmes vierges faite), gris sinon. Le point de « À découvrir
-  près de toi » est gris pendant la recherche, vert quand elle est finie. Les autres cartes ne
-  changent pas.
-- Itinéraire déplié : ligne « Examen du trajet : 8/31 étapes » sous le pied du saut auto.
-- Une étape pas encore examinée affiche « pas encore examinée » au lieu de « connu ».
-
-## 1.1.36 — 2026-12-15
-
-- FSD surchargé sur une étoile à neutrons alors que le trajet ne s'en sert pas (mode Auto,
-  Rapide ou Économique) : l'itinéraire est recalculé depuis ici avec un premier saut x4, au lieu
-  de garder une étape à 40 al. Tout calcul lancé depuis un système où le FSD est surchargé en
-  profite aussi.
-
-## 1.1.35 — 2026-12-15
-
-- Veille anti-gel : si la fenêtre d'EDMC ne répond plus pendant 12 s, le plugin écrit ce que
-  faisait chaque fil dans le log et dans `donnees/gels/`, pour trouver la cause d'un gel.
-
-## 1.1.34 — 2026-12-15
-
-- Itinéraire avec « que des ravitaillables » : une étape non ravitaillable (naine brune L, T, Y…)
-  n'était plus jamais remplacée si EDSM était en pause pendant sa recherche. Elle est maintenant
-  réessayée au saut suivant ; si rien n'est trouvé, le log le dit.
-
-## 1.1.33 — 2026-12-15
-
-- Moins de requêtes vers Spansh : 60 systèmes détaillés au plus par analyse (au lieu de 200),
-  soit environ 70 requêtes au lieu de 210 avec la bulle de 100 al.
-- Sur une route à neutrons (autoroute), la bulle du système suivant n'est plus préchargée
-  pendant le saut. Un itinéraire normal qui passe par une étoile à neutrons la précharge toujours.
-- Au premier démarrage, une seule fois : limite Spansh ramenée à 30/min, EDAstro à 20/min et
-  analyse à 60 systèmes si les valeurs enregistrées étaient plus hautes (on peut les remonter).
-
-## 1.1.32 — 2026-12-15
-
-- Nouvelle installation : les réglages de l'auteur deviennent les réglages par défaut (bulle 100 al,
-  3 résultats, boxels, mode Neutrons, étoiles L/T/Y écartées, ravitaillables, filtres Surface et
-  Signaux, overlay vertical sans titre, disposition par vaisseau, overlay en carte galactique,
-  bio en vaisseau et détaillée, radar cap en haut, saut auto plus rapide…). Restent prudents :
-  Réglages en mode Simple, détecteur auto et fermeture du jeu désactivés, limites des sites.
-- Au premier démarrage, chaque réglage jamais enregistré reçoit sa valeur par défaut : le
-  plugin se comporte comme ce qu'affichent les Réglages. Un réglage déjà enregistré ne change pas.
-- `donnees/mes_reglages.json` lit maintenant `config.toml` (EDMC récents).
-
-## 1.1.31 — 2026-12-15
-
-- Au démarrage, les réglages actuels sont recopiés dans `donnees/mes_reglages.json` (lecture
-  seule du registre), pour pouvoir en faire les réglages par défaut d'une installation.
-
-## 1.1.30 — 2026-12-14
-
-- Carte de vente : un seul choix par système (celui le plus près de l'arrivée), pour les
-  stations comme pour les porte-vaisseaux.
-
-## 1.1.29 — 2026-12-14
-
-- Carte de vente : 3 stations et 3 porte-vaisseaux, chacun avec son « Y aller », numérotés
-  sur la carte (pointillés vers le plus proche de chaque sorte). Carte plus large, étiquettes
-  placées sans se chevaucher.
-- FSS auto : abandonné dès que le FSD charge un saut (le jeu refuse alors le FSS) au lieu
-  d'insister 20 s.
-
-## 1.1.28 — 2026-12-14
-
-- Pendant le calcul d'un itinéraire, la carte itinéraire de l'overlay affiche
-  « Itinéraire > destination » et « Calcul en cours… », comme la fenêtre EDMC.
-
-## 1.1.27 — 2026-12-14
-
-- Le bouton « Carte » passe sur la ligne Destination, à droite de la croix.
-- Le « Y aller » vers Sol suit directement le texte « retour au centre de la bulle ».
-- Après le détecteur, le FSS ne s'ouvre plus tout seul quand le détecteur a déjà tout trouvé
-  (100 %, par exemple une étoile seule ou plusieurs étoiles sans planète) : rien à y lire.
-
-## 1.1.26 — 2026-12-14
-
-- « Vendre au plus près » quitte le menu Plus ▾ : nouveau bouton « Carte » dans la fenêtre EDMC.
-- La carte montre Sol (ou une flèche vers Sol s'il est hors de la vue), avec un « Y aller »
-  vers Sol sous la carte.
-- À l'ouverture (et au double-clic), la carte se cadre pour montrer toi, Sol, la station et le
-  porte-vaisseaux ensemble ; les étiquettes ne se chevauchent plus.
-
-## 1.1.25 — 2026-12-14
-
-- Mini carte de « Vendre au plus près » : zoom à la molette, déplacement en glissant,
-  double-clic pour recadrer sur toi, la station et le porte-vaisseaux.
-
-## 1.1.24 — 2026-12-14
-
-- « Vendre au plus près » : une mini carte sous les deux choix montre ta position, la station
-  et le porte-vaisseaux (pointillés et distances), avec l'échelle et la direction de Sgr A*.
-
-## 1.1.23 — 2026-12-14
-
-- Ligne Spectre : un monde trouvé par le balayage automatique à l'arrivée (avant le FSS) est
-  maintenant affiché. Il n'apparaît plus en pic sur la barre du FSS, et le plugin l'oubliait.
-
-## 1.1.22 — 2026-12-14
-
-- Nouveau : Plus ▾ > « Vendre au plus près ». Une fenêtre montre la station fixe et le
-  porte-vaisseaux les plus proches qui rachètent à la fois l'exploration (Cartographie
-  universelle) et l'exobiologie (Vista Genomics), avec une plateforme à ta taille. « Y aller »
-  calcule l'itinéraire. Données Spansh.
-
-## 1.1.21 — 2026-12-14
-
-- Spectre du FSS : un aquatique placé juste au-dessus de l'ammoniaque (pic 0,580) n'était plus
-  reconnu depuis la 1.1.19. Corrigé.
-
-## 1.1.20 — 2026-12-14
-
-- Statut d'un système vierge en cours de scan : « NON DÉCOUVERT · 3/45 scannés » au lieu de
-  « DÉCOUVERTE PARTIELLE 3/45 », qui faisait croire à un système déjà découvert.
-
-## 1.1.19 — 2026-12-14
-
-- Spectre du FSS : position du monde tellurique corrigée d'après un vrai tellurique scanné
-  (Phylur RU-G c10-12 1 : 0,548 au lieu de 0,532). Ammoniaque décalé de la même façon (0,570).
-
-## 1.1.18 — 2026-12-14
-
-- Spectre du FSS recalé sur 38 systèmes scannés : un pic de rocheux glacés n'est plus pris pour
-  un monde tellurique, les géantes gazeuses ne passent plus pour des mondes précieux, et les
-  tellurique / ammoniaque ne sont annoncés que sur un pic très proche de leur position.
-
-## 1.1.17 — 2026-12-14
-
-- Détecteur de découverte automatique : si une autre fenêtre est active à l'arrivée, il attend
-  ton retour dans le jeu (jusqu'à 90 s) au lieu d'abandonner pour ce système.
-
-## 1.1.16 — 2026-12-14
-
-- Ligne « Scans planètes » et carte « À voir » : un numéro de planète s'écrit « n°7 » pour ne
-  plus être lu comme un nombre (« 7 AQUATIQUE » ressemblait à « 7 aquatiques »).
-
-## 1.1.15 — 2026-12-14
-
-- Détecteur de découverte automatique : il retient le groupe de tir où il a marché, pour chaque
-  vaisseau, et y revient avant d'appuyer. Avant, après un scan de planète aux sondes, la touche
-  ouvrait le scanner de surface au lieu du détecteur. Un groupe qui a ouvert le scanner de surface
-  est évité les fois suivantes.
-
-## 1.1.14 — 2026-12-14
-
-- Bio : les noms des genres et des espèces s'affichent comme dans le jeu (en français :
-  « Touradon » au lieu de « Tussock », « Céphalobore roseum », « Tubercules sinueux… »).
-  Les noms viennent du jeu lui-même et sont retenus au fil des scans ; un jeu en anglais
-  garde les noms anglais.
-
-## 1.1.13 — 2026-12-14
-
-- Réglages (mode Simple, Automatismes) : « Son quand je trouve de la bio » (avant : « Petit son… »).
-
-## 1.1.12 — 2026-12-14
-
-- Réglages : bloc « Bandeaux affichés » (mode Simple et Avancé > Overlay > Texte) qui réunit une
-  case par bandeau de l'overlay. Nouvelles cases : Planètes, Bio et Valeur des scans du système.
-
-## 1.1.11 — 2026-12-14
-
-- Mode sondes (DSS) : la planète sondée (cible du jeu, sinon planète proche) passe en tête de la
-  liste bio du bordereau.
-
-## 1.1.10 — 2026-12-14
-
-- Pendant le scan d'une planète avec les sondes (DSS), l'overlay montre le bordereau du système
-  avec sa bio (sans bulle ni itinéraire). Case dans Réglages > Overlay > Bio, cochée par défaut.
-
-## 1.1.9 — 2026-12-14
-
-- Saut auto sur une étoile à neutrons du trajet : il attend que le FSD soit surchargé (cône
-  écopé, événement JetConeBoost du jeu) avant de viser l'étape suivante, 5 minutes au plus.
-
-## 1.1.8 — 2026-12-14
-
-- Détecteur de découverte automatique : si le HUD est en mode Combat, il passe d'abord en mode
-  Analyse (touche « Mode du HUD » du jeu), puis le détecteur est lancé. Sans touche clavier
-  pour ce mode, le détecteur n'est pas lancé et un message le dit.
-
-## 1.1.7 — 2026-12-14
-
-- Bio du système : la planète près de laquelle tu es (comme le mini radar) reste en tête de la
-  liste, même après une espèce terminée ; avant, seul un prélèvement en cours la gardait en tête.
-
-## 1.1.6 — 2026-12-13
-
-- Corrigé (1.1.4) : des dizaines de noms devinés restaient « À VÉRIFIER » sans jamais être
-  vérifiés. Seuls les noms dont la vérification est vraiment en cours sont montrés (3 au plus),
-  le préchargement ne vérifie d'avance que les 12 noms les plus proches de l'arrivée, et le
-  budget de 240 par heure ne compte plus que les requêtes EDSM (Spansh et EDAstro continuent).
-
-## 1.1.5 — 2026-12-13
-
-- Avec le saut auto, le prochain système n'est plus copié dans le presse-papiers à chaque
-  arrivée : le saut auto tape le nom touche par touche, et Windows gardait les noms copiés
-  dans l'historique Win+V. Sans saut auto, la copie automatique reste.
-
-## 1.1.4 — 2026-12-13
-
-- Bulle plus rapide en voyage : Spansh répond d'abord, EDSM est interrogé en parallèle et n'est
-  plus attendu que quelques secondes (avant, une pause d'EDSM bloquait toute la recherche).
-- Les noms devinés s'affichent tout de suite, marqués « ★ À VÉRIFIER », au lieu de rester cachés
-  jusqu'à la fin de la vérification ; ceux du nouveau système sont vérifiés en premier.
-- La bulle de l'étape suivante est cherchée pendant le saut (cible du jeu) et s'affiche dès l'arrivée.
-
-## 1.1.3 — 2026-12-13
-
-- Partir explorer, carte « Proche » : affiche le vrai système d'arrivée (le plus vierge près du
-  point), cherché dès l'affichage ; « Y aller » part vers ce système. Avant, la carte montrait
-  un nom deviné et l'itinéraire partait vers un autre système, à ~80 al.
-
-## 1.1.2 — 2026-12-13
-
-- Aide et bulle du menu Mode : chaque mode dit s'il cherche des systèmes vierges en route
-  (Économique le meilleur, Neutrons aucun).
-
-## 1.1.1 — 2026-12-13
-
-- Corrigé : pendant le saut auto, une route retracée par le jeu (ancienne destination)
-  remplaçait l'itinéraire en cours (l'autoroute vers Phiele JT-O d7-0 est devenue une route
-  vers Sifi MJ-H d10-18). Les routes écrites pendant le ciblage auto sont maintenant ignorées.
-
-## 1.1.0 — 2026-12-13
-
-- Itinéraire : une étape n'est plus remplacée que par mieux (un système vierge du trajet n'est
-  plus échangé contre un partiel ou un connu) ; les détours ne vont plus vers un système connu.
-- Itinéraire : les étapes connues peuvent être remplacées par des boxels devinés (61 % de systèmes
-  vierges mesurés). Si le jeu ne trouve pas le boxel, l'étape d'origine est visée à la place.
-  Avec « Seulement des étoiles où écoper », un boxel reste permis si le carburant suffit sans
-  y écoper (expliqué dans l'Aide et la bulle de la case).
-
-## 1.0.1 — 2026-12-13
-
-- Corrigé : « Calculer » ne faisait rien quand EDSM était saturé ; la route du jeu restait
-  affichée à la place de l'itinéraire demandé (ex. Économique). Spansh prend le relais.
+- More responsive EDMC window: background updates are grouped (one every 150 ms at most) and
+  lines are only rebuilt when their text changed (it could freeze for 13-14 s).
+
+## 1.1.39 to 1.1.40 — 2026-12-15
+
+- New "Experimental" settings tab (Advanced mode) with a warning: auto jump, chained boxel search,
+  automatic discovery scanner, automatic FSS and emergency game close. These options press game
+  keys for you; Frontier's rules forbid automation in principle. All are off on a new install.
+- The emergency close is refused in danger, in an interdiction, or in combat against another
+  player.
+
+## 1.1.31 to 1.1.38 — 2026-12-15
+
+- Fewer requests to Spansh (60 detailed systems per analysis at most), lower default limits.
+- New installs get sensible defaults; every setting never saved gets its default at first start.
+- Freeze watchdog: if the EDMC window stops responding for 12 s, the plugin writes what each
+  thread was doing to the log and to `donnees/gels/`.
+- Supercharged FSD is read back from the journal after an EDMC restart; the route is recalculated
+  with a x4 first jump.
+- Status lights on the Route and "To discover near you" cards.
+
+## 1.1.22 to 1.1.30 — 2026-12-14
+
+- New "Sell nearby" window (now the "Map" button): nearest stations and fleet carriers that buy
+  both exploration data and exobiology, with a mini map (zoom, drag), Sol, and "Go" for each.
+- "Plotting…" shown in the overlay during a route calculation.
+- The FSS no longer opens by itself when the honk already found everything.
+
+## 1.1.7 to 1.1.21 — 2026-12-14
+
+- FSS spectrum recalibrated on real scans (earth-like, water and ammonia worlds).
+- Automatic discovery scanner: remembers the right fire group per ship, switches the HUD to
+  Analysis mode first, waits for you to come back to the game.
+- Biology names shown as in the game, in the game's language.
+- Probe mapping (DSS): the system panel with its biology stays visible, probed planet first.
+- "Shown banners" block in the settings; planet numbers written "#7".
+
+## 1.1.0 to 1.1.6 — 2026-12-13
+
+- Route: a step is only replaced by something better; known steps can be replaced by guessed
+  boxels.
+- Faster bubble while travelling (Spansh first, EDSM in parallel), guessed names shown at once as
+  "★ TO CHECK".
+- With the auto jump, names are no longer copied to the clipboard on each arrival.
 
 ## 1.0.0 — 2026-12-12
 
-Première version stable, testée en jeu. Par rapport à 0.74.1 : numéro de version, README
-(installation, crédits et licences), ce fichier, message d'erreur d'installation de `load.py`
-mis à jour. Aucun changement de fonctionnement.
+First stable version, tested in game.
 
-## Avant la 1.0 (résumé)
+## Before 1.0 (summary)
 
-### 0.70 à 0.74 — interface pour débutant (2026-12-12)
-- Réglages en mode Simple (≈15 réglages) ou Avancé (tout, rangé par onglets) ; onglet « Position ».
-- Carte unique « À découvrir près de toi » (★ inconnu, ○ non découvert, ◐ partiel).
-- Fenêtre « Partir explorer » : carte de la galaxie, 3 voyages proposés, point manuel.
-- Une couleur par genre bio ; destination de l'itinéraire en orange clair.
-- Thèmes refaits : chaque thème a sa propre matière de carte (fond, bord, coins).
-- Disposition par vaisseau appliquée depuis les réglages ; Ctrl+Maj+J arrête aussi le saut auto.
-- Corrigé : page de réglages vide sous Windows (0.72.2).
-
-### 0.60 à 0.69 — le système actuel en un coup d'œil (2026-12-10 / 11)
-- Mondes importants en couleur et leur position (« AMMONIAQUE 1 (A 2) »).
-- Sons doux de découverte : bio au FSS, monde tellurique / aquatique / ammoniaque, point d'intérêt.
-- Overlay masqué dans le FSS ; bordereau replié / déplié (Ctrl, Alt ou Maj tenue).
-- Carte « À voir » : signaux, planètes remarquables, étoiles rares.
-- Filtre par type d'étoile ; presse-papiers hors historique Windows (Win+V).
-
-### 0.50 à 0.59 — spectre du FSS et affichage centré (2026-12-09 / 10)
-- Lecture de la barre du FSS pour deviner les types de planètes présents.
-- Overlay plié par défaut, mode horizontal centré, lignes Scans / Bio permanentes.
-- FSS automatique (gaz à zéro puis 100 %) ; filtre « Signaux » via Spansh.
-
-### 0.40 à 0.49 — itinéraire et chances réelles (2026-12-07 / 09)
-- Alerte carburant, chances chiffrées qu'un système soit vraiment non découvert.
-- Ciblage automatique dans la carte galactique, saut auto à deux vitesses.
-- Fenêtre EDMC allégée avec bulles d'aide ; grand voyage en zone vierge.
-- Bandeau « SYSTÈME NON DÉCOUVERT » et statut à côté du nom.
-- Bio et statut aussi dans un système non découvert (lus dans le journal).
-- Corrigé : EDMC figé au démarrage (verrou, 0.46.1).
-
-### 0.30 à 0.39 — exobiologie et itinéraire Spansh (2026-12-06 / 07)
-- Radar de surface pour les prélèvements bio, valeur des espèces et des planètes.
-- Itinéraire saut par saut : traceur Spansh + détours par des systèmes à découvrir,
-  carburant simulé, sauvegarde et rejeu ; autoroute à neutrons et copie auto.
-- Thème « Graphite cyan » par défaut.
-
-### 0.1 à 0.29 — les bases (jusqu'au 2026-12-06)
-- Recherche des systèmes non découverts et partiels (EDSM, Spansh, EDAstro).
-- Filtres par catégorie (corps, bio, signaux, anneaux), détecteur de découverte automatique.
-- Overlay intégré, raccourcis globaux, données dans `donnees/` avec purge au démarrage.
-
-Le détail de chaque version est dans le journal de développement du projet.
+- 0.70 to 0.74: Simple and Advanced settings, "To discover near you" card, "Go exploring" window
+  with a galaxy map, themes with their own card look, layout per ship.
+- 0.60 to 0.69: important worlds in colour, soft discovery sounds, folded and unfolded overlay,
+  "Worth a look" card, star type filter, clipboard kept out of the Windows history.
+- 0.50 to 0.59: FSS bar reading to guess the planet types, centred horizontal overlay, automatic
+  FSS, "Signals" filter.
+- 0.40 to 0.49: fuel alert, real chances of a system being undiscovered, automatic targeting in
+  the galaxy map, "UNDISCOVERED SYSTEM" banner, biology in undiscovered systems.
+- 0.30 to 0.39: surface radar for biology samples, species and planet values, jump-by-jump route
+  with Spansh, detours to systems to discover, neutron highway.
+- 0.1 to 0.29: search for undiscovered and partial systems (EDSM, Spansh, EDAstro), category
+  filters, overlay, global shortcuts, data kept in `donnees/`.

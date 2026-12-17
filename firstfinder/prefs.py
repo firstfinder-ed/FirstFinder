@@ -51,6 +51,7 @@ from .constants import (
     LAYOUT_KEYS,
     MAX_SHORTCUT,
     THEMES,
+    THEME_EN,
     THEME_LOOKS,
     VERSION,
     _INT_DEFAULTS,
@@ -277,6 +278,19 @@ _UNITS = (
     (r",? in pixels$", "px"), (r",? in 1/10 s$", "1/10 s"), (r",? in 1/10$", "1/10"),
     (r",? in m$", "m"),
 )
+
+
+def _theme_label(key: str) -> str:
+    """1.2.23 : nom du theme affiche dans la langue d'EDMC (la cle enregistree reste francaise)."""
+    return _L(THEME_EN.get(key, key))
+
+
+def _theme_key(label: str) -> str:
+    """Nom affiche -> cle du theme (celle enregistree dans les reglages)."""
+    for key in THEMES:
+        if label in (key, _theme_label(key)):
+            return key
+    return label
 
 
 class _Tab:
@@ -600,10 +614,10 @@ def _build_prefs(parent) -> tk.Frame:
     _svars[K_HONKKEY] = tk.StringVar(value=(_setting_str(K_HONKKEY, "") or "").strip())
     for key in (K_KEY_SCAN, K_KEY_OVL, K_KEY_ANALYSIS, K_KEY_EXPLORE, K_KEY_TARGET, K_KEY_HERE, K_KEY_DEST):
         _svars[key] = tk.StringVar(value=_extra_text(key))
-    _svars[K_THEME] = tk.StringVar(
-        value=_setting_str(K_THEME, DEFAULT_THEME)
+    _svars[K_THEME] = tk.StringVar(value=_theme_label(
+        _setting_str(K_THEME, DEFAULT_THEME)
         if _setting_str(K_THEME, DEFAULT_THEME) in THEMES else DEFAULT_THEME
-    )
+    ))
     for ckey in COLOR_KEYS:
         _svars[K_COLOR[ckey]] = tk.StringVar(value=(_setting_str(K_COLOR[ckey], "") or "").strip())
     _svars[K_HOME] = tk.StringVar(value=(_setting_str(K_HOME, "Sol") or "Sol").strip())
@@ -955,7 +969,7 @@ def _build_prefs(parent) -> tk.Frame:
 
     def apply_theme_look(_event=None) -> None:
         """Le theme choisi remplit aussi les champs d'apparence s'il en definit."""
-        for key, value in THEME_LOOKS.get(_svars[K_THEME].get(), {}).items():
+        for key, value in THEME_LOOKS.get(_theme_key(_svars[K_THEME].get()), {}).items():
             try:
                 _vars[INT_NAMES[key]].set(value)
             except (KeyError, tk.TclError) as ex:
@@ -963,7 +977,7 @@ def _build_prefs(parent) -> tk.Frame:
 
     try:
         theme_box = ttk.Combobox(
-            t.frame, textvariable=_svars[K_THEME], values=list(THEMES), state="readonly", width=32
+            t.frame, textvariable=_svars[K_THEME], values=[_theme_label(k) for k in THEMES], state="readonly", width=32
         )
         theme_box.grid(row=t.row, column=1, sticky=tk.W)
         theme_box.bind("<<ComboboxSelected>>", apply_theme_look)
@@ -1031,10 +1045,11 @@ def _build_prefs(parent) -> tk.Frame:
     t.check(_L('Show the « Worth a look » card (right of the system slip)'), "poi")
     t.check(_L("In the ship's cockpit"), "poi_ship")
     t.check(_L('In the system map'), "poi_sysmap")
-    t.check(_L('Soft little sound when a rare point appears (stellar cloud, Guardian, Thargoid, black hole...)'), "poi_snd")
+    t.check(_L('Soft sound when a must-see site appears (Guardian, Thargoid, Titan, non-human signal, stellar phenomenon)'), "poi_snd")
     t.note(
         _L('Folded: only the best point. Unfolded (unfold key held): all points.\nA point disappears once you have been there: approach to the planet, probe, landing,\nsupercruise exit on the body or arrival at the signal.')
     )
+    t.note(_L('A must-see site (★★★) stays, marked « here », until you leave its planet.'))
     t.title(_L('What is detected'))
     t.check(_L('1) System signals: notable stellar phenomena, non-human signals,'), "poi_sys")
     t.note(
@@ -1094,7 +1109,7 @@ def _build_prefs(parent) -> tk.Frame:
     t.title(_L('Automatic FSS'))
     t.check(_L('After the scanner, open the FSS by itself to read the spectrum (planet types), then close it'), "fss_auto")
     t.note(
-        _L('Undiscovered systems only, before auto jump. You need a KEYBOARD key for\n« Open FSS » in the game (Options > Controls > Ship controls > Full\nSpectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses\n« Set speed to 0% » (KEYBOARD key needed, Ship\ncontrols > Flight throttle), then puts the throttle back to 100% when leaving (« Set speed to\n100% », KEYBOARD key too). With a throttle, move it to take back control.\nAlso needs « FSS spectrum » ticked in Overlay.')
+        _L('Undiscovered or partial systems (honk below 100 %), before auto jump. You need a KEYBOARD key for\n« Open FSS » in the game (Options > Controls > Ship controls > Full\nSpectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses\n« Set speed to 0% » (KEYBOARD key needed, Ship\ncontrols > Flight throttle), then puts the throttle back to 100% when leaving (« Set speed to\n100% », KEYBOARD key too). With a throttle, move it to take back control.\nAlso needs « FSS spectrum » ticked in Overlay.')
     )
 
     t.title(_L('Emergency close of Elite Dangerous'))
@@ -1151,8 +1166,8 @@ def _build_prefs(parent) -> tk.Frame:
     t = new_tab(_L('Analysis'))
     t.title(_L('Analysis in progress (selectable, Ctrl+C) - filters'))
     fvars: dict[str, Any] = {
-        "text": tk.StringVar(value=""), "vstate": tk.StringVar(value="tous"),
-        "level": tk.StringVar(value="toutes"), "maxdist": tk.StringVar(value=""),
+        "text": tk.StringVar(value=""), "vstate": tk.StringVar(value=_L('all')),
+        "level": tk.StringVar(value=_L('all levels')), "maxdist": tk.StringVar(value=""),
         "limit": tk.StringVar(value=""),
     }
     secvars = {key: tk.IntVar(value=1) for key, _label in ANALYSIS_SECTIONS}
@@ -1201,8 +1216,8 @@ def _build_prefs(parent) -> tk.Frame:
     fbar2.grid(row=t.row, column=0, columnspan=2, sticky=tk.W, pady=(2, 0))
     _make("Label", fbar2, text=_L('Boxels:')).grid(row=0, column=0)
     for col, (name, values) in enumerate((
-        ("vstate", ["tous", "inconnus", _L('not checked'), _L('pending')]),
-        ("level", ["toutes", "haute", "moyenne", "basse"]),
+        ("vstate", [_L('all'), _L('unknown only'), _L('not checked'), _L('pending')]),
+        ("level", [_L('all levels'), _L('high'), _L('medium'), _L('low')]),
     )):
         if col == 1:
             _make("Label", fbar2, text=_L('Systems, relevance:')).grid(
@@ -1243,8 +1258,8 @@ def _build_prefs(parent) -> tk.Frame:
         fvars["text"].set("")
         fvars["maxdist"].set("")
         fvars["limit"].set("")
-        fvars["vstate"].set("tous")
-        fvars["level"].set("toutes")
+        fvars["vstate"].set(_L('all'))
+        fvars["level"].set(_L('all levels'))
         for var in secvars.values():
             var.set(1)
         render()
@@ -1292,6 +1307,7 @@ def _build_prefs(parent) -> tk.Frame:
     return outer
 
 
+SUPPORT_URL = "https://ko-fi.com/firstfinder"  # 1.2.16
 K_PREFS_MODE = "firstfinder_prefs_mode"   # « simple » (defaut) ou « avance »
 
 
@@ -1307,6 +1323,19 @@ def _mode_banner(outer, simple, adv):
         name.configure(font=f)
     name.pack(side=tk.LEFT, padx=(10, 6), pady=6)
     tk.Label(bar, text=VERSION, background=_INK, foreground="#6d8a91").pack(side=tk.LEFT)
+    # 1.2.16 : lien de soutien (choix de l'auteur), seulement ici
+    support = tk.Label(bar, text=_L('♥ Support'), background=_INK, foreground="#ff7a9c", cursor="hand2")
+    support.pack(side=tk.LEFT, padx=(10, 0))
+
+    def open_support(_event=None) -> None:
+        try:
+            import webbrowser
+            webbrowser.open(SUPPORT_URL)
+        except Exception as ex:
+            logger.debug("Lien de soutien non ouvert", exc_info=ex)
+
+    support.bind("<Button-1>", open_support)
+    support._ff_bulle = _tip(support, _L('FirstFinder is free. A donation helps keep development going.'))
     hint = tk.Label(bar, text="", background=_INK, foreground="#8fb0b7")
     hint.pack(side=tk.LEFT, padx=(14, 0))
     seg = tk.Frame(bar, background=_CYAN)   # cadre cyan de 1 px autour des deux boutons
@@ -1556,7 +1585,7 @@ def prefs_changed(cmdr: str, is_beta: bool) -> None:
     except (tk.TclError, KeyError) as ex:
         logger.debug("Touche du detecteur ignoree", exc_info=ex)
     try:
-        theme_name = _svars[K_THEME].get()
+        theme_name = _theme_key(_svars[K_THEME].get())
         if theme_name in THEMES:
             config.set(K_THEME, theme_name)
         home = _svars[K_HOME].get().strip()

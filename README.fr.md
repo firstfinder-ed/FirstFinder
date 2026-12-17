@@ -6,7 +6,7 @@ FirstFinder est un plugin [EDMarketConnector](https://github.com/EDCD/EDMarketCo
 explorateurs. Il cherche les systèmes que personne n'a encore découverts, ou seulement en partie,
 autour de toi et sur ta route, et affiche en jeu ce qui reste à faire là où tu es.
 
-**[Télécharger la dernière version](https://github.com/firstfinder-ed/FirstFinder/releases/latest)** · [Installation](#installation) · [Changements](CHANGELOG.md)
+**[Télécharger la dernière version](https://github.com/firstfinder-ed/FirstFinder/releases/latest)** · [Installation](#installation) · [Changements](CHANGELOG.fr.md)
 
 ## Dans le cockpit
 
@@ -67,7 +67,7 @@ Les prochaines étapes vers la destination (ici Sol), avec ce qu'il faut y faire
 
 ## Ça vaut le détour
 
-Dans un système avec un monde aquatique à anneaux, la carte <b>À voir</b> classe les 12 planètes qui valent le détour.
+Dans un système avec un monde aquatique à anneaux, la carte <b>À voir</b> classe ce qui vaut le détour, en trois niveaux.
 
 <img src="docs/images/ringed-world.jpg" alt="Monde aquatique à anneaux" width="100%">
 
@@ -75,9 +75,15 @@ Dans un système avec un monde aquatique à anneaux, la carte <b>À voir</b> cla
 <tr>
 <td width="386" valign="top"><img src="docs/images/card-worth-a-look.png" alt="Carte À voir" width="386"></td>
 <td valign="top">
-Deux étoiles pour les meilleures : le monde aquatique à anneaux (1,6 M cr), des jumeaux très
-serrés avec de la géologie, une planète qui frôle son étoile. Une étoile pour la géologie, les
-lunes de lune et les anneaux.<br><br>
+<b>★★★</b> incontournable : sites Guardian et Thargoid, Titans, signaux non humains, phénomènes
+stellaires notables. Seuls ceux-là sonnent.<br>
+<b>★★</b> rare : mondes telluriques, aquatiques et à ammoniaque, terraformables, trous noirs,
+étoiles à neutrons, Wolf-Rayet et autres étoiles exotiques.<br>
+<b>★</b> curiosité : mégavaisseaux, balises touristiques, émissions de haute qualité, orbites très
+serrées, anneaux vus du sol, atmosphères à oxygène.<br>
+Les niveaux ne se mélangent jamais ; dans un niveau, le plus intéressant d'abord, puis le plus proche.<br><br>
+Repliée, la carte tient sur une ligne avec le meilleur point. L'overlay montre 10 points au plus :
+le bouton <b>À voir</b> de la fenêtre EDMC les liste tous.<br><br>
 La distance en secondes-lumière dit combien de temps durera le trajet en supercroisière. Tu sais
 où aller avant de quitter l'étoile d'arrivée.
 </td>
@@ -89,6 +95,8 @@ où aller avant de quitter l'étoile d'arrivée.
 <img src="docs/images/bio-sampling.jpg" alt="Prélèvement de bio à pied" width="100%">
 
 À pied ou en SRV, le radar <b>Surface</b> apparaît en haut à droite. Il montre où tu as fait chaque prélèvement et la distance à respecter avant le suivant, qui dépend du genre.
+
+Dans les lignes bio, chaque nom d'espèce est écrit dans la couleur de la plante à chercher au sol : prévue d'après l'étoile (ou les éléments de la planète), puis celle notée par le jeu après ton premier prélèvement. Quand plusieurs couleurs sont possibles, le nom reste blanc, avec une petite pastille par couleur.
 
 <table>
 <tr>
@@ -111,7 +119,7 @@ EDMC affiche les mêmes listes en texte, avec les commandes.
 
 <b>Destination</b> : tape un système, choisis le mode (Auto, Rapide, Économique, Neutrons) puis <b>Calculer</b>. L'itinéraire passe par des systèmes à découvrir en route : ici 6 non découverts et 2 partiels en 14 sauts.
 
-<b>Partir explorer</b> et <b>Carte</b> ouvrent les fenêtres ci-dessous. <b>Plus ▾</b> contient l'historique des itinéraires et l'analyse complète.
+<b>Partir explorer</b> et <b>Carte</b> ouvrent les fenêtres ci-dessous. <b>À voir</b> liste tous les points d'intérêt du système où tu es. <b>Plus ▾</b> contient l'historique des itinéraires et l'analyse complète.
 
 ## Partir explorer
 
@@ -163,7 +171,8 @@ Fichier > Paramètres > FirstFinder. Le <b>mode Simple</b> garde l'essentiel :<b
 <b>Trajet</b> : combien de détours, étoiles écopables seulement, copie du prochain système à l'arrivée.<br>
 <b>Étoiles acceptées</b> (Avancé > Itinéraire) : les classes d'étoile gardées pour la bulle, les boxels devinés (Alt+1), les détours et le saut auto. Un système trouvé dont l'étoile est refusée est sauté, le nom suivant est essayé. Dans les zones de naines brunes, coche L, T et Y, sinon Alt+1 ne trouve rien.<br>
 <b>Sons</b> et les <b>raccourcis</b> à connaître.<br><br>
-Le mode <b>Avancé</b> montre tout le reste, rangé par sujet, avec l'aide complète.
+Le mode <b>Avancé</b> montre tout le reste, rangé par sujet, avec l'aide complète.<br><br>
+FirstFinder est gratuit. Le lien <b>♥ Soutenir</b> en haut des réglages ouvre sa page Ko-fi si tu veux aider.
 </td>
 </tr>
 </table>
@@ -191,7 +200,7 @@ requêtes pour ménager leurs serveurs.
 ## Licence
 
 FirstFinder est un logiciel libre sous licence GNU GPL version 3 (voir [LICENSE](LICENSE)).
-Liste des changements : [CHANGELOG.md](CHANGELOG.md).
+Liste des changements : [CHANGELOG.fr.md](CHANGELOG.fr.md).
 
 ## Crédits et licences des éléments repris
 

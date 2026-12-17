@@ -88,6 +88,16 @@ def cancel() -> None:
     _GEN += 1
 
 
+BOOST_SETTLE = 3.0  # 1.2.15 : secondes apres JetConeBoost avant d'ouvrir la carte
+_CLEARED = 0.0  # 1.2.14 : heure du dernier NavRouteClear (route effacee dans le jeu)
+
+
+def route_cleared() -> None:
+    """1.2.14 : le jeu a efface sa route (journal NavRouteClear)."""
+    global _CLEARED
+    _CLEARED = time.time()
+
+
 def confirm(name: str) -> None:
     """Le jeu annonce une cible ou une route (journal) : sert de verification."""
     if name:
@@ -113,6 +123,11 @@ def request(
         return
     if force:
         S.boost_wait = ""  # 1.1.9 : « viser maintenant » n'attend pas la surcharge
+        try:
+            from . import spectre
+            spectre.cancel_neutron()  # 1.2.16 : ni le FSS en attente de la surcharge
+        except Exception as ex:
+            logger.debug("Annulation du FSS en attente ratee", exc_info=ex)
     if not force and S.game_target and S.game_target.lower() == name.lower():
         return  # deja la cible du jeu
     _GEN += 1
@@ -143,8 +158,10 @@ def binds_report() -> str:
 
 
 # ----------------------------------------------------------------- Etat du jeu
-def _blocked(at_start: bool) -> str:
-    """Raison d'attendre ou d'arreter ("" si tout va bien)."""
+def _blocked(at_start: bool, map_ok: bool = False) -> str:
+    """Raison d'attendre ou d'arreter ("" si tout va bien).
+    map_ok (1.2.9) : demande du joueur (raccourci) ; la carte galactique qu'il a deja ouverte
+    n'empeche pas de commencer (on y cherche directement)."""
     if config.shutting_down or S.stop.is_set():
         return _L('stop')
     if not S.game_up or not S.fg_game:
@@ -160,12 +177,17 @@ def _blocked(at_start: bool) -> str:
     if at_start:
         if time.time() - (getattr(S, "loaded_at", 0.0) or 0.0) < 20:
             return _L('game loading')
-        if S.gui_focus != 0:
+        if S.gui_focus != 0 and not (map_ok and S.gui_focus == GUI_GALAXY):
             return _L('a panel or map is open')
         if S.honk_running:
             return _L('discovery scanner in progress')
         if S.boost_wait and S.boost_wait == S.current and S.boosted_in != S.current:
             return _L('FSD not supercharged yet (scoop the neutron cone)')
+        # 1.2.15 (demande de l'auteur) : environ 3 s apres la surcharge du FSD avant d'ouvrir la
+        # carte (le vaisseau sort du cone, le jeu a fini d'appliquer le boost)
+        if S.boost_wait and S.boost_wait == S.current and S.boosted_in == S.current \
+                and time.time() - (getattr(S, "boosted_at", 0.0) or 0.0) < BOOST_SETTLE:
+            return _L('FSD supercharged: short pause')
         if getattr(S, "spectre_busy", "") and S.spectre_busy == S.current:
             return _L('reading the FSS spectrum')
         # seulement si le detecteur est vraiment prevu (avant : attendait un detecteur qui ne
@@ -179,6 +201,18 @@ def _check(gen: int, focus: int | None = None) -> None:
     if gen != _GEN:
         raise _Abort(_L('cancelled (new jump or new step)'))
     why = _blocked(False)
+    if why and S.game_up and not S.fg_game and not config.shutting_down and not S.stop.is_set():
+        # 1.2.17 (cas de l'auteur) : une capture d'ecran prend le premier plan un instant ;
+        # on attend jusqu'a 2,5 s qu'il revienne (aucune touche n'est envoyee pendant ce temps)
+        end = time.time() + 2.5
+        while not S.fg_game and time.time() < end:
+            if gen != _GEN:
+                raise _Abort(_L('cancelled (new jump or new step)'))
+            time.sleep(0.05)
+        if S.fg_game:
+            logger.info("Ciblage auto : jeu revenu au premier plan, on continue")
+            time.sleep(0.3)
+        why = _blocked(False)
     if why:
         raise _Abort(why)
     if focus is not None and S.gui_focus != focus:
@@ -322,7 +356,8 @@ def _wait_confirm(gen: int, name: str, prefix: str, started: float, secs: float)
 
 
 def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
-              stay_open: bool = False, cont: bool = False, back: bool = True) -> str:
+              stay_open: bool = False, cont: bool = False, back: bool = True,
+              player_map: bool = False, slow: int = 0) -> str:
     """Une recherche dans la carte galactique : ouvrir, chercher, viser ou tracer, fermer.
     Rend le nom confirme par le jeu ("" sinon).
 
@@ -331,7 +366,14 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
       (UI_Right x2, UI_Down x8, UI_Select, une pause entre les touches), puis appui long ;
     - sinon : appui long sur UI_Select (trace la route), puis les icones en secours.
     Chaque essai attend la confirmation du jeu AVANT de fermer la carte (fermer pendant le
-    calcul de la route l'annulait)."""
+    calcul de la route l'annulait).
+    player_map (1.2.9) : le joueur avait deja ouvert la carte lui-meme ; on n'appuie ni sur
+    « ouvrir la carte » ni sur Retour au debut, et on la laisse ouverte a la fin.
+    slow (1.2.15) : second essai sur un nom non confirme, attentes longues (liste des resultats,
+    vol de la camera) sans tenir compte du reglage de vitesse.
+    1.2.17 : slow = 0 (1er essai), 1 (essai lent), 2 (essai lent avec saisie Unicode : les
+    caracteres eux-memes, quelle que soit la langue du clavier ; cas de l'auteur, Windows passe
+    en anglais par Ctrl+Maj -> Maj+2 donnait « @ »)."""
     from .inputsim import _type_text
     started = time.time()
 
@@ -363,7 +405,9 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
     # 1.2.7 : Retour seulement si le nom precedent a ouvert le panneau d'un systeme (cible prise
     # puis refusee par le filtre) ; apres un nom sans confirmation aucun panneau n'est ouvert et
     # Retour fermait la carte (cas de l'auteur, 2026-12-15 19:08)
-    if S.gui_focus == GUI_GALAXY and "UI_Back" in found and back:
+    if player_map and not back:
+        logger.info("Ciblage auto : carte galactique deja ouverte par le joueur, recherche directe")
+    elif S.gui_focus == GUI_GALAXY and "UI_Back" in found and back:
         keys.tap("UI_Back")
         _sleep(gen, _t(0.6, 0.3))
         logger.info(f"Recherche de boxels : carte gardee ouverte, focus apres retour = {S.gui_focus}")
@@ -384,8 +428,15 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
         _toast(_L('Release Ctrl / Alt: name entry waiting'), 4)
     _wait_modifiers_released(user32, 6.0)
     logger.info(f"Ciblage auto : saisie de « {name} »")
-    _type_text(user32, name)
-    _sleep(gen, _t(1.5, 0.5), GUI_GALAXY)  # la liste des resultats arrive
+    if not _type_text(user32, name, strict=True, unicode=slow >= 2):
+        # 1.2.15 : Ctrl / Alt tenus pendant la saisie (« @ » dans le nom) : arret propre
+        logger.info(f"Ciblage auto : saisie de « {name} » arretee, Ctrl ou Alt tenu")
+        raise _Abort(_L('Ctrl / Alt held during name entry'))
+    # 1.2.15 (cas de l'auteur, Praea Euq, 2026-12-16 07:24-07:36) : le jeu affichait le resultat
+    # grise (recherche pas finie) ; selectionne trop tot, rien n'etait vise. Essai lent : 3,5 s
+    # 1.2.17 (cas de l'auteur, 2026-12-16 14:35-14:48) : le 1er essai validait encore trop tot
+    # (le 2e essai lent reussissait) : le 1er attend aussi la fin de la recherche
+    _sleep(gen, 5.0 if slow else 3.5, GUI_GALAXY)  # la liste des resultats arrive
     if "UI_Down" in found:
         keys.tap("UI_Down")
     else:
@@ -393,7 +444,8 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
     _sleep(gen, _t(0.3, 0.1), GUI_GALAXY)
     keys.tap("UI_Select")
     # la camera vole jusqu'au systeme
-    _sleep(gen, _t(_flight_time(xyz), 1.0, K_AUTOTARGET_SPEED_VAL), GUI_GALAXY)
+    flight = _t(_flight_time(xyz), 1.0, K_AUTOTARGET_SPEED_VAL)
+    _sleep(gen, max(flight, 4.0 if slow else 3.0), GUI_GALAXY)
     tries = (by_icons, by_hold) if _one_jump(xyz) else (by_hold, by_icons)
     if stay_open:
         # 1.2.7 (cas de l'auteur, Alt+1, 2026-12-15) : recherche de boxels = seulement l'appui long.
@@ -403,12 +455,23 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
         # systeme selectionne ne declenche rien.
         tries = (by_hold,)
     got = ""
+    retraced = False
     for how in tries:
         if S.gui_focus != GUI_GALAXY:
             break  # la carte s'est fermee d'elle-meme (cible prise)
+        pressed = time.time()
         got = how()
-        logger.info(f"Ciblage auto : {name} par {'icones' if how is by_icons else 'appui long'} "
+        logger.info(f"Ciblage auto : {name}{(' (essai lent, Unicode)' if slow >= 2 else ' (essai lent)') if slow else ''} par {'icones' if how is by_icons else 'appui long'} "
                     f"-> {'confirme' if got else 'pas de confirmation'}")
+        if not got and not retraced and _CLEARED >= pressed - 0.2 and S.gui_focus == GUI_GALAXY:
+            # 1.2.14 (cas de l'auteur, 07:08 UTC) : le systeme etait deja la destination de la
+            # route du jeu, la validation l'a effacee (NavRouteClear) : un seul appui long de plus
+            # la retrace
+            retraced = True
+            logger.info(f"Ciblage auto : route vers {name} effacee par la validation, nouvel appui long")
+            keys.tap("UI_Select", 1.2)
+            got = _wait_confirm(gen, name, prefix, started, 4.0)
+            logger.info(f"Ciblage auto : {name} retracee -> {'confirme' if got else 'pas de confirmation'}")
         if got:
             break
     if not got:
@@ -433,8 +496,8 @@ def _sequence(keys, user32, found, gen: int, name: str, xyz, prefix: str = "",
             got = ""
     if stay_open and not got:
         return ""  # carte laissee ouverte : le nom suivant y sera cherche
-    # refermer la carte si elle est encore ouverte
-    if S.gui_focus == GUI_GALAXY:
+    # refermer la carte si elle est encore ouverte (pas celle que le joueur a ouverte, 1.2.9)
+    if S.gui_focus == GUI_GALAXY and not player_map:
         keys.tap("GalaxyMapOpen")
         _wait_focus(gen, 0, 6.0)
     return got or _wait_confirm(gen, name, prefix, started, 2.0)
@@ -458,12 +521,14 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
     # 1) attendre le bon moment (sortie du tunnel, detecteur termine, retour dans le jeu...)
     time.sleep(delay)
     end = time.time() + patience
-    why = _blocked(True)
+    # 1.2.9 (cas de l'auteur, 2026-12-16 06:06) : Alt+1 / Ctrl+1 dans la carte galactique ouverte
+    # a la main attendait sa fermeture (« un panneau ou une carte est ouvert »), puis la rouvrait
+    why = _blocked(True, map_ok=force)
     while why and time.time() < end:
         if gen != _GEN or why == _L('stop'):
             return
         time.sleep(0.5)
-        why = _blocked(True)
+        why = _blocked(True, map_ok=force)
     if gen != _GEN:
         return
     if why:
@@ -497,7 +562,10 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
         queue_ = [name] + [a for a in (alts or []) if a and a != name]
         cur_xyz = xyz
         hunt_max = 15
-        back = True
+        player_map = S.gui_focus == GUI_GALAXY  # 1.2.9 : carte ouverte par le joueur
+        back = not player_map
+        slow_done: dict[str, int] = {}
+        slow = 0
         while queue_:
             cand = queue_.pop(0)
             tried.append(cand)
@@ -509,7 +577,9 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
             if S.gui_focus != GUI_GALAXY:
                 _check(gen, 0)
             got = _sequence(keys, user32, found, gen, cand, cur_xyz, prefix, stay_open=hunt,
-                            cont=cont, back=back)
+                            cont=cont, back=back,
+                            player_map=player_map, slow=slow)
+            slow = 0
             if got:
                 _toast(_L('Target: {got} ✓ (route plotted)').format(got=got))
                 if on_done:
@@ -520,6 +590,19 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
                 return
             refused = _REJECTED.pop(cand, "") if hunt else ""
             back = bool(refused)  # panneau du systeme ouvert seulement si le jeu l'a cible
+            if not hunt and slow_done.get(cand.lower(), 0) < 2:
+                # 1.2.15 : second essai du meme nom, carte refermee puis rouverte, attentes longues
+                # 1.2.17 : puis un troisieme, saisie Unicode (independante de la langue du clavier)
+                slow_done[cand.lower()] = slow_done.get(cand.lower(), 0) + 1
+                logger.info(f"Ciblage auto : {cand} non confirme, nouvel essai lent"
+                            + (" (saisie Unicode)" if slow_done[cand.lower()] >= 2 else ""))
+                if S.gui_focus == GUI_GALAXY and not player_map:
+                    keys.tap("GalaxyMapOpen")
+                    _wait_focus(gen, 0, 6.0)
+                    _sleep(gen, 0.5)
+                queue_.insert(0, cand)
+                slow = slow_done[cand.lower()]
+                continue
             if hunt and len(tried) < hunt_max:
                 nxt = next_alt(cand, not refused)
                 if gen != _GEN:
@@ -533,7 +616,7 @@ def _worker(name: str, xyz, gen: int, delay: float, patience: float, force: bool
             if queue_:
                 _toast(_L('{cand} not found: trying the next name…').format(cand=cand), 6)
                 _sleep(gen, 1.0)
-        if S.gui_focus == GUI_GALAXY:
+        if S.gui_focus == GUI_GALAXY and not player_map:
             keys.tap("GalaxyMapOpen")  # plus rien a essayer : carte refermee
         if hunt:
             _toast(_L('Boxel search: no name found by the game ({v1} tries)').format(v1=len(tried)), 12)

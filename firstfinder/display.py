@@ -1,7 +1,7 @@
 """Fenetre principale d'EDMC : lignes de texte et rafraichissement."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 from pathlib import Path
 from typing import Any
 import tkinter as tk
@@ -185,7 +185,7 @@ def _scan_lines(ranks: dict[str, int], full: bool = True) -> list[tuple[str, str
     hidden = len(scan["results"]) - len(results)
     if not full:
         # fenetre : une ligne de bilan et les 3 meilleurs
-        lines.append((_L('Bubble {v1} ly: {v2} candidate(s)').format(v1=scan['radius'], v2=len(results)), WHITE))
+        lines.append((fix(_L('Bubble {v1} ly: {v2} candidate(s)').format(v1=scan['radius'], v2=len(results))), WHITE))
         results = sorted(results, key=lambda r: ranks.get(r["name"], 999))
         for r in results[:WIN_ROWS]:
             lines.append((
@@ -267,7 +267,7 @@ def _route_lines(full: bool = True) -> list[tuple[str, str]]:
         from .constants import K_AUTOTARGET
         extra = ""
         if plan["undiscovered"] or plan["partial"]:
-            extra = _L(' · {v1} undiscovered, {v2} partial').format(v1=plan['undiscovered'], v2=plan['partial'])
+            extra = fix(_L(' · {v1} undiscovered, {v2} partial').format(v1=plan['undiscovered'], v2=plan['partial']))
         auto = ""  # l'etat du saut auto est sur son bouton
         lines.append((
             _L('ROUTE → {v1}: {v2}{extra}{auto}').format(v1=plan['dest']['name'], v2=status_text(), extra=extra, auto=auto),
@@ -286,7 +286,7 @@ def _route_lines(full: bool = True) -> list[tuple[str, str]]:
     boxel_count = sum(1 for st in plan["stops"] if st.get("est"))
     neutron = _L(' (neutron x4)') if _setting_int(K_NEUTRON, 0) else ""
     lines.append((
-        _L('Suggested ROUTE to {v1}: {count} step(s) ({count3} boxel(s), {v4} undiscovered){neutron}, {v6:.0f} ly ({extra:+.0f} ly)').format(v1=plan['dest']['name'], count=count, count3=boxel_count, v4=plan.get('undiscovered', 0), neutron=neutron, v6=plan['total'], extra=extra),
+        fix(_L('Suggested ROUTE to {v1}: {count} step(s) ({count3} boxel(s), {v4} undiscovered){neutron}, {v6:.0f} ly ({extra:+.0f} ly)').format(v1=plan['dest']['name'], count=count, count3=boxel_count, v4=plan.get('undiscovered', 0), neutron=neutron, v6=plan['total'], extra=extra)),
         route_color,
     ))
     state = S.route_state
@@ -330,7 +330,7 @@ def _route_lines(full: bool = True) -> list[tuple[str, str]]:
             ))
     else:
         lines.append((
-            _L('  ~{jumps} jump(s) in total. Fuel: estimate unavailable (make a long-range jump)').format(jumps=jumps),
+            fix(_L('  ~{jumps} jump(s) in total. Fuel: estimate unavailable (make a long-range jump)').format(jumps=jumps)),
             _pal("info"),
         ))
     return lines

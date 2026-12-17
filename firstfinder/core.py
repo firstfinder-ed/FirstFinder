@@ -146,13 +146,17 @@ class _State:
         self.status_body = ""     # 1.1.11 : Status.json BodyName (planete proche)
         self.boost_wait = ""      # systeme ou le ciblage attend la surcharge
         self.boosted_in = ""      # systeme ou le FSD a ete surcharge (JetConeBoost)
+        self.boosted_at = 0.0     # 1.2.15 : heure du JetConeBoost (pause de 3 s avant le ciblage)
+        self.fuel_warn: tuple[str, str] = ("", "")  # 1.2.15 : (systeme, alerte carburant rouge)
         self.honk_system = ""
         self.honk_gen = 0
         self.honk_abort = threading.Event()
         self.honk_running = False
         self.honk_pending = ""  # systeme ou le detecteur est prevu (delai d'arrivee en cours)
         self.spectre_busy = ""  # systeme ou le FSS est ouvert automatiquement (spectre)
+        self.jump_star = ("", "")  # 1.2.16 : (systeme, StarClass) du dernier StartJump hyperespace
         self.autojump_armed = False  # saut auto demarre a la main (raccourci), jamais seul
+        self.autojump_paused = False  # 1.2.10 : mis en pause par un raccourci de choix (Alt/Ctrl/Maj+n)
         self.loaded_at = 0.0  # LoadGame : le jeu vient de charger (ciblage auto retarde)
         self.honk_done = ""  # systeme ou le jeu a confirme le scan (FSSDiscoveryScan)
         self.fire_group = -1  # 1.1.15 : groupe de tir actuel (Status.json FireGroup, 0 = le 1er)

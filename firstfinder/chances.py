@@ -14,7 +14,7 @@ Fichier : donnees/chances.json (observations + journaux deja lus).
 """
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 from typing import Any
 import json
 import math
@@ -111,7 +111,7 @@ def zone_text(xyz=None) -> str:
     if not xyz:
         return ""
     n, u = (_STATS.get("zones") or {}).get(_zone(xyz), [0, 0])
-    return _L('area: {u} truly undiscovered out of {n} arrival(s)').format(u=u, n=n) if n else ""
+    return fix(_L('area: {u} truly undiscovered out of {n} arrival(s)').format(u=u, n=n)) if n else ""
 
 
 # ----------------------------------------------------------------- Apprentissage

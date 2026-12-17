@@ -1,7 +1,7 @@
 """Boxels devines : verification dans les bases et generation des noms."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 from typing import Any
 import math
 import queue
@@ -175,7 +175,7 @@ def _guess_boxels(
             elif verify_state == "skipped":
                 note = _L(' | not checked (hourly budget reached)')
             if crossed:
-                note += _L(' | {crossed} number(s) already known skipped').format(crossed=crossed)
+                note += fix(_L(' | {crossed} number(s) already known skipped').format(crossed=crossed))
             base = 70 if kind == "gap" else 50
             score = max(0, min(100, base - int(0.5 * dist)))
             text = (

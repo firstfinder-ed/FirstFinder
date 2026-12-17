@@ -11,6 +11,7 @@ import tkinter as tk
 from config import config
 
 from .constants import (
+    ALERT_RED,
     SYS_DOT,
     BLOCKS,
     K_BLK,
@@ -174,7 +175,17 @@ def _card_layout(
         mw = max((measure("dist", r[2]) for r in rows), default=0)
         title_w = measure("title", sec["title"])
         body = pw + (cg if pw else 0) + nw + (cg if dw else 0) + dw + (cg if mw else 0) + mw
+        if inline and rows:
+            # 1.2.22 (auteur) : « À voir » deplie, le detail colle au nom de SA ligne (avant, il
+            # commencait apres le nom le plus long de la carte, loin a droite)
+            body = max(pw + (cg if pw else 0) + measure("name", r[1]) + (cg if detail_w(r) else 0)
+                       + detail_w(r) + (cg if mw else 0) + mw for r in rows)
         head = 14 + title_w + cg + measure("sub", sec["sub"])
+        hr = sec.get("head_row")
+        if hr:
+            # 1.2.22 (auteur) : « À voir » replie sur une seule ligne : titre, etoiles, nom, distance
+            head = (14 + title_w + cg + (measure("prefix", hr[0]) + cg if hr[0] else 0)
+                    + measure("name", hr[1]) + (cg + measure("dist", hr[2]) if hr[2] else 0))
         if sec.get("title2"):
             head = max(head, 14 + measure("name", sec["title2"]))
         if sec.get("foot2"):
@@ -288,11 +299,17 @@ def _card_layout(
         detail_x = name_x + m["nw"] + cg
         geo: list[dict[str, Any]] = []
         title2_h = line_step if sec.get("title2") else 0
-        top = pady + title_h + title2_h
+        # 1.2.15 : alerte carburant rouge sous le titre (carte Itineraire), coupee a la largeur
+        alert_lines = (_wrap_text(sec["alert"], w - 2 * pad, w - 2 * pad, lambda t: measure("detail", t))
+                       if sec.get("alert") else [])
+        alert_h = (line_step * len(alert_lines) + 6) if alert_lines else 0
+        top = pady + title_h + title2_h + alert_h
         for r in sec["rows"]:
             detail = r[3]
             badge = r[4] if len(r) > 4 else None
             badge_w = (measure("badge", badge[0]) + 8) if badge else 0
+            detail_x = (name_x + measure("name", r[1]) + cg) if sec.get("key") == "poi" \
+                else name_x + m["nw"] + cg  # 1.2.22 : « À voir », detail colle au nom
             under = (detail_below and sec.get("key") != "poi") or (dist_left - detail_x) < min_inline
             if under and sec.get("key") == "poi" and detail and \
                     (dist_left - detail_x) >= measure("detail", detail) + badge_w:
@@ -338,8 +355,9 @@ def _card_layout(
                 h_row = row_h + max(sub_h, line_step if n else 0) * n
             else:
                 h_row = row_h + line_step * max(0, len(lines) - 1)
-            geo.append({"top": top, "h": h_row, "under": under, "lines": lines})
+            geo.append({"top": top, "h": h_row, "under": under, "lines": lines, "dx": detail_x})
             top += h_row
+        detail_x = name_x + m["nw"] + cg
         foot_top = 0
         if sec.get("foot") or sec.get("foot_right"):
             foot_top = top + 4
@@ -353,6 +371,7 @@ def _card_layout(
             "pad_y": pady, "row_h": row_h, "sub_h": sub_h, "below": detail_below,
             "line_step": line_step, "rows_geo": geo,
             "title_h": title_h, "title2_h": title2_h, "title_w": m["title_w"], "cg": cg, "dist_left": dist_left,
+            "alert_lines": alert_lines,
             "cols": {
                 "prefix": pad, "name": name_x, "detail": detail_x,
                 "dist_right": w - pad,
@@ -496,6 +515,19 @@ def _draw_cards(canvas, layout: dict[str, Any], fonts: dict[str, Any], measure=N
             x1 + pad + 14 + title_w + cg, ty + 1, text=sec["sub"], anchor="w",
             fill=_skin("dim"), font=fonts["sub"],
         )
+        hr = sec.get("head_row")
+        if hr:
+            # 1.2.22 (auteur) : « À voir » replie = une seule ligne (etoiles, nom, distance)
+            hx = x1 + pad + 14 + title_w + cg
+            right = x2 - pad
+            if hr[2]:
+                canvas.create_text(right, ty, text=hr[2], anchor="e", fill=sec["color"], font=fonts["dist"])
+                right -= (measure("dist", hr[2]) if measure else len(hr[2]) * 7) + cg
+            if hr[0]:
+                canvas.create_text(hx, ty, text=hr[0], anchor="w", fill=accent, font=fonts["prefix"])
+                hx += (measure("prefix", hr[0]) if measure else len(hr[0]) * 9) + cg
+            canvas.create_text(hx, ty, text=fit(hr[1], right - hx, "name") if measure else hr[1],
+                               anchor="w", fill=_skin("main"), font=fonts["name"])
         t2h = c.get("title2_h", 0)
         if sec.get("title2") and t2h:
             # vertical : nom de la destination sous « Itineraire » (0.70.2)
@@ -505,7 +537,14 @@ def _draw_cards(canvas, layout: dict[str, Any], fonts: dict[str, Any], measure=N
                 fill=ED_ORANGE_LIGHT, font=fonts["name"],
             )
         sep = y1 + pady + c["title_h"] + t2h
-        canvas.create_line(x1 + pad, sep, x2 - pad, sep, fill=_skin("sep"))
+        if sec["rows"] or c.get("alert_lines") or not hr:
+            canvas.create_line(x1 + pad, sep, x2 - pad, sep, fill=_skin("sep"))
+        for k, line in enumerate(c.get("alert_lines") or []):
+            # 1.2.15 (demande de l'auteur) : ecoper avant le saut, en rouge
+            canvas.create_text(
+                x1 + pad, sep + 3 + c["line_step"] * (k + 0.5), text=line, anchor="w",
+                fill=ALERT_RED, font=fonts["detail"],
+            )
         if (sec.get("foot") or sec.get("foot_right")) and c.get("foot_top"):
             # ligne de pied (itineraire : raccourci du saut auto, souhait de l'auteur 0.70.1) ;
             # en vertical, distance et sauts a droite (0.70.2)
@@ -562,7 +601,7 @@ def _draw_cards(canvas, layout: dict[str, Any], fonts: dict[str, Any], measure=N
             if geo:
                 lstep = c["line_step"]
                 under = geo["under"]
-                dx = x1 + (cols["prefix"] if under else cols["detail"])
+                dx = x1 + (cols["prefix"] if under else geo.get("dx", cols["detail"]))
                 dy = top + row_h + lstep / 2 - 3 if under else ry
                 if badge:
                     _draw_badge(canvas, dx, dy, badge, fonts, measure)
@@ -910,7 +949,7 @@ class _Banner:
 BANNER = _Banner()
 
 
-GAL_LEFT, GAL_TOP = 0.05, 0.12  # 1.2.7 : position des bandeaux dans la carte galactique (part de l'ecran)
+GAL_LEFT, GAL_TOP = 0.09, 0.12  # 1.2.7, 1.2.8 (encore trop a gauche : cachait les icones du jeu) : part de l'ecran
 
 
 def _gal_hold() -> bool:
@@ -961,6 +1000,12 @@ def _folded(data: dict) -> dict:
             return rows[:2]
         return rows[:1]
     secs = [dict(s, rows=_first(s["rows"]), foot2="") for s in data["sections"] if s.get("key") != "bubble"]
+    # 1.2.22 (auteur) : « À voir » replie tient sur UNE ligne : « ● À voir  ★★ Mars  831 ls »,
+    # sans le nombre de points ni le detail
+    for i, s in enumerate(secs):
+        if s.get("key") == "poi" and s["rows"]:
+            r = s["rows"][0]
+            secs[i] = dict(s, rows=[], sub="", head_row=(r[0], r[1], r[2]))
     return {"notes": kept, "sections": secs}
 
 

@@ -12,7 +12,7 @@ un seul par systeme (1.1.30).
 """
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 import threading
 import tkinter as tk
 from datetime import datetime, timezone
@@ -677,7 +677,7 @@ def _poll() -> None:
     n = _w.get("skipped", 0)
     if n:
         try:
-            _w["sub"].configure(text=_subtitle() + "\n" + _L('{n} station(s) left out: under construction, damaged or without these services when you docked there.').format(n=n))
+            _w["sub"].configure(text=_subtitle() + "\n" + fix(_L('{n} station(s) left out: under construction, damaged or without these services when you docked there.').format(n=n)))
         except (tk.TclError, KeyError):
             pass
     _draw_map(res)

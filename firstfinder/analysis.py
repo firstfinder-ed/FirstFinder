@@ -1,7 +1,7 @@
 """Analyse copiable, aide, rapport developpeur et journal du plugin."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 from typing import Any
 import collections
 import logging
@@ -102,7 +102,7 @@ def _analysis_data() -> dict[str, Any]:
         if off:
             ok = " ".join(c for c in STAR_CLASSES if c not in off)
             data["state"].append(
-                _L('Star filter active ({v1}): {hidden} system(s) dropped').format(v1=ok or _L('none'), hidden=S.scoop_hidden)
+                fix(_L('Star filter active ({v1}): {hidden} system(s) dropped').format(v1=ok or _L('none'), hidden=S.scoop_hidden))
             )
     except Exception as ex:
         data["errors"].append(_L('state unavailable: {v1}: {ex}').format(v1=type(ex).__name__, ex=ex))
@@ -126,7 +126,7 @@ def _analysis_data() -> dict[str, Any]:
 def _default_filters() -> dict[str, Any]:
     return {
         "sections": {key for key, _label in ANALYSIS_SECTIONS},
-        "text": "", "vstate": "tous", "level": "toutes", "maxdist": 0.0, "limit": 0,
+        "text": "", "vstate": _L('all'), "level": _L('all levels'), "maxdist": 0.0, "limit": 0,
     }
 
 
@@ -153,9 +153,9 @@ def _analysis_text(data: dict[str, Any], flt: dict[str, Any] | None = None) -> s
     active = []
     if words:
         active.append(_L('text "{v1}"').format(v1=flt['text']))
-    if vstate != "tous":
+    if vstate != _L('all'):
         active.append(_L('check: {vstate}').format(vstate=vstate))
-    if level != "toutes":
+    if level != _L('all levels'):
         active.append(_L('relevance: {level}').format(level=level))
     if maxdist > 0:
         active.append(_L('distance <= {maxdist:.0f} ly').format(maxdist=maxdist))
@@ -178,7 +178,7 @@ def _analysis_text(data: dict[str, Any], flt: dict[str, Any] | None = None) -> s
         for i, (name, dist, info) in enumerate(data["visit"], 1):
             if maxdist > 0 and dist > maxdist:
                 continue
-            if level != "toutes" and not str(info).lower().startswith(level):
+            if level != _L('all levels') and not str(info).lower().startswith(level):
                 continue
             line = _L('{i}. {name} | {dist:.0f} ly | {info}').format(i=i, name=name, dist=dist, info=info)
             if match(line):
@@ -193,11 +193,11 @@ def _analysis_text(data: dict[str, Any], flt: dict[str, Any] | None = None) -> s
             state = e.get("vstate", "?")
             if maxdist > 0 and e["dist"] > maxdist:
                 continue
-            if vstate == "inconnus" and state not in ("unknown", "off"):
+            if vstate == _L('unknown only') and state not in ("unknown", "off"):
                 continue
-            if vstate == "non vérifiés" and state not in ("error", "skipped"):
+            if vstate == _L('not checked') and state not in ("error", "skipped"):
                 continue
-            if vstate == "en attente" and state != "pending":
+            if vstate == _L('pending') and state != "pending":
                 continue
             line = (
                 _L('{i}. {v2} | ~{v3:.0f} ly | check: {state} | {v5}').format(i=i, v2=e['name'], v3=e['dist'], state=state, v5=e['label'])
@@ -287,19 +287,12 @@ def _help_text() -> str:
         _L('  signals, remarkable planets, rare stars.'),
         _L('  Everything is shown in the EDMC window and as an in-game overlay.'),
         "",
-        # 1.2.1 (choix de l'auteur) : reperes fixes, arrondis a 5 %, pour tous les joueurs
-        _L('WHERE TO FIND PRISTINE SYSTEMS (rough guide, by distance from Sol)'),
-        _L('  less than 1,000 ly: almost never'),
-        _L('  1,000 to 3,000 ly:   ≈ 10 %'),
-        _L('  3,000 to 5,000 ly:   ≈ 25 %'),
-        _L('  5,000 to 7,000 ly:   ≈ 50 %'),
-        _L('  7,000 to 10,000 ly:  ≈ 45 %'),
-        _L('  10,000 to 13,000 ly: ≈ 30 %'),
-        _L('  13,000 to 16,000 ly: ≈ 70 %'),
-        _L('  16,000 to 20,000 ly: ≈ 75 %'),
-        _L('  more than 20,000 ly: ≈ 40 %'),
-        _L('  Statistics for guidance only: about 1,800 jumps recorded during the first'),
-        _L('  uses of the plugin.'),
+        # 1.2.9 (choix de l'auteur) : une phrase au lieu du tableau par tranche de distance
+        _L('WHERE TO FIND PRISTINE SYSTEMS'),
+        _L('  The chances of finding never-discovered systems rise mainly as you move away'),
+        _L('  from the bubble and from busy routes (such as the one to Colonia).'),
+        _L('  Guide: almost 0 % within 1,000 ly of Sol, 40 to 60 % beyond 5,000 ly'),
+        _L('  off the beaten routes.'),
         "",
         _L('QUICK START (5 minutes)'),
         _L('  1. Start the game then EDMC. Make a jump: FirstFinder learns your position and your'),
@@ -373,19 +366,24 @@ def _help_text() -> str:
         _L('  The capture is cleared when you leave the system.'),
         _L('  "Worth a look" (right of the system): what deserves a detour here. Signals of the system'),
         _L('  and of planets, remarkable planets (rare worlds, terraformables, rings...),'),
-        _L('  rare stars and bodies reported by Spansh, ranked ★★★ must see, ★★ worth seeing,'),
-        _L('  ★ if you pass by. Folded: the best one only; unfolded: everything. Combat and'),
+        _L('  rare stars and bodies reported by Spansh, in 4 levels: ★★★ must see (Guardian,'),
+        _L('  Thargoid, Titan, non-human signal, stellar phenomenon: a sound plays), ★★ rare'),
+        _L('  (rare worlds, rare stars), ★ worth seeing, no star: if you pass by. A lower level'),
+        _L('  never goes ahead of a higher one. Folded: the best one only; unfolded: everything.'),
+        _L('  Combat and'),
         _L('  distress signals are ignored. Settings > Points of interest: categories and sound.'),
         _L('  Ground sites (Guardian, Thargoid, geology...): visible on arrival if the'),
         _L('  system is known to Spansh; otherwise only after the FSS scan of the planet'),
         _L('  (the honk alone does not give the planet signals).'),
-        _L('  Automatic FSS (experimental option, off by default): in an undiscovered'),
-        _L('  system, after the honk, the FSS opens by itself for ~1 s (your'),
+        _L('  Automatic FSS (experimental option, off by default): in an undiscovered or'),
+        _L('  partial system (honk below 100 %), the FSS opens by itself for ~1 s (your'),
         _L('  "Open FSS" key, on the keyboard), the bar is read then the auto jump continues.'),
         _L('  The game only opens the FSS at zero throttle: the plugin first sets throttle to 0 %, then'),
         _L('  back to 100 % when leaving the FSS. You need KEYBOARD keys in the game for "Set'),
         _L('  speed to 0 %" and "Set speed to 100 %" (Ship controls >'),
         _L('  Flight throttle). With a throttle lever, move it to take back control.'),
+        _L('  Neutron star: the FSS waits for the FSD to be supercharged (scoop the cone), opens'),
+        _L('  about 3 s later, then the auto jump targets the next step.'),
         _L('  Option: Settings > Experimental > "After the honk, open the FSS by itself".'),
         _L('  Known system: "Planets: …" line taken from Spansh, without opening the FSS.'),
         _L('  Shortcuts {0}…, {2}…, {4}…: with "Auto jump" ticked, the chosen system is'),
@@ -461,6 +459,12 @@ def _help_text() -> str:
         _L('    It waits until you are in the cockpit, safe, FSD idle, and stops if'),
         _L('    you take back control. It stops at the destination. Pressing {3} again'),
         _L('    while it is running stops it (and cancels the current targeting).'),
+        _L('    A choice shortcut ({0}…, {2}…, {4}…) pauses it: the route is kept and'),
+        _L('    the overlay shows "Auto jump paused". {3} resumes it from where you are.'),
+        _L('  Keyboard: keep the same Windows keyboard language while playing.'),
+        _L('    Ctrl+Shift or Alt+Shift can switch it without you noticing: the typed'),
+        _L('    names then come out wrong (an "@" instead of a digit). If the game'),
+        _L('    does not find the name, a last try types it whatever the keyboard language.'),
         _L('    On a neutron star of the route, it waits for your FSD to be supercharged (cone'),
         _L('    scooped) before targeting the next step (5 min at most; {3} twice: right away).'),
         _L('  • Without auto jump: the next system is copied at each step; paste it in the'),
@@ -470,8 +474,18 @@ def _help_text() -> str:
         _L('    the overlay if you risk running dry.'),
         _L('    If you would arrive at a non-scoopable star with less than 2 jumps of'),
         _L('    fuel, one more jump to a known scoopable star is added.'),
-        _L('    The auto jump refuses to target a step where you would arrive with less than one jump:'),
-        _L('    an alert asks you to go and scoop.'),
+        _L('    When you must scoop before jumping to go on (arrival with less than one jump of fuel'),
+        _L('    on a star that is not scoopable), a red line says so in the Route card; the auto'),
+        _L('    jump is not blocked.'),
+        _L('    Neutron highway (steps several jumps apart): the next neutron star is always'),
+        _L('    targeted, then the fuel is checked jump by jump on the route the game plotted'),
+        _L('    (refuel assumed at each scoopable star); an alert names the nearest one.'),
+        _L('    If the game route already goes to the next step, it is not targeted again'),
+        _L('    (validating it again in the map would erase the route).'),
+        _L('    Name not confirmed by the game: a second, slower try (the search result list can'),
+        _L('    stay greyed for a few seconds). On a neutron highway, the next step is then targeted.'),
+        _L('    After the FSD is supercharged, the auto jump waits about 3 s before opening the map.'),
+        _L('    Keep Ctrl and Alt released while the name is typed (Ctrl+Alt = AltGr: « @ »).'),
         _L('  • Supercharged FSD (neutron star cone scooped): in Auto, Fast or'),
         _L('    Economical, the route is recalculated by itself with this ×4 jump, once per'),
         _L('    system. Also after an EDMC restart (read back from the journal).'),
@@ -483,6 +497,8 @@ def _help_text() -> str:
         _L('    is unknown, it may not be scoopable. The plugin accepts it anyway if'),
         _L('    your fuel lets you go on without scooping there (one full jump reserve kept).'),
         _L('  • A route you plotted yourself in the galaxy map is picked up by the plugin.'),
+        _L('    Exception: a short detour (1 or 2 jumps to a nearby system) keeps the current'),
+        _L('    route, which goes on from where you arrive.'),
         _L('  • Off route, it recalculates. On arrival, the route stops by itself.'),
         _L('  • EDMC restarted mid-route: the saved route resumes where you are;'),
         _L('    it is only recalculated if you have left the current step.'),
@@ -508,6 +524,10 @@ def _help_text() -> str:
         _L('BIO (life on planets)'),
         _L('  • In your current system: planets with life, likely species, prices, and'),
         _L('    what scan + mapping is worth. Species already analysed are ticked.'),
+        _L('  • Each species name is written in the colour of the plant to look for on the'),
+        _L("    ground (predicted from the star or the planet's elements, then the colour"),
+        _L('    noted by the game after your first sample). Several possible colours: name'),
+        _L('    in white, with one small dot per colour.'),
         _L('  • In the bubble: planets with bio never mapped are flagged'),
         _L('    (BIO badge).'),
         _L('  • Surface mini radar: on a planet, shows your path and the minimum distance'),

@@ -308,7 +308,7 @@ def _where_text() -> None:
         return
     if S.pos:
         sol = math.dist(S.pos, (0.0, 0.0, 0.0))
-        lab.configure(text=_L('You are at {v1}, {v2} from Sol').format(v1=S.current or 'position inconnue', v2=_al(sol)))
+        lab.configure(text=_L('You are at {v1}, {v2} from Sol').format(v1=S.current or _L('unknown position'), v2=_al(sol)))
     else:
         lab.configure(text=_L('Position unknown: make a jump, then reopen the map.'))
 
@@ -620,7 +620,7 @@ def _draw() -> None:
             c.create_oval(x - r, y - r, x + r, y + r, outline=CYAN, width=1 if r == 18 else 2)
         c.create_oval(x - 6, y - 6, x + 6, y + 6, fill=CYAN, outline=SPACE, width=2)
         _tag(c, x + 22, y + 16, _L('You: {v1}').format(v1=S.current or '?'), CYAN)
-    c.create_text(MAP - 8, MAP - 10, text=f"largeur {_al(span)}", fill=DIM, anchor=tk.E,
+    c.create_text(MAP - 8, MAP - 10, text=_L('width {v1}').format(v1=_al(span)), fill=DIM, anchor=tk.E,
                   font=(FONT, 8))
 
 

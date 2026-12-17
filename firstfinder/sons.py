@@ -68,17 +68,17 @@ def _deux_gouttes(volume: int) -> list[float]:
 
 
 def _point_interet(volume: int) -> list[float]:
-    """Son des points d'interet rares (0.69.0) : deux notes graves et douces qui descendent
-    (sol 392 Hz puis re 294 Hz), sinus avec un soupcon d'octave, longue extinction. Meme
-    niveau que les gouttes (crete -15 dBFS pour 60 %), regle de l'auteur : grave et doux."""
-    out = [0.0] * int(RATE * 1.1)
-    for start, freq, k in ((0.0, 392.0, 1.0), (0.22, 294.0, 0.9)):
+    """Son des sites incontournables (1.2.19, choix de l'auteur « trois notes mysterieuses ») :
+    re 294 Hz, la 220 Hz puis fa 175 Hz, graves et doux, qui descendent. Meme niveau que les
+    gouttes (crete -15 dBFS pour 60 %), regle de l'auteur : grave et doux."""
+    out = [0.0] * int(RATE * 1.5)
+    for start, freq, k, length in ((0.0, 294.0, 1.0, 0.7), (0.2, 220.0, 0.9, 0.7), (0.4, 175.0, 0.85, 1.0)):
         o = int(RATE * start)
-        for i in range(int(RATE * 0.85)):
+        for i in range(int(RATE * length)):
             if o + i >= len(out):
                 break
             t = i / RATE
-            env = min(1.0, i / (RATE * 0.02)) * math.exp(-t / 0.22)
+            env = min(1.0, i / (RATE * 0.015)) * math.exp(-t / 0.25)
             v = math.sin(2 * math.pi * freq * t) + 0.15 * math.sin(4 * math.pi * freq * t)
             out[o + i] += k * env * v
     peak = 0.18 * 32767 * max(0, min(100, volume)) / 60.0

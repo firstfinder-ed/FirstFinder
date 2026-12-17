@@ -1,7 +1,7 @@
 """Itineraire conseille, destination et listes de systemes a visiter."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 from typing import Any
 import math
 import threading
@@ -442,7 +442,7 @@ def _route_details(plan: dict[str, Any] | None = None) -> list[tuple[str, float,
             info = f"{kind} | {jumps}s | {st['label'][:40]}"
         else:
             info = (
-                _L('step {i}/{count} [{kind}] | {jumps} jump(s) | relevance {v5} ({v6}) | {v7}{v8}').format(i=i, count=count, kind=kind, jumps=jumps, v5=_score_label(st['score']), v6=st['score'], v7=st['label'], v8=_star_note(st.get('star', '')))
+                fix(_L('step {i}/{count} [{kind}] | {jumps} jump(s) | relevance {v5} ({v6}) | {v7}{v8}').format(i=i, count=count, kind=kind, jumps=jumps, v5=_score_label(st['score']), v6=st['score'], v7=st['label'], v8=_star_note(st.get('star', ''))))
             )
         out.append((st["name"], st["leg"], info))
     extra = plan["total"] - plan["direct"]
@@ -450,7 +450,7 @@ def _route_details(plan: dict[str, Any] | None = None) -> list[tuple[str, float,
         dest_info = _L('dest | {v1}j | {v2:.0f}ly').format(v1=_leg_jumps(plan['last_leg'], plan['boost'][-1]), v2=plan['total'])
     else:
         dest_info = (
-            _L('destination | {v1} jump(s) | total {v2:.0f} ly ({extra:+.0f} ly compared with direct {v4:.0f} ly)').format(v1=_leg_jumps(plan['last_leg'], plan['boost'][-1]), v2=plan['total'], extra=extra, v4=plan['direct'])
+            fix(_L('destination | {v1} jump(s) | total {v2:.0f} ly ({extra:+.0f} ly compared with direct {v4:.0f} ly)').format(v1=_leg_jumps(plan['last_leg'], plan['boost'][-1]), v2=plan['total'], extra=extra, v4=plan['direct']))
         )
     out.append((plan["dest"]["name"], plan["last_leg"], dest_info))
     return out

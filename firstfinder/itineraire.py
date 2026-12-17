@@ -22,7 +22,7 @@ coriolis-data (licence MIT), dans ressources/fsd.json. Code ecrit pour FirstFind
 """
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix, dsep
 from pathlib import Path
 from typing import Any
 import json
@@ -63,6 +63,7 @@ PLOT_WAIT_S = 150          # attente maximale du calcul Spansh
 POLL_S = 3.0               # intervalle entre deux interrogations du resultat
 REFUEL_MARGIN = 1.15       # on refait le plein si le carburant ne couvre pas 115 % du besoin
 SEARCH_SIZE = 200          # systemes demandes a Spansh autour de chaque saut
+GAME_DETOUR_MAX = 2         # 1.2.8 : route du jeu de 2 sauts au plus = detour, itineraire garde
 SCOOP_SEARCH_SIZE = 100    # 1.2.7 : plein necessaire, systemes les plus proches (tri par distance)
 _SCOOP_CACHE: dict[tuple, tuple[float, list]] = {}
 TRY_PER_JUMP = 12          # candidats essayes (simulation) par saut
@@ -458,6 +459,7 @@ def finish(it: dict[str, Any] | None = None, toast: bool = True) -> None:
     actif ; destination et champ Destination de la fenetre EDMC sont vides."""
     name = (it["dest"]["name"] if it else (S.dest or {}).get("name")) or ""
     S.autojump_armed = False  # trajet suivant : saut auto a redemarrer a la main
+    S.autojump_paused = False
     if it:
         it["msg"] = _L('destination reached')
         save(it)
@@ -581,13 +583,70 @@ def _voyage_arrival(it: dict[str, Any], name: str) -> None:
     _notify()
 
 
+def _read_navroute() -> list[dict[str, Any]]:
+    """1.2.14 : route actuellement tracee dans le jeu (NavRoute.json ; vide apres NavRouteClear)."""
+    from .honk import _journal_dir
+    folder = _journal_dir()
+    if not folder:
+        return []
+    try:
+        data = json.loads((folder / "NavRoute.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    route = data.get("Route") if isinstance(data, dict) else None
+    return [r for r in route or [] if isinstance(r, dict) and r.get("StarSystem")]
+
+
+def _already_plotted(nxt: dict[str, Any], args: dict[str, Any] | None = None) -> bool:
+    """1.2.14 (cas de l'auteur, 2026-12-16 07:08 UTC) : la route du jeu va deja vers l'etape
+    visee. Valider de nouveau ce systeme dans la carte EFFACE la route (NavRouteClear) au lieu
+    de la confirmer : on ne cible pas, l'etape compte comme visee, et le carburant est controle
+    sur cette route. Accepte aussi une route qui va plus loin sur l'itineraire."""
+    it = S.itin
+    here = (S.current or "").lower()
+    if not it or not here:
+        return False
+    route = _read_navroute()
+    names = [str(r["StarSystem"]).lower() for r in route]
+    if here not in names:
+        return False
+    i = names.index(here)
+    ahead = names[i + 1:]
+    target = str(nxt.get("name") or "").lower()
+    idx = it.get("index", 0)
+    later = [str(j.get("name") or "").lower() for j in it["jumps"][idx + 1:]]
+    hit = target in ahead or (bool(ahead) and ahead[-1] in later)
+    if not hit:
+        return False
+    last = route[-1]["StarSystem"]
+    logger.info(f"Saut auto : route du jeu deja tracee vers {last} ({len(ahead)} saut(s) d'ici), "
+                f"{nxt.get('name')} non reciblee")
+    from . import autotarget
+    autotarget.confirm(str(nxt.get("name") or ""))
+    S.toast = (_L('Target: {got} ✓ (route already plotted)').format(got=nxt.get("name")), time.time() + 6)
+    done = (args or {}).get("on_done")
+    if done:
+        try:
+            done(str(nxt.get("name") or ""))
+        except Exception as ex:
+            logger.debug("Suite du ciblage en erreur", exc_info=ex)
+    global _ROUTE_CHECKED
+    _ROUTE_CHECKED = ""
+    try:
+        check_game_route(route[i:])
+    except Exception as ex:
+        logger.debug("Controle carburant de la route du jeu impossible", exc_info=ex)
+    _notify()
+    return True
+
+
 # ----------------------------------------------------------------- Trajet de base
 def target_next(delay: float | None = None, patience: float = 60) -> None:
     """Ciblage automatique : trace dans la carte galactique la route vers la prochaine etape
     (systeme suivant, ou prochaine etoile a neutrons en autoroute). Rien pour une route deja
-    tracee dans la carte du jeu."""
+    tracee dans la carte du jeu, sauf si le plugin l'a reprise en main (1.2.11)."""
     it = S.itin
-    if not it or it.get("source") == "jeu":
+    if not it or (it.get("source") == "jeu" and not it.get("managed")):
         return
     idx = it.get("index", 0)
     if idx + 1 >= len(it["jumps"]):
@@ -599,7 +658,7 @@ def target_next(delay: float | None = None, patience: float = 60) -> None:
     # NEUTRON_WAIT s pour ecoper le cone, puis abandon (Ctrl+Maj+J vise tout de suite)
     S.boost_wait = ""
     if (
-        (it.get("options") or {}).get("neutrons") and cur.get("neutron")
+        ((it.get("options") or {}).get("neutrons") or it.get("source") == "jeu") and cur.get("neutron")
         and str(cur.get("name") or "").lower() == (S.current or "").lower()
         and S.boosted_in != S.current
     ):
@@ -610,23 +669,36 @@ def target_next(delay: float | None = None, patience: float = 60) -> None:
                    time.time() + 15)
     # 1.1.42 (panne de l'auteur, 2026-12-15) : jamais viser une etape non ravitaillable ou l'on
     # arriverait avec moins d'un saut complet de carburant
+    # 1.2.13 (cas de l'auteur, 2026-12-16) : en autoroute, ou quand l'etape suivante est a plus
+    # d'un saut (reservoir plein), ce controle portait sur toute la distance (388 al pour 92 al
+    # de portee) -> None -> cible refusee, saut auto arrete. Le jeu tracera les sauts
+    # intermediaires : c'est sa route (NavRoute) qui est controlee, par check_game_route.
     m = S.fsd_model
-    if m and S.fuel_level is not None and not nxt.get("scoop") and idx + 2 < len(it["jumps"]) \
+    boosted_now = _boosted_here(S.current or "") or bool(cur.get("boosted"))
+    multi = it.get("source") == "autoroute" or bool((it.get("options") or {}).get("autoroute"))
+    if m and nxt.get("xyz") and cur.get("xyz"):
+        one_jump = full_range(m, m["tank"], S.cargo or 0) * (m["mult"] if boosted_now else 1)
+        multi = multi or _dist(cur, nxt) > one_jump + 1e-6
+    if m and not multi and S.fuel_level is not None and not nxt.get("scoop") and idx + 2 < len(it["jumps"]) \
             and str(cur.get("name") or "").lower() == (S.current or "").lower():
-        use = hop_fuel(m, _dist(cur, nxt), S.fuel_level, S.cargo or 0,
-                       _boosted_here(S.current or "") or bool(cur.get("boosted")))
+        use = hop_fuel(m, _dist(cur, nxt), S.fuel_level, S.cargo or 0, boosted_now)
         left = None if use is None else S.fuel_level - use
         if left is None or left < m["maxfuel"]:
-            logger.warning(f"Saut auto : {nxt['name']} non visee, arrivee a "
+            # 1.2.15 (demande de l'auteur : « sans blocage ») : la cible n'est plus refusee ;
+            # alerte rouge dans la carte Itineraire et etoile ravitaillable la plus proche
+            logger.warning(f"Saut auto : {nxt['name']} visee malgre le carburant, arrivee a "
                            f"{'?' if left is None else f'{left:.1f}'} t sans pouvoir ecoper")
             it["msg"] = _L('fuel too low for {v1} (not scoopable): scoop first').format(v1=nxt['name'])
+            set_fuel_warn(_L('SCOOP BEFORE JUMPING: {v1} not scoopable, arrival with {v2} t').format(
+                v1=nxt['name'], v2='?' if left is None else f'{left:.1f}'.replace(".", dsep())))
             S.toast = (_L('FUEL: {v1} is not scoopable, you would arrive with {v2} t. Target a K G B F O A M star.').format(v1=nxt['name'], v2='?' if left is None else f'{left:.1f}'),
                        time.time() + 30)
             _notify()
             _scoop_hint(nxt["name"], left)
-            return
     from . import autotarget
     args = _voyage_args(nxt) or _boxel_args(nxt)
+    if not nxt.get("voyage") and _already_plotted(nxt, args):
+        return
     if not nxt.get("voyage") and not args.get("on_fail"):
         args["on_fail"] = lambda name, node=nxt: _unfound(node, name)
     autotarget.request(nxt["name"], nxt.get("xyz"), delay, patience, **args)
@@ -667,6 +739,27 @@ def _replace_unfound(node: dict[str, Any], name: str) -> None:
         return give_up("position inconnue")
     if str(cur.get("name") or "").lower() != (S.current or "").lower():
         return give_up("vaisseau hors de l'etape actuelle")
+    if it.get("source") == "autoroute" or (it.get("options") or {}).get("autoroute"):
+        # 1.2.15 (cas de l'auteur, Praea Euq QO-Z d13-46 et JC-D d12-109, 2026-12-16) : en
+        # autoroute les etapes sont a 300 al et plus ; la zone commune aux deux portees n'existe
+        # pas. Repli : on retire l'etape introuvable et on trace la route du jeu vers la suivante
+        node["unfound_tried"] = True
+        logger.info(f"Itineraire : {name} non ciblee par le jeu (autoroute), route tracee vers "
+                    f"l'etape suivante {after['name']}")
+
+        def skipped(actual: str, node=node, after=after) -> None:
+            it2 = S.itin
+            if not it2 or actual.lower() != str(after.get("name") or "").lower():
+                return
+            it2["jumps"][:] = [j for j in it2["jumps"] if j is not node]
+            save(it2)
+            _notify()
+
+        S.toast = (_L('{name} not found by the game: route plotted to the next step {new}').format(
+            name=name, new=after["name"]), time.time() + 12)
+        _notify()
+        autotarget.request(after["name"], after.get("xyz"), 1, 60, on_done=skipped)
+        return
     fuel = S.fuel_level if S.fuel_level is not None else m["tank"]
     cargo = S.cargo or 0
     boosted = _boosted_here(S.current or "") or bool(cur.get("boosted"))
@@ -840,21 +933,50 @@ def target_now() -> None:
         S.toast = (_L('Auto jump stopped'), time.time() + 6)
         _notify()
         return
+    resumed = S.autojump_paused
     S.autojump_armed = True
+    S.autojump_paused = False
     it = S.itin
     if not it:
         S.toast = (_L('Auto jump: no route in progress'), time.time() + 6)
         _notify()
         return
+    if it.get("source") == "jeu" and not it.get("managed"):
+        # 1.2.11 (cas de l'auteur, 2026-12-16) : route tracee dans la carte du jeu, mais le plugin
+        # vise lui-meme une etape. Ce ciblage remplace la route du jeu par un seul saut : le jeu
+        # n'enchaine plus rien. Le plugin reprend donc la route en main et vise les etapes
+        # suivantes comme pour ses propres itineraires (attente de surcharge comprise).
+        it["managed"] = True
+        save(it)
+        logger.info(f"Route du jeu vers {(it.get('dest') or {}).get('name')} reprise en main par le saut auto")
+    if resumed and it.get("source") != "voyage":
+        # 1.2.10 : reprise apres une pause (recherche manuelle) : on repart d'ici. Hors du trajet,
+        # l'index va a l'etape la plus proche devant ; si l'etape suivante est hors de portee,
+        # nouveau calcul (le saut auto reste enclenche et vise la 1re etape du nouveau trajet)
+        locate()
+        idx = it.get("index", 0)
+        if idx + 1 < len(it["jumps"]) and it.get("source") not in ("autoroute", "jeu"):
+            nxt = it["jumps"][idx + 1]
+            m = S.fsd_model
+            reach = full_range(m, m["tank"], S.cargo or 0) if m else 0.0
+            if S.pos and reach and math.dist(S.pos, _xyz(nxt)) > reach and _setting_int(K_ROUTE_SPANSH, 1):
+                logger.info(f"Saut auto repris : {nxt['name']} hors de portee d'ici, nouveau calcul")
+                S.toast = (_L('Auto jump resumed: replotting from here…'), time.time() + 8)
+                _notify()
+                replot_current("reprise du saut auto")
+                return
+        logger.info("Saut auto repris")
     idx = it.get("index", 0)
     if idx + 1 >= len(it["jumps"]):
         return
     nxt = it["jumps"][idx + 1]
     from . import autotarget
+    args = _voyage_args(nxt) or _boxel_args(nxt)
+    if not nxt.get("voyage") and _already_plotted(nxt, args):
+        return
     S.toast = (_L('Auto jump: targeting {v1}…').format(v1=nxt['name']), time.time() + 6)
     _notify()
-    autotarget.request(nxt["name"], nxt.get("xyz"), delay=0.3, patience=8, force=True,
-                       **(_voyage_args(nxt) or _boxel_args(nxt)))
+    autotarget.request(nxt["name"], nxt.get("xyz"), delay=0.3, patience=8, force=True, **args)
 
 
 def copy_next() -> None:
@@ -1085,7 +1207,61 @@ def catch_up() -> None:
 
 def _t(tonnes: float) -> str:
     """Tonnes de carburant au format court francais : « 15,4 t »."""
-    return f"{tonnes:.1f}".replace(".", ",") + " t"
+    return f"{tonnes:.1f}".replace(".", dsep()) + " t"
+
+
+def set_fuel_warn(text: str) -> None:
+    """1.2.15 : alerte carburant rouge de la carte Itineraire, valable dans le systeme actuel."""
+    S.fuel_warn = (S.current or "", text)
+
+
+def card_fuel_alert() -> str:
+    """1.2.15 (demande de l'auteur) : alerte rouge de la carte Itineraire quand il faut ecoper
+    avant le saut pour continuer. Ne bloque rien. "" si le carburant suffit (ou inconnu)."""
+    it, m = S.itin, S.fsd_model
+    if not it or not m or S.fuel_level is None:
+        return ""
+    warn = getattr(S, "fuel_warn", ("", ""))
+    if warn[1] and warn[0] and warn[0] == (S.current or ""):
+        if S.fuel_level < m["tank"] * 0.97:
+            return warn[1]
+        S.fuel_warn = ("", "")  # reservoir refait : l'alerte tombe
+    if it.get("source") == "voyage":
+        return ""
+    jumps = it["jumps"]
+    idx = min(it.get("index", 0), len(jumps) - 1)
+    if it.get("source") != "autoroute" and not (it.get("options") or {}).get("autoroute"):
+        return fuel_alert()
+    if idx + 1 >= len(jumps):
+        return ""
+    # autoroute : etoiles des sauts intermediaires inconnues -> pire cas, un saut complet de
+    # carburant par saut jusqu'a l'etape suivante (le 1er booste ici consomme moins), plus un
+    # saut de reserve pour atteindre une etoile ravitaillable
+    nxt = jumps[idx + 1]
+    # 1.2.22 (cas de l'auteur, HIP 31223 -> Sol) : si la route tracee par le jeu vers cette
+    # etape (ou plus loin) a ete jugee bonne par check_game_route, c'est elle qui decide :
+    # le pire cas ci-dessous ne sert que tant qu'aucune route n'est tracee
+    ok_here, ok_to = getattr(S, "game_route_ok", ("", ""))
+    if ok_here and ok_here == (S.current or "").lower() and ok_to in (
+            str(nxt.get("name") or "").lower(), str((it.get("dest") or {}).get("name") or "").lower()):
+        return ""
+    n = max(1, int(nxt.get("jumps") or 1))
+    first = m["maxfuel"]
+    cur = jumps[idx]
+    if _boosted_here(S.current or "") and cur.get("xyz") and nxt.get("xyz") \
+            and str(cur.get("name") or "").lower() == (S.current or "").lower():
+        use = hop_fuel(m, _dist(cur, nxt), S.fuel_level, S.cargo or 0, True)
+        if use is not None:
+            first = use
+    need = first + (n - 1) * m["maxfuel"] + m["maxfuel"]
+    if S.fuel_level + 1e-6 >= need:
+        return ""
+    star = (S.arrival_class or "").upper()
+    if star in SCOOPABLE:
+        return fix(_L('Fuel to check: {v1}, up to {v2} t for {v3} ({v4} jump(s)). Scoopable star here: fill up to be safe').format(
+            v1=_t(S.fuel_level), v2=f"{need:.1f}".replace(".", dsep()), v3=nxt["name"], v4=n))
+    return fix(_L('Fuel to check: {v1}, up to {v2} t for {v3} ({v4} jump(s)). Plot the route to check it').format(
+        v1=_t(S.fuel_level), v2=f"{need:.1f}".replace(".", dsep()), v3=nxt["name"], v4=n))
 
 
 def fuel_alert() -> str:
@@ -1378,6 +1554,17 @@ def from_game_route(route: list[dict[str, Any]]) -> None:
             # route du jeu vers une etape a venir (autoroute : la prochaine etoile a neutrons,
             # plusieurs sauts) : c'est l'itineraire suivi, on le garde
             return
+        dest_name = str((it.get("dest") or {}).get("name") or "")
+        if len(names) - 1 <= GAME_DETOUR_MAX and names[-1].lower() != dest_name.lower():
+            # 1.2.8 (cas de l'auteur, 2026-12-16) : une cible voisine posee a la main dans la carte
+            # (1 saut vers Thaileia XG-A b6-1) remplacait l'autoroute vers Sol, puis l'arrivee la
+            # terminait : itineraire perdu. Petite route du jeu = detour, l'itineraire est garde et
+            # repart de l'endroit ou tu arrives.
+            logger.info(f"Route du jeu vers {names[-1]} ({len(names) - 1} saut(s)) : detour, "
+                        f"itineraire vers {dest_name} garde")
+            return
+        logger.info(f"Route du jeu vers {names[-1]} ({len(names) - 1} sauts) : remplace "
+                    f"l'itineraire vers {dest_name}")
     jumps = []
     for r in route:
         pos = r.get("StarPos")
@@ -1559,11 +1746,115 @@ def _scoop_hint(blocked: str, left: float | None) -> None:
                 v4=best.get("star") or "?", v5=f"{d:.1f}"), time.time() + 60)
             if S.itin:
                 S.itin["msg"] = _L('nearest scoopable star: {v1} ({v2} ly)').format(v1=best["name"], v2=f"{d:.1f}")
+            warn = S.fuel_warn
+            # 1.2.18 (demande de l'auteur) : le morceau ajoute n'a pas de verbe (avant « ÉCOPE ICI
+            # ... → écope à Y » : deux fois le meme mot) ; rien d'ajoute quand l'alerte dit deja
+            # de faire le plein ici
+            here_txt = _L('Scoop here before jumping.').rstrip(".").lower()
+            if warn[0] == here and warn[1] and "→" not in warn[1] and here_txt not in warn[1].lower():
+                set_fuel_warn(warn[1] + " → " + _L('nearest scoopable star: {v1} ({v2} ly)').format(v1=best["name"], v2=f"{d:.1f}"))
             _notify()
         except Exception as ex:
             logger.debug("Etoile ravitaillable la plus proche introuvable", exc_info=ex)
 
     threading.Thread(target=work, name=f"{PLUGIN_NAME}-plein", daemon=True).start()
+
+
+_ROUTE_CHECKED = ""  # derniere route du jeu controlee (depart, arrivee, nombre de sauts)
+
+
+def simulate_game_route(
+    m: dict[str, Any], route: list[dict[str, Any]], fuel: float, cargo: float,
+    boosted_start: bool, final_ok: bool,
+) -> dict[str, Any]:
+    """1.2.13 : simule le carburant saut par saut sur la route tracee par le jeu (NavRoute).
+
+    Plein suppose a chaque etoile ravitaillable (KGBFOAM, StarClass du jeu). Saut booste
+    seulement au depart si le FSD y est surcharge, ou depuis une etoile a neutrons quand le saut
+    depasse la portee normale (le jeu a trace la route en comptant sur elle). Danger : arriver
+    sur une etoile non ravitaillable avec moins d'un saut complet de carburant (regle 1.1.42),
+    ou tomber en panne. final_ok : la derniere etoile est la destination finale (pas de saut
+    apres). Renvoie {"ok", "at", "left", "index", "jumps", "end"}."""
+    f = min(fuel, m["tank"])
+    pts = []
+    for r in route:
+        pos = r.get("StarPos")
+        if not isinstance(pos, (list, tuple)) or len(pos) != 3:
+            return {"ok": True, "at": "", "left": None, "index": -1, "jumps": 0, "end": None,
+                    "why": "position manquante"}
+        cls = str(r.get("StarClass") or "")
+        pts.append((str(r.get("StarSystem") or ""), tuple(pos), cls in SCOOPABLE, cls == "N"))
+    normal = full_range(m, m["tank"], cargo)
+    for i in range(1, len(pts)):
+        name, pos, scoop, _neutron = pts[i]
+        d = math.dist(pts[i - 1][1], pos)
+        boosted = (i == 1 and boosted_start) or (pts[i - 1][3] and d > normal + 1e-6)
+        use = hop_fuel(m, d, f, cargo, boosted)
+        if use is None:
+            return {"ok": True, "at": name, "left": None, "index": i, "jumps": len(pts) - 1,
+                    "end": f, "why": f"saut de {d:.1f} al hors de portee (non evalue)"}
+        left = f - use
+        if left < 0 or (not scoop and left < m["maxfuel"] and not (final_ok and i == len(pts) - 1)):
+            return {"ok": False, "at": name, "left": left, "index": i, "jumps": len(pts) - 1,
+                    "end": left}
+        f = m["tank"] if scoop else left
+    return {"ok": True, "at": "", "left": None, "index": -1, "jumps": len(pts) - 1, "end": f}
+
+
+def check_game_route(route: list[dict[str, Any]]) -> None:
+    """1.2.13 (choix de l'auteur) : controle carburant sur la route reellement tracee par le jeu
+    (NavRoute), y compris celle ecrite pendant le ciblage auto. Alerte seulement : toast,
+    message de l'itineraire et etoile ravitaillable la plus proche."""
+    global _ROUTE_CHECKED
+    m, fuel = S.fsd_model, S.fuel_level
+    if not m or fuel is None or len(route) < 2:
+        return
+    start = str(route[0].get("StarSystem") or "")
+    if S.current and start.lower() != S.current.lower():
+        return
+    last = str(route[-1].get("StarSystem") or "")
+    key = f"{start}|{last}|{len(route)}"
+    it = S.itin
+    dest = str(((it or {}).get("dest") or {}).get("name") or "")
+    res = simulate_game_route(m, route, fuel, S.cargo or 0, _boosted_here(start),
+                              bool(dest) and dest.lower() == last.lower())
+    if res["ok"]:
+        S.game_route_ok = ((S.current or "").lower(), last.lower())  # 1.2.22 : voir card_fuel_alert
+        if getattr(S, "fuel_warn", ("", ""))[0] == (S.current or ""):
+            S.fuel_warn = ("", "")  # 1.2.15 : nouvelle route du jeu suffisante
+        if key != _ROUTE_CHECKED:
+            extra = f", {res['why']} a {res['at']}" if res.get("why") else ""
+            end = "?" if res["end"] is None else f"{res['end']:.1f} t"
+            logger.info(f"Route du jeu vers {last} ({res['jumps']} sauts) : carburant OK "
+                        f"(depart {fuel:.1f} t, fin {end}{extra})")
+        _ROUTE_CHECKED = key
+        return
+    S.game_route_ok = ("", "")
+    if _ROUTE_CHECKED == key + "!":
+        return
+    _ROUTE_CHECKED = key + "!"
+    at, left = res["at"], res["left"]
+    start_scoop = str(route[0].get("StarClass") or "") in SCOOPABLE
+    logger.warning(f"Route du jeu vers {last} ({res['jumps']} sauts) : carburant insuffisant, "
+                   f"{at} (saut {res['index']}, non ravitaillable) atteinte avec {left:.1f} t "
+                   f"(depart {fuel:.1f} t{', etoile ravitaillable ici' if start_scoop else ''})")
+    if left < 0:
+        toast = _L('FUEL: on the route plotted by the game, you would run out of fuel before {v1}.').format(v1=at)
+    else:
+        toast = _L('FUEL: the route plotted by the game reaches {v1} (not scoopable) with {v2} t.').format(
+            v1=at, v2=f"{left:.1f}")
+    if start_scoop:
+        toast += " " + _L('Scoop here before jumping.')
+    if it is not None:
+        it["msg"] = _L('plotted route: {v1} reached with {v2} t (not scoopable)').format(
+            v1=at, v2=f"{max(left, 0.0):.1f}")
+    set_fuel_warn(_L('SCOOP HERE before jumping: {v1} reached with {v2} t').format(v1=at, v2=f"{max(left, 0.0):.1f}".replace(".", dsep()))
+                  if start_scoop else
+                  _L('SCOOP BEFORE JUMPING: {v1} reached with {v2} t (not scoopable)').format(v1=at, v2=f"{max(left, 0.0):.1f}".replace(".", dsep())))
+    S.toast = (toast, time.time() + 30)
+    _notify()
+    if not start_scoop:
+        _scoop_hint(at, left)
 
 
 def _search_nodes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1998,7 +2289,11 @@ def _label(node: dict[str, Any]) -> str:
         # autoroute : etape de plusieurs sauts (ou un saut booste) jusqu'a une etoile a neutrons
         n = node.get("jumps") or 1
         if node.get("boost"):
-            parts = [_L('1 BOOSTED jump: scoop the neutron cone first (FSD supercharged)')]
+            # 1.2.17 : phrase courte ; FSD deja surcharge ici -> coche
+            if S.current and getattr(S, "boosted_in", "") == S.current:
+                parts = [_L('1 BOOSTED jump: FSD supercharged ✓')]
+            else:
+                parts = [_L('1 BOOSTED jump: scoop the cone first')]
         elif n > 1:
             parts = [_L('{n} jumps: plot the route to it in the galaxy map').format(n=n)]
         else:
@@ -2139,7 +2434,7 @@ def routes_dialog() -> None:
     win.title(_L('FirstFinder - saved routes'))
     win.attributes("-topmost", True)
     routes = saved_routes()
-    tk.Label(win, text=_L('{v1} saved route(s), most recent first:').format(v1=len(routes))).pack(
+    tk.Label(win, text=fix(_L('{v1} saved route(s), most recent first:').format(v1=len(routes)))).pack(
         anchor="w", padx=8, pady=(8, 2))
     box = tk.Listbox(win, width=110, height=min(18, max(4, len(routes))), exportselection=False)
     for r in routes:

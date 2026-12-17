@@ -1,7 +1,7 @@
 """Contenu de l'overlay, visibilite et affichage via EDMCOverlay."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix, dsep
 from typing import Any
 import math
 import re
@@ -17,7 +17,7 @@ from .constants import (
     ORANGE,
     SYS_DOT,
     WORLD_COLORS,
-    GENUS_ROLES,
+    PLANT_ROLES,
     FLAG2_IN_TAXI,
     FLAG2_ON_FOOT,
     FLAG_FIGHTER,
@@ -177,7 +177,8 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         show_main and _setting_int(K_O_FUEL, 1) and not sample and S.itin
     ):
         from .itineraire import fuel_alert
-        alert = fuel_alert()  # carburant insuffisant jusqu'a la prochaine etoile ravitaillable
+        # 1.2.15 : avec la carte Itineraire affichee, l'alerte y est (en rouge), pas en note
+        alert = "" if _setting_int(K_O_ROUTE, 1) else fuel_alert()
         if alert:
             notes.insert(0, (alert, _pal("warn")))
             pct = None  # pas de deuxieme alerte
@@ -192,7 +193,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
             "" if S.arrival_class in SCOOPABLE
             else _L(' · star not scoopable') if S.arrival_class else ""
         )
-        tonnes = f"{S.fuel_level:.1f}".replace(".", ",")
+        tonnes = f"{S.fuel_level:.1f}".replace(".", dsep())
         notes.append((
             _L('LOW FUEL {tonnes} t ({pct:.0f} %): scoop{extra}').format(tonnes=tonnes, pct=pct, extra=extra),
             _pal("warn"),
@@ -248,7 +249,9 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
                 "head": _pal("partial"), "planet": _pal("partial"), "value": _pal("route"),
                 "name": _pal("system"), "dim": _pal("info"), "ok": _pal("around"),
                 "prog": _pal("accent"), "total": _pal("warn"),  # somme a gagner en rouge (auteur)
-                **GENUS_ROLES,  # 0.70.0 : nom du bio dans la couleur de son genre
+                # 1.2.12 : nom du bio dans la couleur reelle de la plante (remplace la couleur
+                # du genre, 0.70.0) ; « plain » = nom en blanc quand la couleur n'est pas sure
+                "plain": _skin("main"), **PLANT_ROLES,
             }
             summary = _here_summary_segments()
             # 0.64.0 (souhait de l'auteur) : Bio et ses planetes d'abord, la ligne Scans tout en bas
@@ -268,10 +271,13 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
 
     def rows_of(group: str, rows: list[tuple]) -> list[tuple]:
         """(raccourci, nom, distance, detail, etiquette de statut ou None)."""
+        # 1.2.17 (cas de l'auteur) : carte Itineraire, le detail passe a la ligne (native) au
+        # lieu d'etre coupe a 64 lettres (« (FSD surcha »)
+        dmax = 400 if group == "route" else detail_max
         return [
             (
                 _shortcut_text(group, i) if short else "", name, f"{dist:.0f} {_L('ly')}",
-                detail[:detail_max], _status_badge(row[3]) if len(row) > 3 else None,
+                detail[:dmax], _status_badge(row[3]) if len(row) > 3 else None,
             )
             for i, row in enumerate(rows[:limit], 1)
             for name, dist, detail in [row[:3]]
@@ -286,7 +292,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
                   (_L('Undiscovered system'), 25.0, _L('high | known to databases, never claimed'), "undisc")]
         route = [(_L('Boxel step'), 33.0, _L('2s | guessed name'), "undisc"), (_L('Neutron star'), 51.0, _L('1s | boost x4'), "neutron"),
                  (_L('Partial system'), 60.0, _L('1s | 4 bodies to discover (8/12 known)'), "partial"), ("Destination", 80.0, _L('4s | 164 ly'), "dest")]
-        route_head = _L('ROUTE > Destination - 164 ly - 6 jump(s)')
+        route_head = fix(_L('ROUTE > Destination - 164 ly - 6 jump(s)'))
         route_title, route_sub = _L('Route > Destination'), _L('164 ly | 6 jumps')
         rng = 50.0
     else:
@@ -321,7 +327,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
                 route = _route_rows(plan)
                 jumps = _plan_jumps(plan)
                 route_head = (
-                    _L('ROUTE > {v1} - {v2:.0f} ly - {jumps} jump(s)').format(v1=plan['dest']['name'], v2=plan['direct'], jumps=jumps)
+                    fix(_L('ROUTE > {v1} - {v2:.0f} ly - {jumps} jump(s)').format(v1=plan['dest']['name'], v2=plan['direct'], jumps=jumps))
                 )
                 route_title = _L('Route > {v1}').format(v1=plan['dest']['name'])
                 route_sub = _L('{v1:.0f} ly | {jumps} jumps').format(v1=plan['direct'], jumps=jumps)
@@ -389,7 +395,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         # 1.1.28 (demande de l'auteur) : calcul d'itineraire en cours, visible aussi dans le jeu
         sections.append({
             "key": "route", "head": _L('ROUTE > {busy} - plotting').format(busy=busy),
-            "title": _L('Route > {busy}').format(busy=busy), "sub": "calcul…", "dot_color": STATE_GREY,
+            "title": _L('Route > {busy}').format(busy=busy), "sub": _L('plotting'), "dot_color": STATE_GREY,
             "color": _pal("route"), "rows": [("", _L('Plotting…'), "", "", None)],
             "foot": _jump_key_text(),
             "foot_dot": bool(getattr(S, "autojump_armed", False)),
@@ -399,7 +405,17 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         if not sample:
             from .itineraire import exam_state
             exam = exam_state()
+        fuel_red = ""
+        if not sample:
+            try:
+                from .itineraire import card_fuel_alert
+                fuel_red = card_fuel_alert()
+            except Exception as ex:
+                logger.debug("Alerte carburant de l'itineraire impossible", exc_info=ex)
         sections.append({
+            # 1.2.15 (demande de l'auteur) : il faut ecoper avant le saut -> ligne rouge sous le
+            # titre, gardee en overlay plie ; ne bloque pas le saut auto
+            "alert": fuel_red,
             # 1.1.37 (choix de l'auteur) : voyant vert = prochaine etape examinee, gris = pas encore ;
             # « Examen du trajet » au depliage seulement (vide en replie, native._folded)
             "dot_color": (SYS_DOT if exam[0] else STATE_GREY) if exam else None,
@@ -417,6 +433,12 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         try:
             from .interet import rows as _poi_rows
             prow, count = _poi_rows()
+            # 1.2.21 (auteur) : 10 points au plus dans l'overlay ; la liste complete est
+            # dans le bouton « À voir » de la fenetre EDMC
+            POI_MAX = 10
+            if len(prow) > POI_MAX:
+                more = len(prow) - POI_MAX
+                prow = prow[:POI_MAX] + [("", _L('+{n} more: « Worth a look » button in EDMC').format(n=more), "", "", None)]
             if not prow and S.current:
                 # 0.72.1 : la carte reste visible meme vide, pour savoir qu'elle marche (auteur)
                 prow = [("", _L('nothing notable here'), "", "", None)]
@@ -435,6 +457,16 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
                 ("", "A 3", "1 240 ls", _L('terraformable earth-like · 2.1 M cr'), None),
                 ("", _L('Notable stellar phenomenon'), "", "", None)],
         })
+    # 1.2.18 (demande de l'auteur) : accords « (s) » et virgules sur tout ce qui s'affiche
+    notes = [(fix(n[0]),) + tuple(n[1:2]) + ((
+        [(fix(t), c) for t, c in n[2]],) if len(n) > 2 and isinstance(n[2], list) else tuple(n[2:]))
+        for n in notes]
+    for sec in sections:
+        for k in ("head", "title", "sub", "alert", "foot", "foot2"):
+            if isinstance(sec.get(k), str):
+                sec[k] = fix(sec[k])
+        sec["rows"] = [tuple(r[:3]) + (fix(r[3]) if len(r) > 3 else "",) + tuple(r[4:])
+                       if len(r) > 3 else r for r in sec.get("rows", [])]
     result = {"notes": notes, "sections": sections}
     S.last_sections = result
     return result
@@ -515,15 +547,30 @@ def _discover_rows(
     return [row for _r, _o, row in picked]
 
 
-def _jump_key_text() -> str:
-    """« Saut auto : Ctrl+Maj+J » (raccourci « viser la prochaine étape maintenant »)."""
+def _jump_key() -> str:
     try:
         from .constants import K_KEY_TARGET
         from .keys import _extra_text
-        key = _extra_text(K_KEY_TARGET)
+        return _extra_text(K_KEY_TARGET).replace('Shift', 'Maj')
     except Exception:
         return ""
-    return _L('Auto jump: {v1}').format(v1=key.replace('Shift', 'Maj')) if key else ""
+
+
+def _paused_text() -> str:
+    """1.2.10 : « Saut auto en pause : Ctrl+Maj+J pour reprendre »."""
+    key = _jump_key() or "Ctrl+Maj+J"
+    return _L('Auto jump paused: {v1} to resume').format(v1=key)
+
+
+def _jump_key_text() -> str:
+    """« Saut auto : Ctrl+Maj+J » (raccourci « viser la prochaine étape maintenant ») ;
+    en pause (1.2.10) : « Saut auto en pause : Ctrl+Maj+J pour reprendre »."""
+    key = _jump_key()
+    if not key:
+        return ""
+    if getattr(S, "autojump_paused", False) and not getattr(S, "autojump_armed", False):
+        return _paused_text()
+    return _L('Auto jump: {v1}').format(v1=key)
 
 
 def _overlay_lines(sample: bool = False) -> list[tuple]:

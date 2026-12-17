@@ -10,10 +10,10 @@ Quatre categories separees, chacune avec sa case, alimentees par toutes les sour
 """
 from __future__ import annotations
 
-from .i18n import _L, tt
+from .i18n import _L, tt, fix, dsep
 from typing import Any
 
-from .constants import K_F_BODIES, K_F_RINGS, K_F_SIGNALS, K_F_SURFACE, genus_role, world_role
+from .constants import K_F_BODIES, K_F_RINGS, K_F_SIGNALS, K_F_SURFACE, world_role
 from .core import S, _setting_int, logger
 from .store import _is_discovered
 from . import noms  # 1.1.14 : noms des bios comme dans le jeu (choix de l'auteur)
@@ -61,7 +61,7 @@ def _fmt_cr(value: int) -> str:
     """12345678 -> "12,3 M" ; 72500 -> "73 k"."""
     if value < 1e6:
         return f"{value / 1e3:.0f} k"
-    return f"{value / 1e6:.1f} M".replace(".", ",")
+    return f"{value / 1e6:.1f} M".replace(".", dsep())
 
 
 _SIGNAL_LABEL = {
@@ -232,9 +232,9 @@ def _remaining_text(r: dict[str, Any]) -> str:
             # estimation : les bases ignorent les corps scannes sans envoi (EDDN)
             src = []
             if r.get("total_src"):
-                src.append(f"total {r['total_src']}")
+                src.append(_L('total {v1}').format(v1=r['total_src']))
             if r.get("known_src"):
-                src.append(f"corps {r['known_src']}")
+                src.append(_L('bodies {v1}').format(v1=r['known_src']))
             note = f" ; {', '.join(src)}" if src else ""
             parts.append(_L('{left} likely bodies ({known}/{total} known{note})').format(left=left, known=known, total=total, note=note))
         elif left is None and known == 0:
@@ -254,9 +254,9 @@ def _remaining_text(r: dict[str, Any]) -> str:
         if isinstance(surf, list):
             parts.append(_bio_list_text(surf))
         else:
-            parts.append(_L('{surf} unmapped bio planet(s)').format(surf=surf))
+            parts.append(fix(_L('{surf} unmapped bio planet(s)').format(surf=surf)))
     if f["rings"] and r.get("rings"):
-        parts.append(_L('{v1} ring(s) to map').format(v1=r['rings']))
+        parts.append(fix(_L('{v1} ring(s) to map').format(v1=r['rings'])))
     if f["signals"] and _signals_left(r) and not mine:
         parts.append(_signals_text(_signals_left(r)))
     if not parts:
@@ -308,6 +308,10 @@ def _here_journal(address: int) -> tuple[dict[str, list[str]], dict[int, dict[st
     return found, done, mapped
 
 
+# 1.2.12 : couleurs des plantes deja prelevees : {(adresse, BodyID, genre): (espece, couleur)}
+_VARIANTS: dict[tuple[Any, Any, str], tuple[str, str]] = {}
+
+
 def _here_event(entry: dict[str, Any], address: Any, found, done, mapped) -> bool:
     """Applique un evenement du journal aux donnees du systeme actuel ; True s'il compte."""
     if entry.get("SystemAddress") != address:
@@ -321,6 +325,18 @@ def _here_event(entry: dict[str, Any], address: Any, found, done, mapped) -> boo
     if event == "SAAScanComplete" and entry.get("BodyName"):
         mapped.add(str(entry["BodyName"]))
         return True
+    if event == "ScanOrganic" and entry.get("Variant") and isinstance(entry.get("Body"), int):
+        # 1.2.12 : couleur notee par le jeu, par planete et par genre (relue a la relance)
+        try:
+            from . import biorules
+            col = biorules.variant_colour(entry.get("Species"), entry.get("Variant"),
+                                          entry.get("Variant_Localised"))
+        except Exception:
+            col = None
+        if col and entry.get("Genus"):
+            _VARIANTS[(address, entry["Body"], str(entry["Genus"]))] = (str(entry.get("Species") or ""), col)
+        if entry.get("ScanType") != "Analyse":
+            return bool(col)
     if event == "ScanOrganic" and entry.get("ScanType") == "Analyse":
         body = entry.get("Body")
         if isinstance(body, int) and entry.get("Genus"):
@@ -630,6 +646,14 @@ def _here_rows(always: bool = False) -> list[dict[str, Any]]:
     for short, e in (here.get("est") or {}).items():
         done = here.get("done", {}).get(e.get("body_id")) or {}
         done_genus = {}
+        seen_col: dict[str, tuple[str, str]] = {}  # 1.2.12 : genre -> (espece, couleur du jeu)
+        for (addr, bid, gid), v in _VARIANTS.items():
+            if addr == here.get("address") and bid == e.get("body_id"):
+                try:
+                    from . import biorules
+                    seen_col[biorules.genus_name(gid)] = v
+                except Exception:
+                    seen_col[gid] = v
         for gid, species in done.items():
             try:
                 from . import biorules
@@ -644,10 +668,15 @@ def _here_rows(always: bool = False) -> list[dict[str, Any]]:
             mult = e.get("mult") or 1
             if counted and not finished:
                 left += g["max"] * mult
+            seen = seen_col.get(g["genus"])
             genera.append({
                 "genus": g["genus"], "done": finished,
                 "species": [(_genus_short(g["genus"], s["name"]), s["value"] * mult)
                             for s in g["species"]],
+                # 1.2.12 : couleurs possibles de chaque espece (celle du jeu si deja prelevee)
+                "colours": [([seen[1]] if seen and seen[0] == s.get("sid") else list(s.get("colours") or []))
+                            for s in g["species"]],
+                "seen": seen[1] if seen else "",
             })
         rows.append({
             "name": short, "signals": e["signals"], "left": left, "carto": e.get("carto"),
@@ -758,8 +787,10 @@ def _here_bio_segments(always: bool = False) -> list[list[tuple[str, str]]]:
             # 0.70.0 : chaque espece dans la couleur de son genre
             for i, g in enumerate(done):
                 label = str(g["done"]) if isinstance(g["done"], str) and g["done"] else noms.genre(g["genus"])
-                line.append((label + ("," if i < len(done) - 1 else ""),
-                             genus_role(g["genus"]) or "name"))
+                cols = [g["seen"]] if g.get("seen") else _done_colours(g)
+                line.extend(_plant_segs(label, cols))
+                if i < len(done) - 1:
+                    line.append(("·", "dim"))
             out.append(line)
             continue
         line = [(r["name"], "planet"), (f"{len(done)}/{r['signals']}", "ok" if done else "dim"),
@@ -775,20 +806,55 @@ def _here_bio_segments(always: bool = False) -> list[list[tuple[str, str]]]:
                 line.append((f"{prog_n}/3", "prog"))
             # un seul genre a faire : son prix = le total de la planete, deja affiche
             alone = len(todo) == 1
-            gr = genus_role(g["genus"]) or "name"  # 0.70.0 : couleur du genre
+            # 1.2.12 (souhait de l'auteur) : le nom dans la couleur reelle de la plante (prevue
+            # par l'etoile ou les elements, puis celle notee par le jeu) ; plusieurs couleurs
+            # possibles : nom en blanc + pastilles. La couleur du genre (0.70.0) ne sert plus ici.
+            cols = _union_colours(g.get("colours") or [])
             if len(g["species"]) == 1 and vals:
-                line.append((noms.complet(g["genus"], g["species"][0][0]), gr))  # 1.1.14
+                line.extend(_plant_segs(noms.complet(g["genus"], g["species"][0][0]), cols))  # 1.1.14
                 if not alone:
                     line.append((_fmt_cr(vals[0]).replace(" ", ""), "value"))
             elif vals:
-                line.append((noms.genre(g["genus"]), gr))
+                line.extend(_plant_segs(noms.genre(g["genus"]), cols))
                 line.append((f"({len(g['species'])})", "dim"))
                 if not alone:
                     line.append((f"≤{_fmt_cr(max(vals)).replace(' ', '')}", "value"))
             else:
-                line.append((noms.genre(g["genus"]), gr))
+                line.extend(_plant_segs(noms.genre(g["genus"]), cols))
         out.append(line)
     return out
+
+
+PASTILLE = "●"  # 1.2.12 : une pastille par couleur possible
+PASTILLE_MAX = 3
+
+
+def _union_colours(per_species: list[list[str]]) -> list[str]:
+    """Couleurs possibles d'un genre : celles de toutes ses especes encore possibles
+    ([] si l'une d'elles n'en a aucune de connue : on ne sait pas)."""
+    out: list[str] = []
+    for cols in per_species:
+        if not cols:
+            return []
+        out.extend(cols)
+    return list(dict.fromkeys(out))
+
+
+def _done_colours(g: dict[str, Any]) -> list[str]:
+    """Espece analysee sans couleur du jeu (journal absent) : prevision de cette espece."""
+    for (n, _v), cols in zip(g.get("species") or [], g.get("colours") or []):
+        if isinstance(g.get("done"), str) and g["done"].endswith(n):
+            return cols
+    return []
+
+
+def _plant_segs(name: str, cols: list[str]) -> list[tuple[str, str]]:
+    """Nom d'une plante en morceaux colores : une seule couleur possible -> nom dans cette
+    couleur ; sinon nom en blanc suivi d'une pastille par couleur (3 au plus). Le nom de la
+    couleur n'est jamais ecrit (souhait de l'auteur)."""
+    if len(cols) == 1:
+        return [(name, f"p:{cols[0]}")]
+    return [(name, "plain")] + [(PASTILLE, f"p:{c}") for c in cols[:PASTILLE_MAX]]
 
 
 _TYPE_SHORT = {

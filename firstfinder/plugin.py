@@ -303,6 +303,7 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
 _POI_EVENTS = {
     "FSSSignalDiscovered", "SupercruiseDestinationDrop", "USSDrop", "ApproachBody", "Touchdown",
     "SupercruiseExit", "SAAScanComplete", "Scan", "FSSBodySignals", "SAASignalsFound",
+    "LeaveBody",  # 1.2.20 : un site incontournable part quand on quitte sa planete
 }
 
 
@@ -514,8 +515,14 @@ def journal_entry(
     elif event == "JetConeBoost":
         # 1.1.9 : FSD surcharge dans le cone d'une etoile a neutrons : le saut auto peut viser
         S.boosted_in = S.current
+        S.boosted_at = time.time()  # 1.2.15 : pause avant le ciblage (demande de l'auteur)
         if S.boost_wait == S.current:
             logger.info(f"FSD surcharge dans {S.current} (x{entry.get('BoostValue')}) : saut auto libere")
+        try:
+            from . import spectre
+            spectre.on_boost()  # 1.2.16 : FSS auto sur etoile a neutrons, ~3 s apres la surcharge
+        except Exception as ex:
+            logger.debug("FSS auto apres surcharge rate", exc_info=ex)
         try:
             itineraire.on_boost()  # 1.1.36 : trajet sans neutrons -> 1er saut x4 recalcule
         except Exception as ex:
@@ -562,6 +569,7 @@ def journal_entry(
         from . import autotarget
         autotarget.cancel()
         if entry.get("JumpType") == "Hyperspace" and entry.get("StarSystem"):
+            S.jump_star = (str(entry["StarSystem"]), str(entry.get("StarClass") or ""))  # 1.2.16
             from .scan import preload
             preload(str(entry["StarSystem"]))  # 1.1.4 : bulle de l'arrivee pendant le saut
     elif event == "Docked":
@@ -633,7 +641,14 @@ def journal_entry(
             autotarget.confirm(str(route[-1]["StarSystem"]))  # verification du ciblage auto
         from .scan import note_route
         note_route(route)  # 1.1.4 : positions pour le prechargement de la bulle
+        try:
+            itineraire.check_game_route(route)  # 1.2.13 : carburant sur la route tracee par le jeu
+        except Exception as ex:
+            logger.debug("Controle carburant de la route du jeu impossible", exc_info=ex)
         itineraire.from_game_route(route)  # route de la carte galactique : trajet de base
+    elif event == "NavRouteClear":
+        from . import autotarget
+        autotarget.route_cleared()  # 1.2.14 : route effacee (validation d'une destination deja tracee)
     elif event == "FSDTarget":
         S.target = entry.get("Name", "")
         from . import autotarget

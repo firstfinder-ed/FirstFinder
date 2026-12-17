@@ -220,7 +220,9 @@ def _save_png(path, px: bytes, w: int, h: int) -> None:
 _lock = threading.Lock()
 _early: dict[str, Any] = {"system": None, "labels": set()}  # scans avant la 1re lecture
 _state: dict[str, Any] = {"system": None, "peaks": [], "types": [], "scanned": set(), "busy": False,
-                         "auto_done": None}
+                         "auto_done": None, "neutron": None}
+# 1.2.16 (demande de l'auteur) : sur une etoile a neutrons, le FSS auto attend la surcharge du FSD
+# (JetConeBoost), puis environ 3 s (autotarget.BOOST_SETTLE), et passe juste avant le saut auto
 
 
 def _dir():
@@ -249,15 +251,18 @@ def on_focus(gui_focus: int) -> None:
 
 def on_honk() -> None:
     """Klaxon fait (FSSDiscoveryScan) : les pics viennent d'apparaitre. FSS deja ouvert :
-    lecture ; sinon, systeme non decouvert : ouverture automatique du FSS (~1 s)."""
+    lecture ; sinon, systeme non decouvert ou partiel : ouverture automatique du FSS (~1 s)."""
     if S.gui_focus == 9:
         on_focus(9)
         return
     if not enabled() or not _setting_int(K_FSS_AUTO, 0) or not S.current:
         return
-    if S.arrival_disc.get(S.current) is True:
-        return  # systeme deja decouvert : types tires des bases (Spansh), sans toucher a l'ecran
     count, progress = S.body_count, S.honk_progress
+    if S.arrival_disc.get(S.current) is True and not (
+            isinstance(progress, (int, float)) and progress < 0.999):
+        # 1.2.8 (demande de l'auteur) : systeme deja decouvert ET entierement connu : types tires
+        # des bases (Spansh). Un systeme PARTIEL (detecteur < 100 %) a des corps a trouver : FSS ouvert.
+        return
     if (isinstance(count, int) and count <= 1) or (
             isinstance(progress, (int, float)) and progress >= 0.999):
         # 1.1.27 (demande de l'auteur) : une etoile seule, ou detecteur a 100 % (le jeu a deja tout
@@ -268,11 +273,82 @@ def on_honk() -> None:
     with _lock:
         if _state["busy"] or _state["auto_done"] == S.current:
             return
-        _state["busy"] = True
         _state["auto_done"] = S.current
+        if neutron_here() and S.boosted_in != S.current:
+            # 1.2.16 : etoile a neutrons, FSD pas encore surcharge : le FSS attendra JetConeBoost
+            _state["neutron"] = S.current
+            logger.info(f"Spectre auto : {S.current} est une etoile a neutrons, FSS apres la surcharge du FSD")
+            return
+        _state["busy"] = True
     S.spectre_busy = S.current  # le saut auto attend la fin de la lecture
     threading.Thread(target=_auto_worker, args=(S.current,), name="FirstFinder-spectre-auto",
                      daemon=True).start()
+
+
+def neutron_here() -> bool:
+    """Etoile d'arrivee a neutrons (Scan de l'arrivee, sinon StarClass du StartJump)."""
+    if not S.current:
+        return False
+    if S.arrival_class:
+        return S.arrival_class == "N"
+    sysname, cls = getattr(S, "jump_star", ("", "")) or ("", "")
+    return bool(sysname) and sysname.lower() == S.current.lower() and cls == "N"
+
+
+def neutron_pending() -> bool:
+    """FSS auto en attente de la surcharge dans le systeme actuel."""
+    return bool(S.current) and _state.get("neutron") == S.current
+
+
+def on_boost() -> None:
+    """JetConeBoost : FSS auto en attente sur cette etoile a neutrons -> il part environ 3 s apres
+    (meme pause que le saut auto, BOOST_SETTLE), et le saut auto attend la fin de la lecture."""
+    system = S.current
+    with _lock:
+        if not system or _state.get("neutron") != system or _state["busy"]:
+            return
+        _state["neutron"] = None
+        _state["busy"] = True
+    S.spectre_busy = system  # pose tout de suite : le saut auto ne passe pas avant le FSS
+    threading.Thread(target=_boost_worker, args=(system,), name="FirstFinder-spectre-neutron",
+                     daemon=True).start()
+
+
+def cancel_neutron() -> None:
+    """« Viser maintenant » (Ctrl+Maj+J) : le FSS en attente de la surcharge est abandonne
+    (une lecture deja partie se termine, quelques secondes)."""
+    with _lock:
+        if _state.get("neutron"):
+            logger.info(f"Spectre auto : attente de la surcharge abandonnee dans {_state['neutron']} (viser maintenant)")
+        _state["neutron"] = None
+        waiting = _state.get("boost_wait_sys")
+    if waiting and S.spectre_busy == waiting:
+        _state["boost_cancel"] = waiting
+
+
+def _boost_worker(system: str) -> None:
+    from .autotarget import BOOST_SETTLE
+    started = False
+    try:
+        _state["boost_wait_sys"] = system
+        _state["boost_cancel"] = None
+        end = (getattr(S, "boosted_at", 0.0) or time.time()) + BOOST_SETTLE
+        while time.time() < end:
+            if S.current != system or _state.get("boost_cancel") == system or S.stop.is_set():
+                logger.info(f"Spectre auto {system} : FSS apres surcharge annule")
+                return
+            time.sleep(0.1)
+        _state["boost_wait_sys"] = None
+        logger.info(f"Spectre auto {system} : FSD surcharge, ouverture du FSS")
+        started = True
+        _auto_worker(system, pause=0.0)  # libere busy et spectre_busy a la fin
+    finally:
+        _state["boost_wait_sys"] = None
+        if not started:
+            with _lock:
+                _state["busy"] = False
+            if S.spectre_busy == system:
+                S.spectre_busy = ""
 
 
 def _read_once(system: str) -> bool:
@@ -334,7 +410,7 @@ def _foreground_class() -> str:
         return "?"
 
 
-def _auto_worker(system: str) -> None:
+def _auto_worker(system: str, pause: float = 0.3) -> None:
     """Ouvre le FSS avec les touches du joueur, lit la barre des que possible, le referme."""
     keys = None
     locked = False
@@ -343,7 +419,7 @@ def _auto_worker(system: str) -> None:
             return
         from . import autotarget, binds
         from .honk import _honk_context_ok
-        time.sleep(0.3)  # fin du klaxon (le vrai blocage etait les gaz, regle par la touche 0 % tenue)
+        time.sleep(pause)  # fin du klaxon (le vrai blocage etait les gaz, regle par la touche 0 % tenue)
         ok, why = _honk_context_ok()
         if not ok:
             logger.info(f"Spectre auto non lance : {why}")
@@ -587,7 +663,7 @@ def reset() -> None:
     """Systeme quitte : calibrage garde (positions et types scannes), capture effacee."""
     with _lock:
         st = dict(_state, scanned=set(_state["scanned"]))
-        _state.update(system=None, peaks=[], types=[], scanned=set(), auto_done=None)
+        _state.update(system=None, peaks=[], types=[], scanned=set(), auto_done=None, neutron=None)
     try:
         if st["system"] and st["peaks"]:
             with open(_dir() / "calibrage.jsonl", "a", encoding="utf-8") as fh:

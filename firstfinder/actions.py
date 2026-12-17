@@ -1,7 +1,7 @@
 """Actions des raccourcis : copie, collage, boxel suivant, itineraire."""
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 import time
 
 from config import config
@@ -146,7 +146,7 @@ def _boxel_next(paste: bool = True, filter_stars: bool = True) -> bool:
             return False
         S.proposed[name] = now
         warn = _L(' (not checked)') if e.get("vstate") in ("error", "skipped") else ""
-        skipped = _L(', {v1} known skipped').format(v1=e['crossed']) if e.get("crossed") else ""
+        skipped = fix(_L(', {v1} known skipped').format(v1=e['crossed'])) if e.get("crossed") else ""
         _set_message(_L('Next boxel: {name} [~{v2:.0f} ly]{warn}{skipped}').format(name=name, v2=e['dist'], warn=warn, skipped=skipped))
         if paste and _setting_int(K_AUTOPASTE, 1):
             _paste_clipboard()

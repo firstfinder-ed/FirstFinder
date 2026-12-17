@@ -129,8 +129,17 @@ def _char_keystroke(ch: str, vkscan, mapvk) -> tuple[int, list[int]] | None:
     return scan, mods
 
 
-def _type_text(user32, text: str) -> None:
-    """Tape le texte touche par touche (codes materiels) : fonctionne la ou Ctrl+V est ignore."""
+def _ctrl_alt_held(user32) -> bool:
+    return any(user32.GetAsyncKeyState(vk) & 0x8000 for vk in _VK_CTRL_ALT)
+
+
+def _type_text(user32, text: str, strict: bool = False, unicode: bool = False) -> bool:
+    """Tape le texte touche par touche (codes materiels) : fonctionne la ou Ctrl+V est ignore.
+
+    strict (1.2.15, ciblage auto) : si Ctrl ou Alt est tenu avant une touche, on attend qu'il
+    soit relache (4 s au plus) au lieu de le relacher virtuellement : le jeu voyait encore la
+    touche physique (repetition) et Ctrl+Alt = AltGr donnait des « @ » dans le nom. Rend False
+    si la saisie a ete abandonnee."""
     import ctypes
     from ctypes import wintypes
 
@@ -144,11 +153,36 @@ def _type_text(user32, text: str) -> None:
         logger.debug("Keyboard layout unavailable", exc_info=ex)
     user32.VkKeyScanExW.restype = ctypes.c_short
     user32.MapVirtualKeyExW.restype = ctypes.c_uint
+    try:
+        # 1.2.17 : langue du clavier vue a chaque saisie (cas de l'auteur : Windows en anglais)
+        logger.info(f"Saisie : clavier {int(hkl or 0) & 0xFFFF:04x} (layout {int(hkl or 0):x})"
+                    + (", mode Unicode" if unicode else ""))
+    except Exception:
+        pass
+    if unicode:
+        # 1.2.17 : les caracteres eux-memes (independant de la langue du clavier)
+        for ch in text:
+            if strict and _ctrl_alt_held(user32):
+                end = time.time() + 4.0
+                while _ctrl_alt_held(user32) and time.time() < end:
+                    time.sleep(0.02)
+                if _ctrl_alt_held(user32):
+                    return False
+            _drop_ctrl_alt(user32)
+            _send_text(ch)
+            time.sleep(0.03)
+        return True
     vkscan = lambda ch: user32.VkKeyScanExW(ch, hkl)  # noqa: E731
     mapvk = lambda vk: user32.MapVirtualKeyExW(vk, 0, hkl)  # MAPVK_VK_TO_VSC  # noqa: E731
     for ch in text:
         # 0.67.1 : Ctrl/Alt encore tenus (raccourci, ou touche qui deplie l'overlay) ->
         # Ctrl+Alt+0 = AltGr+0 = « @ » en AZERTY ; relache virtuel juste avant chaque touche
+        if strict and _ctrl_alt_held(user32):
+            end = time.time() + 4.0
+            while _ctrl_alt_held(user32) and time.time() < end:
+                time.sleep(0.02)
+            if _ctrl_alt_held(user32):
+                return False
         _drop_ctrl_alt(user32)
         stroke = _char_keystroke(ch, vkscan, mapvk)
         if stroke is None:
@@ -161,6 +195,7 @@ def _type_text(user32, text: str) -> None:
         _scan_key(user32, scan, True, 0.006)
         for m in reversed(mods):
             _scan_key(user32, m, True, 0.006)
+    return True
 
 
 def _paste_worker(mode: int, text: str, enter: bool) -> None:

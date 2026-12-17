@@ -52,6 +52,7 @@ from .constants import (
 from .core import (
     S,
     _clear_copy_msg,
+    _notify,
     _route_on,
     _set_message,
     _setting_int,
@@ -153,6 +154,22 @@ def _boxel_after(bad: str, unknown: bool = True):
     return out[0] if out else None
 
 
+def _pause_autojump() -> None:
+    """1.2.10 (demande de l'auteur) : un raccourci de choix (Alt+n, Ctrl+n, Maj+n...) = recherche
+    manuelle ; le saut auto de l'itineraire se met en pause (itineraire garde) et un ciblage
+    auto en cours est arrete. Le raccourci « viser maintenant » le relance d'ici."""
+    if not S.autojump_armed:
+        return
+    from . import autotarget
+    S.autojump_armed = False
+    S.autojump_paused = True
+    autotarget.cancel()
+    logger.info("Saut auto en pause (raccourci de choix)")
+    from .overlay import _paused_text
+    S.toast = (_paused_text(), time.time() + 8)
+    _notify()
+
+
 def _handle_hotkey(action: str) -> None:
     from .analysis import _copy_analysis
     kind, _sep, arg = str(action).partition(":")
@@ -163,6 +180,8 @@ def _handle_hotkey(action: str) -> None:
             autotarget.cancel()
             autotarget._toast(_L('Boxel search stopped'), 6)
             return
+    if kind in PICK_KINDS:
+        _pause_autojump()
     target = kind in PICK_KINDS and _pick_target_on()
     if target:
         before, S.last_copied = S.last_copied, None
@@ -301,7 +320,7 @@ def _hotkey_specs() -> list[tuple[int, int, int, str, str]]:
         if mods & MOD_SHIFT:
             # Maj + pave numerique : Windows envoie alors la touche de navigation
             # (Fin, Bas, PgBas...) et non Num1..Num9 : on enregistre aussi celle-la
-            add(mods, NUMPAD_NAV[n], action, _L('{text}+Num{n} ({v3})').format(text=text, n=n, v3=NAV_NAMES[n]))
+            add(mods, NUMPAD_NAV[n], action, _L('{text}+Num{n} ({v3})').format(text=text, n=n, v3=_L(NAV_NAMES[n])))
 
     if _setting_int(K_HOTKEYS, 1):
         for n in range(1, MAX_SHORTCUT + 1):
