@@ -263,6 +263,13 @@ def on_honk() -> None:
         # 1.2.8 (demande de l'auteur) : systeme deja decouvert ET entierement connu : types tires
         # des bases (Spansh). Un systeme PARTIEL (detecteur < 100 %) a des corps a trouver : FSS ouvert.
         return
+    if S.arrival_disc.get(S.current) is True and not _db_missing(count):
+        # 1.2.25 (cas de l'auteur, 2026-12-19 04:20, autoroute a neutrons) : le detecteur compte ce
+        # que LE JOUEUR connait, il est donc presque toujours sous 100 % dans un systeme connu et
+        # le FSS s'ouvrait partout. Systeme deja decouvert : FSS seulement s'il manque des corps
+        # dans les bases (definition de l'auteur d'un systeme partiel).
+        logger.info(f"Spectre auto : {S.current} deja decouvert et connu des bases, FSS non ouvert")
+        return
     if (isinstance(count, int) and count <= 1) or (
             isinstance(progress, (int, float)) and progress >= 0.999):
         # 1.1.27 (demande de l'auteur) : une etoile seule, ou detecteur a 100 % (le jeu a deja tout
@@ -283,6 +290,25 @@ def on_honk() -> None:
     S.spectre_busy = S.current  # le saut auto attend la fin de la lecture
     threading.Thread(target=_auto_worker, args=(S.current,), name="FirstFinder-spectre-auto",
                      daemon=True).start()
+
+
+def _db_missing(total) -> bool:
+    """1.2.25 : True si les bases (Spansh, EDSM...) listent moins de corps que le detecteur n'en
+    annonce ; False si elles les ont tous, ou si on ne sait pas encore (pas de FSS au doute)."""
+    if not isinstance(total, int) or total <= 0:
+        return False
+    with S.lock:
+        info = S.cache.get(S.current or "")
+    if not info:
+        return False
+    try:
+        from .sources import _summary
+        status, known, _names, _failed = _summary(info)
+    except Exception:
+        return False
+    if status == "unknown":
+        return True  # decouvert mais absent des bases : tout reste a trouver
+    return status == "known" and isinstance(known, int) and known < total
 
 
 def neutron_here() -> bool:
@@ -429,7 +455,7 @@ def _auto_worker(system: str, pause: float = 0.3) -> None:
         logger.info(f"Spectre auto : touche « Ouvrir le FSS » = {'+'.join(kb.get('mods', []) + [kb.get('key', '?')])}"
                     f" ({_used}), focus actuel {S.gui_focus}")
         if "ExplorationFSSEnter" in missing:
-            S.toast = (_L('Auto spectrum: no KEYBOARD key for « Open FSS » in the game'), time.time() + 10)
+            S.toast = (_L('Auto spectrum: no KEYBOARD key for “Open FSS” in the game'), time.time() + 10)
             return
         locked = autotarget._LOCK.acquire(timeout=10)  # jamais en meme temps que le saut auto
         if not locked:
@@ -468,7 +494,7 @@ def _auto_worker(system: str, pause: float = 0.3) -> None:
         fss = combo("ExplorationFSSEnter")
         if not zero:
             logger.info("Spectre auto : aucune touche CLAVIER pour « Vitesse 0 % » (SetSpeedZero)")
-            S.toast = (_L('Auto spectrum: bind a KEYBOARD key to « Set speed to 0% » in the game'),
+            S.toast = (_L('Auto spectrum: bind a KEYBOARD key to “Set speed to 0%” in the game'),
                        time.time() + 10)
         held_for = 0.0
         # mesures du 2026-12-10 (4 systemes) : 0,5 s de 0 % a toujours suffi au 1er essai,
@@ -544,7 +570,7 @@ def _auto_worker(system: str, pause: float = 0.3) -> None:
                 keys.tap("SetSpeed100", hold=0.15)
             else:
                 logger.info("Spectre auto : aucune touche CLAVIER pour « Vitesse 100 % » (SetSpeed100)")
-                S.toast = (_L('Auto spectrum: bind a KEYBOARD key to « Set speed to 100% » in the game'),
+                S.toast = (_L('Auto spectrum: bind a KEYBOARD key to “Set speed to 100%” in the game'),
                            time.time() + 10)
         state = ("lu" if read else _L('FSS never opened') if opened_at is None
                  else _L('bar not found (FSS opened in {v1:.1f} s)').format(v1=opened_at - t0))

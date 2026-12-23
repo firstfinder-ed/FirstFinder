@@ -244,7 +244,7 @@ def _ensure_analysis(user32) -> tuple[bool, str]:
     from .inputsim import _scan_key
     found, missing, _used = binds.load(("PlayerHUDModeToggle",))
     if missing:
-        return False, _L('no KEYBOARD key for « HUD mode » (combat/analysis) in the game')
+        return False, _L('no KEYBOARD key for “HUD mode” (combat/analysis) in the game')
     kb = found["PlayerHUDModeToggle"]
     combo = [binds.scan_of(m) for m in kb["mods"]] + [binds.scan_of(kb["key"])]
     for attempt in range(2):
@@ -327,7 +327,7 @@ def _ensure_group(user32) -> tuple[bool, str]:
     found, missing, _used = binds.load((action,))
     if missing:
         name = "suivant" if action.endswith("Next") else _L('previous')
-        return False, (_L('fire group {v1} active instead of {v2}, and no KEYBOARD key for « Fire group {name} » in the game').format(v1=S.fire_group + 1, v2=want + 1, name=name))
+        return False, (_L('fire group {v1} active instead of {v2}, and no KEYBOARD key for “Fire group {name}” in the game').format(v1=S.fire_group + 1, v2=want + 1, name=name))
     kb = found[action]
     combo = [binds.scan_of(m) for m in kb["mods"]] + [binds.scan_of(kb["key"])]
     start = S.fire_group

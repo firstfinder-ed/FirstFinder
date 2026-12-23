@@ -86,14 +86,49 @@ def _point_interet(volume: int) -> list[float]:
     return [v / top * peak for v in out]
 
 
+def _norm(out: list[float], volume: int) -> list[float]:
+    peak = 0.18 * 32767 * max(0, min(100, volume)) / 60.0
+    top = max(abs(v) for v in out) or 1.0
+    return [v / top * peak for v in out]
+
+
+def _trou_noir(volume: int) -> list[float]:
+    """Nouveau trou noir (1.2.27, demande de l'auteur) : une note grave qui tombe et s'eteint,
+    comme aspiree (190 -> 70 Hz). Meme niveau que les gouttes (-15 dBFS pour 60 %)."""
+    out: list[float] = []
+    phase = 0.0
+    for i in range(int(RATE * 1.4)):
+        t = i / RATE
+        phase += 2 * math.pi * (70 + 120 * math.exp(-t / 0.35)) / RATE
+        env = min(1.0, i / (RATE * 0.03)) * math.exp(-t / 0.45)
+        out.append(env * (math.sin(phase) + 0.3 * math.sin(2 * phase)))
+    return _norm(out, volume)
+
+
+def _wolf_rayet(volume: int) -> list[float]:
+    """Nouvelle Wolf-Rayet (1.2.27) : etoile tres chaude, deux notes claires qui montent
+    (mi 330 -> si 494 Hz) avec un leger scintillement."""
+    out = [0.0] * int(RATE * 1.1)
+    for start, freq, k, length in ((0.0, 330.0, 1.0, 0.6), (0.14, 494.0, 0.85, 0.9)):
+        o = int(RATE * start)
+        for i in range(int(RATE * length)):
+            if o + i >= len(out):
+                break
+            t = i / RATE
+            env = min(1.0, i / (RATE * 0.012)) * math.exp(-t / 0.22) * (1 + 0.15 * math.sin(2 * math.pi * 9 * t))
+            out[o + i] += k * env * (math.sin(2 * math.pi * freq * t) + 0.2 * math.sin(4 * math.pi * freq * t))
+    return _norm(out, volume)
+
+
 def _wav(name: str, volume: int) -> bytes:
     key = (name, volume)
     if key in _cache:
         return _cache[key]
     amp = 32767 * max(0, min(100, volume)) / 100.0
     frames = bytearray()
-    if name in ("bio", "world", "poi"):
-        gen = {"bio": _goutte, "world": _deux_gouttes, "poi": _point_interet}[name]
+    if name in ("bio", "world", "poi", "bh", "wr"):
+        gen = {"bio": _goutte, "world": _deux_gouttes, "poi": _point_interet,
+               "bh": _trou_noir, "wr": _wolf_rayet}[name]
         for v in gen(volume):
             frames += struct.pack("<h", max(-32767, min(32767, int(v))))
         return _store(key, bytes(frames))

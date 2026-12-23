@@ -103,8 +103,8 @@ def _pick_pos(name: str):
     pos = cand.get("pos") or (S.scan.get("members") or {}).get(name)
     if not pos:
         try:
-            from .verify import _boxel_list
-            pos = next((e.get("xyz") for e in _boxel_list(False) if e.get("name") == name), None)
+            from .trous_noirs import alt_list
+            pos = next((e.get("xyz") for e in alt_list() if e.get("name") == name), None)
         except Exception:
             pos = None
     if not pos:
@@ -124,9 +124,196 @@ def _target_pick(name: str, boxel: bool = False) -> None:
     from .constants import K_BOXEL_HUNT
     # 1.1.39 : essais en chaine (jusqu'a 15 noms) seulement si l'option experimentale est cochee
     hunt = boxel and bool(_setting_int(K_BOXEL_HUNT, 0))
-    autotarget.request(name, _pick_pos(name), delay=0.3, force=True,
-                       next_alt=_boxel_after if hunt else None)
+    nxt = _boxel_after if hunt else None
+    try:
+        from . import trous_noirs
+        if trous_noirs.is_probable(name):
+            # 1.2.31 (cas de l'auteur, 2026-12-20 18:21) : un probable inconnu du jeu partait
+            # dans la chasse aux boxels ordinaires (15 noms, carte bloquee). Desormais : il est
+            # ecarte (boxel vide) et seuls d'autres probables sont essayes, 3 au plus.
+            _PROB_TRIES[0] = 0
+            _PROB_BOXELS.clear()  # 1.2.66
+            nxt = _probable_after
+            if not _PROB_HUNT[0]:
+                _PREV_TARGET[0] = _game_dest()  # 1.2.45 : cible a remettre en fin de chasse
+                _LAST_PREV[0] = _PREV_TARGET[0]  # 1.2.56 : gardee pour une route tardive
+            _PROB_HUNT[0] = True
+            autotarget.request(name, _pick_pos(name), delay=0.3, force=True, next_alt=nxt,
+                               on_fail=_hunt_over,
+                               on_done=lambda _got: _PROB_HUNT.__setitem__(0, False))  # trouvee : on y va
+            _set_message(_L('Auto jump to {name}').format(name=name))
+            return
+    except Exception as ex:
+        logger.debug("Probables : verification impossible", exc_info=ex)
+    autotarget.request(name, _pick_pos(name), delay=0.3, force=True, next_alt=nxt)
     _set_message(_L('Auto jump to {name}').format(name=name))
+
+
+_PROB_TRIES = [0]
+_PROB_HUNT = [False]  # 1.2.43 : chasse aux probables en cours
+_PREV_TARGET: list = [None]  # 1.2.45 : (nom, xyz) de la destination du jeu avant la chasse
+
+
+def _game_dest():
+    """1.2.45 : destination du jeu (fin de la route tracee, sinon systeme vise), ou None."""
+    try:
+        from .itineraire import _read_navroute
+        route = _read_navroute()
+        if route:
+            last = route[-1]
+            pos = last.get("StarPos")
+            return (str(last.get("StarSystem")), tuple(pos) if isinstance(pos, list) and len(pos) == 3 else None)
+    except Exception as ex:
+        logger.debug("Route du jeu illisible", exc_info=ex)
+    if S.game_target and S.game_target != S.current:
+        return (S.game_target, None)
+    return None
+
+
+_LAST_PREV: list = [None]  # 1.2.56 : cible du jeu d'avant la derniere chasse
+
+
+def restore_after_late(late: str) -> None:
+    """1.2.56 (cas de l'auteur, 2026-12-21 17:24-17:33) : route tardive vers un probable ordinaire
+    alors que le saut auto est arrete : la cible d'avant la chasse est retracee (appui long), sinon
+    un message dit de choisir une autre destination."""
+    from . import autotarget
+    prev = _LAST_PREV[0]
+    if prev and prev[0] and prev[0] != S.current and prev[0].lower() != (late or "").lower():
+        logger.info(f"Route tardive vers {late} : ancienne cible {prev[0]} retracee")
+        autotarget.HOLD_FIRST[0] = True
+        autotarget.request(prev[0], prev[1], delay=0.5, force=True)
+        return
+    S.toast = (_L('The game route now leads to {name} (ordinary star, plotted late): choose another destination').format(name=late),
+               time.time() + 15)
+    S.native_dirty = True
+
+
+def _restore_target() -> None:
+    """1.2.45 (demande de l'auteur) : chasse finie sans reprise de l'itineraire : la route du
+    jeu menait encore a la derniere etoile ordinaire trouvee (etoile B). L'ancienne cible est
+    remise."""
+    prev = _PREV_TARGET[0]
+    _PREV_TARGET[0] = None
+    if not prev or not prev[0] or prev[0] == S.current:
+        return
+    cur = _game_dest()
+    if cur and cur[0].lower() == prev[0].lower():
+        return  # la route du jeu n'a pas change
+    from . import autotarget
+    logger.info(f"Chasse aux etoiles rares : ancienne cible {prev[0]} remise")
+    autotarget.request(prev[0], prev[1], delay=0.3, force=True)
+
+
+def _hunt_over(_name: str = "") -> None:
+    """1.2.43 (demande de l'auteur) : chasse aux trous noirs / Wolf-Rayet finie sans etoile rare
+    (plus de probables, nouvel appui, carte fermee) -> le saut auto de l'itineraire reprend."""
+    if not _PROB_HUNT[0]:
+        return
+    _PROB_HUNT[0] = False
+    if S.frame is None:
+        return
+
+    # 1.2.44 (demande de l'auteur) : panneau « aucun trou noir ni Wolf-Rayet » avant la reprise
+    resume = bool(S.autojump_paused and not S.autojump_armed and S.itin)
+    tries = max(1, _PROB_TRIES[0])
+    back = not resume and bool(_PREV_TARGET[0]) and not S.autojump_armed
+    sub = (_L('{n} probable(s) tried · route resumes') if resume
+           else _L('{n} probable(s) tried · previous target restored') if back
+           else _L('{n} probable(s) tried')).format(n=tries)
+    from .i18n import fix
+    sub = fix(sub)  # « 1 probable essayé », « 3 probables essayés »
+    # 1.2.65 (demande de l'auteur) : au moins 3,5 s reellement affiche (5e champ)
+    ban = (_L('NO BLACK HOLE OR WOLF-RAYET FOUND'), sub, time.time() + 3.5, "#c9b8ff", 3.5)
+    S.banner = ban
+    wait_until = time.time() + 12.0
+    S.native_dirty = True
+    logger.info(f"Chasse aux etoiles rares finie sans resultat ({tries} essai(s))")
+
+    _RESUME[0] += 1
+    token = _RESUME[0]
+
+    def go() -> None:
+        if token != _RESUME[0]:
+            logger.info("Chasse aux etoiles rares : reprise annulee (etoile rare trouvee apres coup)")
+            return
+        if S.banner is ban and time.time() < wait_until and S.frame is not None:
+            # 1.2.65 : la reprise rouvre la carte et masquerait le panneau : on attend sa fin
+            S.frame.after(250, go)
+            return
+        if S.autojump_paused and not S.autojump_armed and S.itin:
+            logger.info("Chasse aux etoiles rares : reprise du saut auto")
+            _PREV_TARGET[0] = None
+            from .itineraire import target_now
+            target_now()
+        else:
+            logger.info(f"Chasse aux etoiles rares : pas de reprise (pause {S.autojump_paused}, "
+                        f"saut auto {S.autojump_armed}, itineraire {bool(S.itin)})")
+            if not S.autojump_armed:
+                _restore_target()
+
+    S.frame.after(3500, go)  # apres le panneau
+
+
+_RESUME = [0]
+
+
+def cancel_resume() -> None:
+    """1.2.44 : etoile rare trouvee apres coup (route du jeu en retard) : pas de reprise."""
+    _RESUME[0] += 1
+    _PROB_HUNT[0] = False
+
+# 1.2.38 (demande de l'auteur) : la chasse continue jusqu'a un nouvel appui sur la meme touche
+# (ou une etoile rare trouvee, ou la carte fermee). 1.2.66 (choix de l'auteur « Seuil de chance
+# + 15 noms max ») : 15 noms au plus (avant 40), 2 noms au plus par boxel
+PROB_TRIES_MAX = 15
+PROB_PER_BOXEL_HUNT = 2
+_PROB_BOXELS: dict[str, int] = {}
+
+
+def _boxel_of(name: str) -> str:
+    import re
+    return re.sub(r"\d+$", "", name or "")
+
+
+def _probable_after(bad: str, unknown: bool = True):
+    """Fil du ciblage : probable (trou noir / Wolf-Rayet) non trouve par le jeu -> ecarte
+    (son boxel est vide), puis le probable suivant, PROB_TRIES_MAX essais au plus."""
+    if S.frame is None:
+        return None
+    done = threading.Event()
+    out: list = []
+
+    def pick() -> None:
+        try:
+            from . import trous_noirs
+            if unknown:
+                # 1.2.36 : pas de confirmation = nom peut-etre mal tape (« @ ») : saute pour
+                # cette session seulement, son boxel n'est plus ecarte pour de bon
+                trous_noirs.skip(bad)
+            else:
+                trous_noirs.note_target(bad, "?")  # existe mais etoile refusee : pas rare
+            _PROB_TRIES[0] += 1
+            box = _boxel_of(bad)
+            _PROB_BOXELS[box] = _PROB_BOXELS.get(box, 0) + 1
+            if _PROB_TRIES[0] >= PROB_TRIES_MAX:
+                return
+            for e in trous_noirs.probable_entries():
+                if _PROB_BOXELS.get(_boxel_of(e["name"]), 0) >= PROB_PER_BOXEL_HUNT:
+                    continue  # 1.2.66 : deja 2 noms essayes dans ce boxel pendant cette chasse
+                if e["name"] != bad and e.get("vstate") in ("unknown", "pending"):  # 1.2.41
+                    S.last_copied = e["name"]
+                    out.append((e["name"], tuple(e["xyz"]) if e.get("xyz") else None))
+                    break
+        finally:
+            done.set()
+
+    S.frame.after(0, pick)
+    done.wait(5.0)
+    return out[0] if out else None
+
+
+_probable_after.max_tries = PROB_TRIES_MAX  # lu par autotarget (hunt_max)
 
 
 def _boxel_after(bad: str, unknown: bool = True):
@@ -179,6 +366,7 @@ def _handle_hotkey(action: str) -> None:
             # meme combinaison pendant la recherche de boxels : on arrete (souhait de l'auteur)
             autotarget.cancel()
             autotarget._toast(_L('Boxel search stopped'), 6)
+            _hunt_over()  # 1.2.43 : chasse aux probables arretee -> reprise du saut auto
             return
     if kind in PICK_KINDS:
         _pause_autojump()
@@ -256,7 +444,7 @@ def _bind_keys(frame: tk.Frame) -> None:
         for key in keys:
             try:
                 frame.bind_all(
-                    f"<Control-Key-{key}>", lambda _e, num=n: _copy_index(num)
+                    f"<Control-Key-{key}>", lambda _e, num=n: _copy_index(num, explicit=True)
                 )
             except tk.TclError as ex:
                 logger.debug(f"Cannot bind {key}", exc_info=ex)

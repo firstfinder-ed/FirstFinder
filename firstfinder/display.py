@@ -338,7 +338,8 @@ def _route_lines(full: bool = True) -> list[tuple[str, str]]:
 
 def _boxel_lines(ranks: dict[str, int], full: bool = True) -> list[tuple[str, str]]:
     """Boxels devines autour de moi (couleur 'around', raccourcis Alt+n)."""
-    entries = _boxel_list(filter_stars=False)  # meme liste que Alt+1..5
+    from .trous_noirs import alt_list
+    entries = alt_list()  # meme liste que Alt+1..5 (1.2.27 : etoiles rares en tete)
     if not entries:
         return []
     shown = max(1, min(MAX_SHORTCUT, _setting_int(K_RESULTS, 8))) if full else WIN_ROWS
@@ -368,6 +369,11 @@ def _build_lines(full: bool = False) -> list[tuple[str, str]]:
     from .constants import K_WIN_BIO_DETAIL
 
     lines: list[tuple[str, str]] = [("FirstFinder", ORANGE)]
+    # 1.2.25 (demande de l'auteur) : mise a jour disponible sur GitHub / installee
+    if getattr(S, "update_done", ""):
+        lines.append((_L('FirstFinder {v1} installed: restart EDMC to use it.').format(v1=S.update_done), GREEN))
+    elif getattr(S, "update_info", None):
+        lines.append((_L('New version {v1} available: More ▾ > Update').format(v1=S.update_info["version"]), GREEN))
     if S.current:
         text, color = _describe(S.current, cache)
         if full:
@@ -430,6 +436,21 @@ def _status_text() -> str:
 
 _LAST_LINES: list = []
 _STATS = [0, 0, 0.0, 0.0]  # 1.1.41 : demandes, rafraichissements, secondes, debut de la minute
+_SLOWEST = [0.0, 0.0, 0.0, 0.0, 0.0]  # 1.2.25 : total, lignes, etiquettes, boutons, overlay
+
+
+def _wrap_width() -> int:
+    """1.2.25 (demande de l'auteur, 2026-12-19) : les phrases de la fenetre EDMC passent a la
+    ligne a la largeur de la barre des boutons (ligne Destination, jusqu'au bouton « À voir »),
+    pour ne plus elargir la fenetre. 0 = pas de coupure (barre pas encore mesuree)."""
+    bar = getattr(S, "dest_bar", None)
+    if bar is None:
+        return 0
+    try:
+        w = int(bar.winfo_reqwidth())
+    except Exception:
+        return 0
+    return w if w >= 200 else 0
 
 
 def _refresh_ui() -> None:
@@ -438,22 +459,36 @@ def _refresh_ui() -> None:
     body = S.body
     if S.frame is None or body is None:
         return
+    import time as _t
+    t0 = _t.perf_counter()
     lines = _build_lines()
-    if lines != _LAST_LINES or not body.winfo_children():
+    t1 = _t.perf_counter()
+    wrap = _wrap_width()
+    key = [wrap] + list(lines)
+    if key != _LAST_LINES or not body.winfo_children():
         # 1.1.41 : les etiquettes ne sont refaites que si le texte a change (avant : detruites
         # et recreees a chaque notification, puis theme.update, tres couteux)
-        _LAST_LINES = list(lines)
+        _LAST_LINES = key
         for child in body.winfo_children():
             child.destroy()
         for row, (text, color) in enumerate(lines):
             tk.Label(
-                body, text=text, foreground=color, anchor=tk.W, justify=tk.LEFT
+                body, text=text, foreground=color, anchor=tk.W, justify=tk.LEFT,
+                wraplength=wrap,
             ).grid(row=row, column=0, sticky=tk.W)
         theme.update(body)
+    t2 = _t.perf_counter()
 
     from .fenetre import refresh
     refresh()  # boutons de la barre (mode, saut auto, bulle) d'accord avec l'etat
+    t3 = _t.perf_counter()
     _queue_draw(_overlay_lines())
+    t4 = _t.perf_counter()
+    # 1.2.25 : diagnostic des mises a jour lentes (10 s par minute le 2026-12-19) : la plus
+    # lente de la minute, partie par partie, ecrite avec le bilan de la minute
+    parts = (t4 - t0, t1 - t0, t2 - t1, t3 - t2, t4 - t3)
+    if parts[0] > _SLOWEST[0]:
+        _SLOWEST[:] = list(parts)
 
 
 _UPD_PENDING = [False]
@@ -489,7 +524,11 @@ def _run_update() -> None:
             _STATS[3] = now
         elif now - _STATS[3] >= 60:
             logger.info(f"Fenetre : {_STATS[0]} notifications, {_STATS[1]} mises a jour, "
-                        f"{_STATS[2]:.1f} s de calcul sur la derniere minute")
+                        f"{_STATS[2]:.1f} s de calcul sur la derniere minute"
+                        + (f" (la plus lente {_SLOWEST[0]:.2f} s : lignes {_SLOWEST[1]:.2f}, "
+                           f"etiquettes {_SLOWEST[2]:.2f}, boutons {_SLOWEST[3]:.2f}, "
+                           f"overlay {_SLOWEST[4]:.2f})" if _SLOWEST[0] >= 0.2 else ""))
+            _SLOWEST[:] = [0.0] * 5
             _STATS[:] = [0, 0, 0.0, now]
 
 

@@ -6,34 +6,38 @@ FirstFinder est un plugin [EDMarketConnector](https://github.com/EDCD/EDMarketCo
 explorateurs. Il cherche les systèmes que personne n'a encore découverts, ou seulement en partie,
 autour de toi et sur ta route, et affiche en jeu ce qui reste à faire là où tu es.
 
+Les photos du jeu sont de vraies captures dont les cartes ont été redessinées avec la version
+actuelle ; les fenêtres montrent des systèmes d'exemple.
+
 **[Télécharger la dernière version](https://github.com/firstfinder-ed/FirstFinder/releases/latest)** · [Installation](#installation) · [Changements](CHANGELOG.fr.md)
 
 ## Dans le cockpit
 
-FirstFinder dessine ses cartes par-dessus le jeu, à gauche, sans autre plugin. Ici, juste après un saut dans un système connu qui a cinq planètes à bio :
+FirstFinder dessine ses cartes par-dessus le jeu, à gauche, sans autre plugin. Ici, juste après un saut dans un système connu dont les planètes ont de la bio :
 
-<img src="docs/images/overlay-exploration.jpg" alt="Les cartes de FirstFinder sur le cockpit" width="100%">
+<img src="docs/images/fr/overlay-exploration.jpg" alt="Les cartes de FirstFinder sur le cockpit" width="100%">
 
 <table>
 <tr>
-<td width="292" valign="top"><img src="docs/images/card-system.png" alt="Carte Système" width="292"></td>
+<td width="292" valign="top"><img src="docs/images/fr/card-system.png" alt="Carte Système" width="292"></td>
 <td valign="top">
 <b>Système</b><br><br>
-L'étoile, les planètes par type, puis la bio : <b>jusqu'à 7,8 M cr</b> à gagner ici. Chaque ligne
+L'étoile, les planètes par type, puis la bio : <b>jusqu'à 7,6 M cr</b> à gagner ici. Chaque ligne
 est une planète : <code>2 0/1 ≤1,9 M (+carto 55 k) : Bacterium (2)</code> veut dire planète 2,
 aucune espèce prélevée sur 1, jusqu'à 1,9 M, plus 55 k pour la cartographier, deux espèces de
 Bacterium possibles.<br><br>
-La dernière ligne additionne les scans de planètes encore à faire et ce qu'ils rapportent.
+La dernière ligne additionne les scans de planètes encore à faire et ce qu'ils rapportent. Par
+défaut, la carte est repliée sur l'essentiel : tiens <kbd>Ctrl</kbd>, <kbd>Alt</kbd> ou <kbd>Maj</kbd> pour déplier toutes les cartes.
 </td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="360" valign="top"><img src="docs/images/card-to-discover.png" alt="À découvrir près de toi" width="360"></td>
+<td width="360" valign="top"><img src="docs/images/fr/card-to-discover.png" alt="À découvrir près de toi" width="360"></td>
 <td valign="top">
 <b>À découvrir près de toi</b><br><br>
-Les systèmes à moins de 100 al, du plus proche au plus loin. <b>○ Non découvert</b> : connu des
+Les systèmes à moins de 100 al. <b>○ Non découvert</b> : connu des
 bases mais jamais revendiqué, la première découverte peut encore être à toi. <b>◐ Partiel</b> :
 quelqu'un est passé, mais ici 5 planètes à signaux n'ont jamais été cartographiées.<br><br>
 <kbd>Ctrl</kbd>+<kbd>1</kbd> à <kbd>5</kbd> copie un nom, prêt à coller dans la carte galactique.
@@ -43,37 +47,73 @@ quelqu'un est passé, mais ici 5 planètes à signaux n'ont jamais été cartogr
 
 <table>
 <tr>
-<td width="360" valign="top"><img src="docs/images/card-to-discover-2.png" alt="Systèmes inconnus" width="360"></td>
+<td width="360" valign="top"><img src="docs/images/fr/card-to-discover-2.png" alt="Systèmes inconnus" width="360"></td>
 <td valign="top">
-Plus loin, les systèmes <b>★ Inconnu</b> sont des noms calculés à partir de la grille de la
+Les systèmes <b>★ Inconnu</b> sont des noms calculés à partir de la grille de la
 galaxie, qu'aucune base ne connaît : <kbd>Alt</kbd>+<kbd>1</kbd> les copie. La <b>chance d'être
-vierge</b> vient de tes propres arrivées et de la densité du secteur.
+vierge</b> vient de tes propres arrivées et de la densité du secteur.<br><br>
+La ligne <b>◇ Probable</b> est un nom deviné qui est peut-être un trou noir ou une Wolf-Rayet, voir plus bas.
 </td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="288" valign="top"><img src="docs/images/card-route.png" alt="Carte Itinéraire" width="288"></td>
+<td width="288" valign="top"><img src="docs/images/fr/card-route.png" alt="Carte Itinéraire" width="288"></td>
 <td valign="top">
 <b>Itinéraire</b><br><br>
 Les prochaines étapes vers la destination (ici Sol), avec ce qu'il faut y faire : <b>NEUTRON</b>,
-écoper d'abord le cône, puis un saut boosté.<br><br>
-<kbd>Maj</kbd>+<kbd>1</kbd> à <kbd>3</kbd> copie une étape. La dernière ligne résume le voyage :
-2 721 al en 20 sauts.
+passer d'abord dans le cône, puis un saut boosté.<br><br>
+<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>1</kbd> à <kbd>3</kbd> copie une étape, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>J</kbd> vise la suivante. La ligne du bas résume le voyage :
+2 721 al en 20 sauts.<br><br>
+Sur l'autoroute à neutrons, FirstFinder surveille le réservoir et ajoute un arrêt à une étoile ravitaillable avant la
+panne. Si tu vises toi-même un autre système, l'itinéraire t'attend.
 </td>
 </tr>
 </table>
+
+## Trous noirs et étoiles Wolf-Rayet
+
+Les étoiles les plus rares ont leur propre ligne, toujours visible, même quand les cartes sont repliées.
+
+<table>
+<tr>
+<td width="360" valign="top"><img src="docs/images/fr/card-black-hole.png" alt="Un trou noir dans la carte À découvrir" width="360"></td>
+<td valign="top">
+<b>● Trou noir</b> et <b>✦ Wolf-Rayet</b> : vus par le jeu sur ta route ou comme cible, puis vérifiés dans les
+bases. Un son est joué quand personne ne l'a revendiqué.<br><br>
+<b>◇ Probable</b> : un nom deviné dont la lettre de masse (f, g ou h) cache souvent une telle étoile, avec sa chance
+estimée. <kbd>Alt</kbd>+<kbd>2</kbd> sur cette ligne lance la chasse : carte galactique ouverte, FirstFinder essaie les noms l'un
+après l'autre jusqu'à en trouver une, 15 noms au plus.
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="420" valign="top"><img src="docs/images/fr/banner-verdict.png" alt="Bandeaux de verdict" width="420"></td>
+<td valign="top">
+<b>La meilleure méthode</b> : dans la carte galactique, filtre les étoiles par type et clique sur l'une d'elles. Un bandeau
+te dit tout de suite si elle est encore <b>non découverte</b> ou <b>déjà découverte</b>.
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/images/fr/black-holes.png" alt="Fenêtre Trous noirs et Wolf-Rayet" width="660"></p>
+
+Le bouton <b>Trous noirs, Wolf-Rayet</b> de la fenêtre À voir liste ceux que tu as trouvés et ceux que les joueurs
+connaissent déjà à moins de 500 al. Deux cases filtrent la liste, <b>Y aller</b> calcule un itinéraire rapide, <b>✕</b> retire une étoile. La
+portée de recherche (100 à 1000 al) et les sons sont dans Réglages > Avancé > À découvrir.
 
 ## Ça vaut le détour
 
 Dans un système avec un monde aquatique à anneaux, la carte <b>À voir</b> classe ce qui vaut le détour, en trois niveaux.
 
-<img src="docs/images/ringed-world.jpg" alt="Monde aquatique à anneaux" width="100%">
+<img src="docs/images/fr/ringed-world.jpg" alt="Monde aquatique à anneaux" width="100%">
 
 <table>
 <tr>
-<td width="386" valign="top"><img src="docs/images/card-worth-a-look.png" alt="Carte À voir" width="386"></td>
+<td width="386" valign="top"><img src="docs/images/fr/card-worth-a-look.png" alt="Carte À voir" width="386"></td>
 <td valign="top">
 <b>★★★</b> incontournable : sites Guardian et Thargoid, Titans, signaux non humains, phénomènes
 stellaires notables. Seuls ceux-là sonnent.<br>
@@ -92,7 +132,7 @@ où aller avant de quitter l'étoile d'arrivée.
 
 ## La bio, prélèvement par prélèvement
 
-<img src="docs/images/bio-sampling.jpg" alt="Prélèvement de bio à pied" width="100%">
+<img src="docs/images/fr/bio-sampling.jpg" alt="Prélèvement de bio à pied" width="100%">
 
 À pied ou en SRV, le radar <b>Surface</b> apparaît en haut à droite. Il montre où tu as fait chaque prélèvement et la distance à respecter avant le suivant, qui dépend du genre.
 
@@ -100,8 +140,8 @@ Dans les lignes bio, chaque nom d'espèce est écrit dans la couleur de la plant
 
 <table>
 <tr>
-<td width="50%" valign="top" align="center"><img src="docs/images/radar-red.png" alt="Radar en rouge"></td>
-<td width="50%" valign="top" align="center"><img src="docs/images/radar-green.png" alt="Radar en vert"></td>
+<td width="50%" valign="top" align="center"><img src="docs/images/fr/radar-red.png" alt="Radar en rouge"></td>
+<td width="50%" valign="top" align="center"><img src="docs/images/fr/radar-green.png" alt="Radar en vert"></td>
 </tr>
 <tr>
 <td valign="top"><b>Trop près.</b> Recepta Conditivus demande 150 m entre deux prélèvements. Après le premier, le cercle reste rouge : <i>2 m / 150 m : encore 148 m</i>.</td>
@@ -113,32 +153,38 @@ La carte Système liste les espèces possibles de chaque planète avec leur vale
 
 ## Dans la fenêtre d'EDMC
 
-<p align="center"><img src="docs/images/edmc-window.png" alt="Fenêtre EDMC" width="566"></p>
+<p align="center"><img src="docs/images/fr/edmc-window.png" alt="Fenêtre EDMC" width="566"></p>
 
 EDMC affiche les mêmes listes en texte, avec les commandes.
 
-<b>Destination</b> : tape un système, choisis le mode (Auto, Rapide, Économique, Neutrons) puis <b>Calculer</b>. L'itinéraire passe par des systèmes à découvrir en route : ici 6 non découverts et 2 partiels en 14 sauts.
+<b>Destination</b> : tape un système, choisis le mode (Auto, Rapide, Économique, Neutrons) puis <b>Calculer</b>. Sauf en mode Neutrons, l'itinéraire passe par des systèmes à découvrir en route.
 
-<b>Partir explorer</b> et <b>Carte</b> ouvrent les fenêtres ci-dessous. <b>À voir</b> liste tous les points d'intérêt du système où tu es. <b>Plus ▾</b> contient l'historique des itinéraires et l'analyse complète.
+<b>Carte</b> et <b>Ravitaillement proche</b> ouvrent les fenêtres ci-dessous. <b>À voir</b> liste tous les points d'intérêt du système où tu es. <b>Saut auto</b> fait partie des options expérimentales. <b>Plus ▾</b> contient l'historique des itinéraires, l'analyse complète et les mises à jour.
 
-## Partir explorer
+## Carte
 
-Tu ne sais pas où aller ? Cette fenêtre colore la galaxie du peu parcouru (vert) au très fréquenté (rouge) et propose trois voyages.
+Tu ne sais pas où aller ? Cette fenêtre colore la galaxie du peu parcouru (vert) au très fréquenté (rouge) et propose trois voyages. Ton <b>itinéraire actuel</b> y est tracé en rose, avec les étapes restantes et la distance jusqu'à la fin, et la carte s'ouvre cadrée dessus.
 
-<img src="docs/images/explore-map.png" alt="Partir explorer" width="100%">
+<img src="docs/images/fr/explore-map.png" alt="Fenêtre Carte" width="100%">
 
-<b>1 Proche</b> : un système probablement vierge à quelques milliers d'années-lumière (ici 6 973 al, 15 % de chances).<br>
+<b>1 Proche</b> : un système probablement vierge à quelques milliers d'années-lumière (ici 8 571 al).<br>
 <b>2 Moyen</b> et <b>3 Lointain</b> : des voyages d'environ 10 000 et 40 000 al par des secteurs peu parcourus, en aller simple ou en boucle.<br>
 <b>4 Manuel</b> : clique n'importe où sur la carte.<br><br>
-<b>Précédent / Suivant</b> parcourt d'autres propositions, <b>Y aller</b> remplit la destination et calcule l'itinéraire.
+<b>Précédent / Suivant</b> parcourt d'autres propositions, <b>Y aller</b> remplit la destination et calcule l'itinéraire. Les systèmes sous autorisation sont signalés avant le départ.
 
-## Vendre au plus près
+### Historique des itinéraires
 
-<p align="center"><img src="docs/images/sell-nearest.png" alt="Vendre au plus près" width="720"></p>
+<p align="center"><img src="docs/images/fr/route-history.png" alt="Historique des itinéraires" width="760"></p>
 
-Quand la soute est pleine de données : la <b>station</b> et le <b>porte-vaisseaux</b> les plus proches qui rachètent à la fois l'exploration (Cartographie universelle) et la bio (Vista Genomics), avec une plateforme assez grande pour ton vaisseau.
+<b>Plus ▾ > Historique des itinéraires</b> garde chaque trajet. Choisis-en un pour le voir sur la carte, <b>Rejouer</b> pour le suivre à nouveau.
 
-La carte place toi, la station, le porte-vaisseaux et Sol. <b>Y aller</b> calcule l'itinéraire. Un porte-vaisseaux appartient à un joueur : il a pu bouger depuis la date affichée et prendre une taxe.
+## Ravitaillement proche
+
+<p align="center"><img src="docs/images/fr/sell-nearest.png" alt="Ravitaillement proche" width="760"></p>
+
+Quand la soute est pleine de données : les trois <b>stations</b> et les trois <b>porte-vaisseaux</b> les plus proches qui les rachètent, avec une plateforme assez grande pour ton vaisseau. Deux cases choisissent ce que tu veux vendre : l'exploration (Cartographie universelle), la bio (Vista Genomics), ou les deux au même endroit.
+
+La carte place toi, les stations, les porte-vaisseaux et Sol. <b>Y aller</b> calcule l'itinéraire. Un porte-vaisseaux appartient à un joueur : il a pu bouger depuis la date affichée et prendre une taxe.
 
 ## Installation
 
@@ -151,7 +197,9 @@ La carte place toi, la station, le porte-vaisseaux et Sol. <b>Y aller</b> calcul
 5. Relance EDMC. Les réglages sont dans Fichier > Paramètres > FirstFinder : mode Simple par
    défaut, mode Avancé pour tout voir. L'aide complète est dans les réglages.
 
-**Mise à jour** : remplace `load.py`, `L10n` et le dossier `firstfinder`, sans toucher au
+**Mise à jour** : une fois par jour, FirstFinder regarde si une nouvelle version est sortie et le dit dans la
+fenêtre EDMC ; **Plus ▾ > Mettre à jour vers la version…** l'installe, puis relance EDMC. Depuis la 1.2.23 ou une version plus
+ancienne, fais-le à la main : remplace `load.py`, `L10n` et le dossier `firstfinder`, sans toucher au
 sous-dossier `donnees` : il garde tes analyses, itinéraires et réglages appris.
 
 Aucun autre plugin n'est nécessaire. EDMCModernOverlay (ou EDMCOverlay) ne sert qu'au mode
@@ -162,7 +210,7 @@ overlay « legacy », facultatif ; par défaut, FirstFinder dessine son propre o
 
 <table>
 <tr>
-<td width="390" valign="top"><img src="docs/images/settings-simple.png" alt="Réglages" width="390"></td>
+<td width="390" valign="top"><img src="docs/images/fr/settings-simple.png" alt="Réglages" width="390"></td>
 <td valign="top">
 Fichier > Paramètres > FirstFinder. Le <b>mode Simple</b> garde l'essentiel :<br><br>
 <b>Ce que tu cherches</b> : systèmes non découverts, bio jamais cartographiée, signaux sur des planètes jamais visitées, anneaux.<br>
@@ -180,11 +228,12 @@ FirstFinder est gratuit. Le lien <b>♥ Soutenir</b> en haut des réglages ouvre
 ## Options expérimentales
 
 Réglages > Avancé > Expérimental regroupe ce qui appuie sur des touches du jeu à ta place : saut
-auto après chaque arrivée, recherche de boxels en chaîne dans la carte galactique, collage
+auto après chaque arrivée (les noms sont tapés dans la recherche, ton presse-papiers n'est pas touché), recherche de boxels en chaîne dans la carte galactique, collage
 du boxel suivant après une étoile non ravitaillable, détecteur
 automatique, FSS automatique, fermeture d'urgence du jeu. Le contrat de licence et le guide de
 modération de Frontier interdisent en principe l'automatisation : ces options sont désactivées
-par défaut et s'utilisent à tes risques. Tout le reste de FirstFinder lit seulement le journal
+par défaut et s'utilisent à tes risques. Un raccourci que tu presses toi-même peut aussi taper un nom dans la
+carte galactique (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>J</kbd>, <kbd>Alt</kbd>+<kbd>1</kbd> carte ouverte). Tout le reste de FirstFinder lit seulement le journal
 du jeu, l'écran (barre du FSS) et des bases publiques (EDSM, Spansh, EDAstro).
 
 FirstFinder n'est ni affilié à Frontier Developments ni approuvé par elle.
@@ -195,7 +244,7 @@ Elite Dangerous est une marque de Frontier Developments plc.
 Tous les fichiers du plugin (analyses de bulle, systèmes connus, itinéraires) restent dans le
 sous-dossier `donnees` du plugin. FirstFinder n'envoie aucune donnée personnelle : il interroge
 seulement des services publics (EDSM, Spansh, EDAstro) sur des systèmes, avec des limites de
-requêtes pour ménager leurs serveurs.
+requêtes pour ménager leurs serveurs, et GitHub une fois par jour pour le numéro de la dernière version.
 
 ## Licence
 
@@ -253,9 +302,16 @@ scannés, supprime les fichiers vides et les sondes de débogage.
 | `radar` | radar de surface : distance entre prélèvements bio (cercle du genre) et trajet parcouru |
 | `sons` | petits sons de découverte : bio trouvée au FSS, planète tellurique / aquatique / ammoniaque scannée |
 | `interet` | points d'intérêt du système actuel (carte « À voir ») : signaux du système, signaux sur les planètes, planètes remarquables, étoiles rares ; relus dans le journal |
-| `clip` | presse-papiers sans historique Windows (Win+V) ; vidé à l'arrivée dans le système copié |
+| `interet_fenetre` | fenêtre « À voir » : tous les points d'intérêt du système |
+| `trous_noirs` | trous noirs et Wolf-Rayet : vus par le jeu, connus de Spansh, probables ; chasse, bandeaux de verdict et fenêtre |
+| `noms` | noms des espèces dans la langue du jeu |
+| `spectre` | lecture de la barre du FSS : types de planètes présents |
+| `i18n` | traductions (`L10n/`), accords et virgules |
+| `reglages` | valeurs par défaut d'une nouvelle installation, copie des réglages |
+| `veille` | diagnostic si la fenêtre d'EDMC se fige |
+| `clip` | presse-papiers sans historique Windows (Win+V), utilisé seulement quand tu copies un nom |
 | `itineraire` | itinéraire saut par saut : Spansh ou carte galactique, détours par systèmes à découvrir, carburant, sauvegarde et rejeu ; données FSD dans `ressources/fsd.json` |
-| `chances` | chances qu'un système sans corps connu soit vraiment non découvert : taux par distance à Sol, masse et zone, lus dans les journaux du jeu et appris à chaque arrivée (`donnees/chances.json`) ; densité Spansh pour Partir explorer |
+| `chances` | chances qu'un système sans corps connu soit vraiment non découvert : taux par distance à Sol, masse et zone, lus dans les journaux du jeu et appris à chaque arrivée (`donnees/chances.json`) ; densité Spansh pour la Carte |
 | `sources` | EDSM, Spansh, EDAstro, Outrider |
 | `scan` | analyse de la bulle, fermeture d'urgence |
 | `verify` | boxels devinés et vérification dans les bases |
@@ -267,7 +323,11 @@ scannés, supprime les fichiers vides et les sondes de débogage.
 | `secteurs` | secteurs de la galaxie d'EDAstro (systèmes connus), note de virginité, noms de boxels depuis des coordonnées |
 | `voyage` | grand voyage : chaîne de secteurs vierges suivie avec la route du jeu |
 | `voyage_fenetre` | ancienne fenêtre du grand voyage (plus ouverte depuis 0.73.0, gardée pour revenir en arrière) |
-| `carte_explorer` | fenêtre « Partir explorer » : carte de la galaxie (zoom, survol), 3 voyages proposés avec Précédent / Suivant, point manuel |
+| `carte_explorer` | fenêtre « Carte » : carte de la galaxie (zoom, survol), itinéraire actuel, 3 voyages proposés avec Précédent / Suivant, point manuel |
+| `carte_itin` | carte d'un trajet dans l'historique des itinéraires |
+| `vente` | fenêtre « Ravitaillement proche » : stations et porte-vaisseaux qui rachètent les données |
+| `permis` | systèmes sous autorisation |
+| `maj` | recherche et installation des mises à jour depuis GitHub |
 | `autotarget` | ciblage automatique : trace dans la carte galactique la route vers la prochaine étape |
 | `actions` | actions des raccourcis |
 | `hotkeys` | raccourcis clavier globaux (Windows) |
@@ -325,14 +385,14 @@ Les prélèvements en cours sont gardés dans
 
 ### Itinéraire saut par saut
 
-Tape une destination puis « Itinéraire » : Spansh (traceur exact) calcule le trajet avec la portée
+Tape une destination puis « Calculer » : Spansh (traceur exact) calcule le trajet avec la portée
 et la consommation réelles de ton vaisseau (lues dans le Loadout du jeu), en option économique,
 superchargé au départ et par les étoiles à neutrons. Une route tracée dans la carte galactique sert
 aussi de trajet de base. FirstFinder y glisse ensuite des systèmes à découvrir (sans corps connu,
 puis partiellement découverts), avec un budget de sauts en plus réglable (20 % par défaut), et
-simule le carburant : les pleins se font sur des étoiles ravitaillables connues (« PLEIN ICI
-jusqu'à N t »). Chaque itinéraire est enregistré dans `donnees/itineraires/` ; le bouton
-« Itinéraires… » permet de le rejouer. Réglages : onglet Itinéraire.
+simule le carburant : les pleins se font sur des étoiles ravitaillables connues (« fais le plein ici
+jusqu'à N t »). Chaque itinéraire est enregistré dans `donnees/itineraires/` ; « Plus ▾ >
+Historique des itinéraires » permet de le rejouer. Réglages : onglet Itinéraire.
 
 Caractéristiques des FSD et des boosters guardian : EDCD coriolis-data (licence MIT).
 

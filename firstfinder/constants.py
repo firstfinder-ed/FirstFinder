@@ -13,7 +13,7 @@ PLUGIN_DIR = Path(__file__).resolve().parent.parent  # dossier du plugin (celui 
 PLUGIN_NAME = "FirstFinder"
 
 
-VERSION = "1.2.23"
+VERSION = "1.2.76"
 
 
 __version__ = VERSION
@@ -1163,6 +1163,41 @@ _INT_SETTINGS += [(K_HNX, "hnx", -3000, 10000), (K_HNY, "hny", -1000, 10000)] + 
 _INT_DEFAULTS.update({K_HNX: 0, K_HNY: 8, **{key: 0 for key in K_BLK.values()}})
 _INT_SETTINGS += [(key, name, 0, 1) for key, name in POI_NAMES.items()]
 _INT_DEFAULTS.update(POI_DEFAULTS)
+# 1.2.27 (demande de l'auteur) : onglet « À découvrir » : ce que montre la carte « À découvrir
+# près de toi », trous noirs et Wolf-Rayet en tete avec leur son
+K_TD_UNDISC = "firstfinder_td_undisc"    # ○ systemes non decouverts
+K_TD_PARTIAL = "firstfinder_td_partial"  # ◐ partiels (planetes, bio, anneaux a scanner)
+K_TD_GUESS = "firstfinder_td_guess"      # ★ noms devines (Alt+n)
+K_TD_BH = "firstfinder_td_bh"            # ● trous noirs
+K_TD_WR = "firstfinder_td_wr"            # ✦ Wolf-Rayet
+K_TD_ONLY = "firstfinder_td_only"        # seulement les trous noirs et Wolf-Rayet
+K_SND_BH = "firstfinder_snd_bh"          # son d'un nouveau trou noir
+K_SND_WR = "firstfinder_snd_wr"          # son d'une nouvelle Wolf-Rayet
+K_TD_PROB = "firstfinder_td_prob"        # 1.2.29 : ◇ probables (boxels f, g, h a 500 al)
+# 1.2.46 (demande de l'auteur) : trous noirs et Wolf-Rayet (chacun ses cases) non decouverts,
+# deja decouverts, ou les deux
+K_TD_BH_NEW = "firstfinder_td_bh_new"
+K_TD_BH_KNOWN = "firstfinder_td_bh_known"
+K_TD_WR_NEW = "firstfinder_td_wr_new"
+K_TD_WR_KNOWN = "firstfinder_td_wr_known"
+TD_DEFAULTS = {K_TD_UNDISC: 1, K_TD_PARTIAL: 1, K_TD_GUESS: 1, K_TD_BH: 1, K_TD_WR: 1,
+               K_TD_ONLY: 0, K_SND_BH: 1, K_SND_WR: 1, K_TD_PROB: 1,
+               K_TD_BH_NEW: 1, K_TD_BH_KNOWN: 0, K_TD_WR_NEW: 1, K_TD_WR_KNOWN: 0}
+TD_NAMES = {K_TD_UNDISC: "td_undisc", K_TD_PARTIAL: "td_partial", K_TD_GUESS: "td_guess",
+            K_TD_BH: "td_bh", K_TD_WR: "td_wr", K_TD_ONLY: "td_only", K_SND_BH: "snd_bh",
+            K_SND_WR: "snd_wr", K_TD_PROB: "td_prob",
+            K_TD_BH_NEW: "td_bh_new", K_TD_BH_KNOWN: "td_bh_known",
+            K_TD_WR_NEW: "td_wr_new", K_TD_WR_KNOWN: "td_wr_known"}
+_INT_SETTINGS += [(key, name, 0, 1) for key, name in TD_NAMES.items()]
+# 1.2.47 (demande de l'auteur) : portee des probables reglable, jusqu'a 1000 al (avant : 500 fixe)
+K_TD_PROB_LY = "firstfinder_td_prob_ly"
+_INT_SETTINGS += [(K_TD_PROB_LY, "td_prob_ly", 100, 1000)]
+_INT_DEFAULTS[K_TD_PROB_LY] = 1000
+# 1.2.48 (demande de l'auteur) : portee automatique selon la charge des verifications (case a part)
+K_TD_PROB_AUTO = "firstfinder_td_prob_auto"
+_INT_SETTINGS += [(K_TD_PROB_AUTO, "td_prob_auto", 0, 1)]
+_INT_DEFAULTS[K_TD_PROB_AUTO] = 0
+_INT_DEFAULTS.update(TD_DEFAULTS)
 
 
 INT_NAMES = {key: name for key, name, _lo, _hi in _INT_SETTINGS}

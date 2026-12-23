@@ -150,6 +150,14 @@ def _system_status() -> tuple[str, str] | None:
     return _L('KNOWN'), _skin("dim")
 
 
+def _is_types_note(text: Any) -> bool:
+    """Ligne « Étoile F · Planètes : … » (ou Spectre) du bordereau. 1.2.76 : en anglais elle
+    commence par la classe (« F star »), elle n'etait pas reconnue et tombait tout en bas."""
+    star = _L('{class_} star').format(class_=S.arrival_class) if S.arrival_class else ""
+    heads = (_L('Spectrum:'), _L('Planets:')) + ((star,) if star else ())
+    return str(text).startswith(heads)
+
+
 def _overlay_sections(sample: bool = False) -> dict[str, Any]:
     """Contenu de l'overlay : notes (messages) et cartes (autour de moi, bulle, itineraire)."""
     limit = max(1, min(MAX_SHORTCUT, _setting_int(K_RESULTS, 8)))
@@ -241,7 +249,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         try:
             from .filters import _here_summary_segments
             at = 1 if notes and str(notes[0][0]).startswith(_L('System:')) else 0
-            at += 1 if len(notes) > at and str(notes[at][0]).startswith((_L('Spectrum:'), _L('Planets:'), _L('Star '))) else 0
+            at += 1 if len(notes) > at and _is_types_note(notes[at][0]) else 0
             # 0.65.0 : ligne Scans plus lisible (titre orange, total vert, planetes en cyan)
             role_c = {"head": _pal("accent"), "total": _pal("around"), "value": _pal("route"),
                       "planet": _pal("partial"), "dim": _skin("dim"), "type": _skin("dim"), **WORLD_COLORS}
@@ -306,6 +314,25 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
              "undisc" if e.get("vstate") == "unknown" else "undisc?")
             for e in _boxel_list(filter_stars=False)
         ] if _setting_int(K_BOXEL, 0) else []
+        # 1.2.27 (demande de l'auteur) : trous noirs et Wolf-Rayet vus par le jeu en tete,
+        # avec Alt+1, Alt+2... (meme liste que trous_noirs.alt_list)
+        from . import trous_noirs as _tn
+        # 1.2.33 : une seule ligne (confirme d'abord, sinon probable le plus proche)
+        _rare = [
+            (e["name"], e["dist"],
+             _L('already discovered') if e.get("src") == "bases" else  # 1.2.46 : liste Spansh
+             (_L('jump {n}').format(n=e["jump"]) if e.get("jump") else _L('targeted')) + " · "
+             + (_L('pristine?') if e["status"] == "unknown"
+                else _L('already discovered') if e["status"] == "known" else _L('checking...')),
+             "known" if e["status"] == "known" else "undisc")
+            if e.get("vstate") == "game" else
+            # 1.2.29 (demande de l'auteur) : probables (boxels f, g, h a 500 al), apres les confirmes
+            (e["name"], e["dist"], _tn.prob_text(e), "prob")
+            for e in _tn.rare_head()
+        ]
+        _rn = {r[0] for r in _rare}
+        around = [r for r in around if r[0] not in _rn]
+        around = around[:_tn.RARE_POS] + _rare + around[_tn.RARE_POS:]  # 1.2.33 : 2e position
         def _dist_now(e: dict) -> float:
             # resultats de l'analyse precedente : distance recalculee depuis la position
             # actuelle (elle etait mesuree depuis l'ancien systeme)
@@ -315,7 +342,8 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
             return e["dist"]
         bubble = [
             (e["name"], d, _bubble_info(e),
-             "undisc" if e.get("undisc") else e.get("kind") or "partial")
+             "undisc" if e.get("undisc") else e.get("kind") or "partial",
+             str(e.get("star") or ""))  # 1.2.27 : type d'etoile (trous noirs, Wolf-Rayet)
             for e in _bubble_entries()
             for d in [_dist_now(e)]
             if d <= _radius() + 1  # anciens resultats trop loin de la nouvelle position
@@ -372,7 +400,8 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         # sont pas arrives, la 1re ligne est « Alt+1 Chargement… » ; les systemes deja charges
         # (Ctrl+n) s'affichent normalement dessous ; la vraie ligne ★ la remplace ensuite
         guesses_on = bool(_setting_int(K_BOXEL, 0) and _setting_int(K_O_AROUND, 1))
-        have_star = any(r[4] and str(r[4][0]).startswith(_L('★ UNKNOWN')) for r in merged)
+        have_star = any(r[4] and (str(r[4][0]).startswith(_L('★ UNKNOWN')) or r[4][0] in (
+            _L('● BLACK HOLE'), _L('✦ WOLF-RAYET'), _L('◇ PROBABLE'))) for r in merged)
         # 2026-12-13 (auteur) : plus de ligne « Chargement… » en plus des systemes (elle agrandissait
         # la carte) ; le « · chargement… » du titre suffit. Carte vide : « Chargement… » seul
         # 2026-12-13 (auteur) : « Chargement… » juste sous le titre tant qu'aucun nom devine (★)
@@ -381,6 +410,10 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
         if not merged or (searching and guesses_on and not have_star):
             key = _shortcut_text("around", 1) if short and guesses_on and not have_star else ""
             rows = [(key, _L('Loading…'), "", "", None)] + merged
+        from .constants import K_TD_ONLY, TD_DEFAULTS
+        if not merged and not searching and _setting_int(K_TD_ONLY, TD_DEFAULTS[K_TD_ONLY]):
+            # 1.2.27 : filtre « seulement trous noirs et Wolf-Rayet » et rien de repere
+            rows = [("", _L('no black hole or Wolf-Rayet spotted yet'), "", "", None)]
         sections.append({
             "key": "around", "head": _L('TO DISCOVER NEAR YOU ({reach:.0f} ly)').format(reach=reach),
             "title": _L('To discover near you'), "sub": sub,
@@ -438,7 +471,7 @@ def _overlay_sections(sample: bool = False) -> dict[str, Any]:
             POI_MAX = 10
             if len(prow) > POI_MAX:
                 more = len(prow) - POI_MAX
-                prow = prow[:POI_MAX] + [("", _L('+{n} more: « Worth a look » button in EDMC').format(n=more), "", "", None)]
+                prow = prow[:POI_MAX] + [("", _L('+{n} more: “Worth a look” button in EDMC').format(n=more), "", "", None)]
             if not prow and S.current:
                 # 0.72.1 : la carte reste visible meme vide, pour savoir qu'elle marche (auteur)
                 prow = [("", _L('nothing notable here'), "", "", None)]
@@ -505,14 +538,56 @@ def _discover_rows(
     devine, Ctrl+n pour un systeme de la bulle), les numeros restent ceux des listes
     d'origine pour que les raccourcis copient toujours le bon systeme."""
     from .route import _rank_map
+    from .constants import K_TD_GUESS, K_TD_ONLY, K_TD_PARTIAL, K_TD_UNDISC, TD_DEFAULTS
+    from . import trous_noirs as tn
+
+    def opt(k: str) -> bool:
+        return bool(_setting_int(k, TD_DEFAULTS[k]))
+
+    # 1.2.27 (demande de l'auteur) : onglet « À découvrir » (filtres) ; trous noirs et
+    # Wolf-Rayet en tete, avec leur propre repere
+    only = opt(K_TD_ONLY)
+    game = {v["name"]: v for v in tn.discover_rows(9999.0)}
+    known_rare = {e["name"]: e["rare"] for e in tn.rare_head() if e.get("status") == "known"}
+
+    def rare_of(name: str, star: str = "") -> str:
+        k = game[name]["kind"] if name in game else known_rare.get(name) or tn.rare_kind(star)
+        return k if k and tn.enabled(k) else ""
+
+    def rare_badge(k: str, known: bool = False) -> tuple[str, str]:
+        # 1.2.46 : une etoile rare deja decouverte garde son repere, en gris
+        if known:
+            return (_L('● BLACK HOLE'), tn.KNOWN_GREY) if k == "bh" else (_L('✦ WOLF-RAYET'), tn.KNOWN_GREY)
+        return (_L('● BLACK HOLE'), "#b09cff") if k == "bh" else (_L('✦ WOLF-RAYET'), "#ffe14d")
+
     ranks = _rank_map() if bubble else {}
     items: list[tuple[int, int, tuple]] = []
+    shown: set[str] = set()
+    undisc_rare: set[str] = set()  # 1.2.34 : etoiles rares de la bulle listees non decouvertes
     for i, (name, dist, detail, kind) in enumerate(around[:limit], 1):
-        rank = 0 if kind == "undisc" else 4  # verifie inconnu d'abord, a verifier tout a la fin
+        rare = rare_of(name)
         key = _shortcut_text("around", i) if short else ""
+        if kind == "prob" and not rare:
+            # 1.2.29 : trou noir / Wolf-Rayet probable (lettre de masse), distance approchee
+            items.append((-1, len(items), (key, name, f"≈{dist:.0f} {_L('ly')}", detail[:detail_max],
+                                            (_L('◇ PROBABLE'), "#c9b8ff"))))
+            shown.add(name)
+            continue
+        if not rare and (only or not opt(K_TD_GUESS)):
+            continue
+        # 1.2.46 : etoile rare non decouverte -3, deja decouverte -2, probable -1
+        known = bool(rare) and kind == "known"
+        rank = (-2 if known else -3) if rare else 0 if kind == "undisc" else 4  # verifie inconnu d'abord, a verifier a la fin
         items.append((rank, len(items), (key, name, f"{dist:.0f} {_L('ly')}", detail[:detail_max],
-                                          _discover_badge("guess", kind))))
-    for name, dist, detail, kind in bubble[:limit]:
+                                          rare_badge(rare, known) if rare else _discover_badge("guess", kind))))
+        shown.add(name)
+    for row in bubble[:limit]:
+        name, dist, detail, kind = row[:4]
+        rare = rare_of(name, row[4] if len(row) > 4 else "")
+        if not rare and (only or not opt(K_TD_UNDISC if kind == "undisc" else K_TD_PARTIAL)):
+            continue
+        if rare and not tn.show_status("unknown" if kind == "undisc" else "known", rare):
+            continue  # 1.2.46 : non decouvertes / deja decouvertes selon les cases
         # la pertinence (« haute | ... ») ne parle pas a un debutant : le tri la donne deja
         parts = str(detail).split(" | ", 1)
         detail = parts[1] if len(parts) > 1 else detail
@@ -524,12 +599,45 @@ def _discover_rows(
             pct = (m.group(1) or "").strip()
             detail = _L('known to databases, never claimed') + (
                 _L(' | chance of being pristine {pct}').format(pct=pct) if pct else "")
-        rank = 1 if kind == "undisc" else 3
+        rank = (-3 if kind == "undisc" else -2) if rare else 1 if kind == "undisc" else 3
+        if rare and kind == "undisc" and name not in game:
+            undisc_rare.add(name)
         n = ranks.get(name)
         key = _shortcut_text("sys", n) if short and n and n <= MAX_SHORTCUT else ""
         items.append((rank, len(items), (key, name, f"{dist:.0f} {_L('ly')}", detail[:detail_max],
-                                          _discover_badge("bubble", kind))))
+                                          rare_badge(rare, kind != "undisc") if rare
+                                          else _discover_badge("bubble", kind))))
+        shown.add(name)
+    for name, v in game.items():
+        # vus par le jeu (route tracee, systeme vise) : sans doute vierges, sans raccourci
+        if name in shown:
+            continue
+        known = v["status"] == "known"
+        where = _L('jump {n}').format(n=v["jump"]) if v.get("jump") else _L('targeted')
+        detail = where + " · " + (_L('probably undiscovered') if v["status"] == "unknown"
+                                  else _L('already discovered') if known else _L('checking...'))
+        dist = f"{v['dist']:.0f} {_L('ly')}" if v["dist"] is not None else ""
+        items.append((-2 if known else -3, len(items),
+                      ("", name, dist, detail[:detail_max], rare_badge(v["kind"], known))))
+    # 1.2.34 (demande de l'auteur) : son seulement pour une etoile listee non decouverte ; celles
+    # vues par le jeu sonnent via trous_noirs.check_sounds (des que les bases disent « inconnu »)
+    for _r, _o, row in items:
+        if _r == -3 and row[1] in undisc_rare:
+            for k in ("bh", "wr"):
+                if row[4] == rare_badge(k):
+                    tn.announce(row[1], k)  # son une seule fois par etoile
     items.sort(key=lambda t: (t[0], t[1]))
+    # 1.2.33 (cas de l'auteur, 3 trous noirs pour 3 resultats) : une seule ligne trou noir /
+    # Wolf-Rayet / probable, le reste pour les systemes a decouvrir
+    # (demande de l'auteur) une Wolf-Rayet confirmee passe devant un trou noir
+    # 1.2.46 : non decouverte (-3), puis deja decouverte (-2), puis probable (-1)
+    first_rare = None
+    for r in (-3, -2, -1):
+        first_rare = next((it for it in items if it[0] == r and it[2][4][0] == rare_badge("wr")[0]),
+                          next((it for it in items if it[0] == r), None))
+        if first_rare:
+            break
+    items = [it for it in items if it[0] >= 0 or it is first_rare]
     # 0.73.1 (vu par l'auteur, 3 resultats affiches) : les ★ prenaient toutes les places. On garde
     # d'abord le meilleur de chaque sorte (★, ○, ★ a verifier, ◐), puis on complete dans l'ordre
     picked: list[tuple[int, int, tuple]] = []
@@ -544,21 +652,25 @@ def _discover_rows(
         if it not in picked:
             picked.append(it)
     picked = sorted(picked[:limit], key=lambda t: (t[0], t[1]))
+    # 1.2.33 (choix de l'auteur) : la ligne etoile rare passe en 2e position
+    if picked and picked[0][0] < 0:
+        head = picked.pop(0)
+        picked.insert(min(tn.RARE_POS, len(picked)), head)
     return [row for _r, _o, row in picked]
 
 
 def _jump_key() -> str:
     try:
         from .constants import K_KEY_TARGET
-        from .keys import _extra_text
-        return _extra_text(K_KEY_TARGET).replace('Shift', 'Maj')
+        from .keys import _extra_text, _keys_human
+        return _keys_human(_extra_text(K_KEY_TARGET))
     except Exception:
         return ""
 
 
 def _paused_text() -> str:
     """1.2.10 : « Saut auto en pause : Ctrl+Maj+J pour reprendre »."""
-    key = _jump_key() or "Ctrl+Maj+J"
+    key = _jump_key() or f"Ctrl+{_L('Shift')}+J"
     return _L('Auto jump paused: {v1} to resume').format(v1=key)
 
 

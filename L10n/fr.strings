@@ -49,7 +49,7 @@
 "game not in the foreground" = "jeu pas au premier plan";
 "not in the ship's cockpit" = "pas dans le cockpit du vaisseau";
 "ship state unknown" = "état du vaisseau inconnu";
-"Game keys found ({used}): auto-targeting possible. Also bind « UI: right » and « UI: down » on the KEYBOARD to target with the « Target system » icon (more reliable)." = "Touches du jeu trouvées ({used}) : ciblage automatique possible. Attribue aussi « Interface : droite » et « Interface : bas » au CLAVIER pour viser par l'icône « Cibler le système » (plus fiable).";
+"Game keys found ({used}): auto-targeting possible. Also bind “UI: right” and “UI: down” on the KEYBOARD to target with the “Target system” icon (more reliable)." = "Touches du jeu trouvées ({used}) : ciblage automatique possible. Attribue aussi « Interface : droite » et « Interface : bas » au CLAVIER pour viser par l'icône « Cibler le système » (plus fiable).";
 "game loading" = "jeu en cours de chargement";
 "a panel or map is open" = "un panneau ou une carte est ouvert";
 "discovery scanner in progress" = "détecteur de découverte en cours";
@@ -77,7 +77,6 @@
 "Bindings folder not found" = "dossier Bindings introuvable";
 "no .binds file" = "aucun fichier .binds";
 "{v1} · {v2} known systems" = "{v1} · {v2} systèmes connus";
-"FirstFinder - Go exploring" = "FirstFinder - Partir explorer";
 "Go" = "Y aller";
 "no known body · pristine {v1}" = "aucun corps connu · vierge {v1}";
 "heavily travelled" = "très parcouru";
@@ -100,7 +99,6 @@
 "Here we go: {what}. Auto jump targets the first step (Ctrl+Shift+J to start)." = "C'est parti : {what}. Le saut auto vise la première étape (Ctrl+Maj+J pour démarrer).";
 "Cannot start ({what})." = "Départ impossible ({what}).";
 "Click a point on the map…" = "Clique un point de la carte…";
-"Go exploring" = "Partir explorer";
 "Click a suggestion to see it on the map · wheel: zoom · drag: move" = "Clique une proposition pour la voir sur la carte · molette : zoom · glisser : déplacer";
 "◂ Previous" = "◂ Précédent";
 "Next ▸" = "Suivant ▸";
@@ -116,7 +114,7 @@
 "the exact system will be chosen at departure (the most pristine near the point)" = "le système exact sera choisi au départ (le plus vierge près du point)";
 "Arrival" = "Arrivée";
 " (return included)" = " (retour compris)";
-"« Pick on the map », then click a point." = "« Choisir sur la carte », puis clique un point.";
+"“Pick on the map”, then click a point." = "« Choisir sur la carte », puis clique un point.";
 "chosen point: X {v1:,.0f}, Z {v2:,.0f}" = "point choisi : X {v1:,.0f}, Z {v2:,.0f}";
 "No suggestion." = "Aucune proposition.";
 "area: {u} truly undiscovered out of {n} arrival(s)" = "zone : {u} vraiment vierge(s) sur {n} arrivée(s)";
@@ -154,7 +152,7 @@
 "known ({label}), no body listed{note}" = "connu ({label}), aucun corps listé{note}";
 "{count} bodies detected, none known" = "{count} corps détectés, aucun connu";
 "all {count} detected bodies are already known" = "les {count} corps détectés sont déjà connus";
-"Bubble {v1} ly: {v2} systems (EDSM {v3}, Spansh {v4}{part}), {v6} candidates ranked by relevance" = "Bulle {v1} al : {v2} systèmes (EDSM {v3}, Spansh {v4}{part}), {v6} candidats classes par pertinence";
+"Bubble {v1} ly: {v2} systems (EDSM {v3}, Spansh {v4}{part}), {v6} candidates ranked by relevance" = "Bulle {v1} al : {v2} systèmes (EDSM {v3}, Spansh {v4}{part}), {v6} candidats classés par pertinence";
 "scoop its cone" = "passe dans son cône";
 " · {v1} undiscovered, {v2} partial" = " · {v1} non découvert(s), {v2} partiel(s)";
 "Suggested ROUTE to {v1}: {count} step(s) ({count3} boxel(s), {v4} undiscovered){neutron}, {v6:.0f} ly ({extra:+.0f} ly)" = "ITINÉRAIRE conseillé vers {v1} : {count} étape(s) ({count3} boxel(s), {v4} non découvert(s)){neutron}, {v6:.0f} al ({extra:+.0f} al)";
@@ -175,7 +173,7 @@
 "  Full list: {v1}" = "  Liste complète : {v1}";
 "neutron x4" = "neutron x4";
 "ROUTE → {v1}: {v2}{extra}{auto}" = "ITINÉRAIRE → {v1} : {v2}{extra}{auto}";
-"  Searching for boxels and neutron stars along the way..." = "  Recherche des boxels et étoiles a neutrons le long du chemin...";
+"  Searching for boxels and neutron stars along the way..." = "  Recherche des boxels et étoiles à neutrons le long du chemin...";
 "  No system to discover on the way: direct route to the destination" = "  Aucun système à découvrir sur le chemin : route directe vers la destination";
 "  {v1} {name} [{leg:.0f} ly] - {v4}" = "  {v1} {name} [{leg:.0f} al] - {v4}";
 "  ~{jumps} jump(s) in total. Fuel: estimate unavailable (make a long-range jump)" = "  ~{jumps} saut(s) au total. Carburant : estimation indisponible (fais un saut à longue portée)";
@@ -200,12 +198,12 @@
 "NOT scoopable" = "NON ravitaillable";
 "  {v1} {name} [{leg:.0f} ly] - {info}" = "  {v1} {name} [{leg:.0f} al] - {info}";
 "  {v1} {name} [{leg:.0f} ly] · {v4}" = "  {v1} {name} [{leg:.0f} al] · {v4}";
-"Route mode (then « Plot »):{CR}• Auto: straight to the destination (no neutron detour). Looks for pristine systems on the way{CR}• Fast: like Auto, jumps close to max range, neutrons if the settings box is ticked. Looks for pristine systems (less room){CR}• Economical: shorter jumps, less fuel. The best for discovering{CR}• Neutrons: neutron star highway (FSD x4 after the cone), the fastest, but looks for no pristine system{CR}Also in this menu: « FSD supercharged at start »." = "Mode de l'itinéraire (puis « Calculer ») :{CR}• Auto : tout droit vers la destination (sans détour par les neutrons). Cherche des systèmes vierges en route{CR}• Rapide : comme Auto, sauts presque à portée max, neutrons si la case des réglages est cochée. Cherche des vierges (moins de place){CR}• Économique : sauts plus courts, moins de carburant. Le meilleur pour découvrir{CR}• Neutrons : autoroute par les étoiles à neutrons (FSD x4 après le cône), le plus rapide, mais ne cherche aucun système vierge{CR}Dans ce menu aussi : « FSD surchargé au départ ».";
+"Route mode (then “Calculate”):{CR}• Auto: straight to the destination (no neutron detour). Looks for pristine systems on the way{CR}• Fast: like Auto, jumps close to max range, neutrons if the settings box is ticked. Looks for pristine systems (less room){CR}• Economical: shorter jumps, less fuel. The best for discovering{CR}• Neutrons: neutron star highway (FSD x4 after the cone), the fastest, but looks for no pristine system{CR}Also in this menu: “FSD supercharged at start”." = "Mode de l'itinéraire (puis « Calculer ») :{CR}• Auto : tout droit vers la destination (sans détour par les neutrons). Cherche des systèmes vierges en route{CR}• Rapide : comme Auto, sauts presque à portée max, neutrons si la case des réglages est cochée. Cherche des vierges (moins de place){CR}• Économique : sauts plus courts, moins de carburant. Le meilleur pour découvrir{CR}• Neutrons : autoroute par les étoiles à neutrons (FSD x4 après le cône), le plus rapide, mais ne cherche aucun système vierge{CR}Dans ce menu aussi : « FSD surchargé au départ ».";
 "Economical" = "Économique";
 " · supercharged" = " · surchargé";
 "Auto jump: on" = "Saut auto : oui";
 "Auto jump: off" = "Saut auto : non";
-"System to reach (Enter = Plot). A route plotted in the galaxy map also shows here." = "Système à atteindre (Entrée = Calculer). Une route tracée dans la carte galactique s'affiche aussi ici.";
+"System to reach (Enter = Calculate). A route plotted in the galaxy map also shows here." = "Système à atteindre (Entrée = Calculer). Une route tracée dans la carte galactique s'affiche aussi ici.";
 "FSD supercharged at start" = "FSD surchargé au départ";
 "Route history…" = "Historique des itinéraires…";
 "Clear the system list" = "Vider la liste des systèmes";
@@ -224,13 +222,13 @@
 "Copy the final destination" = "Copier la destination finale";
 "Plots the route to the destination with the chosen mode (based on your ship: range, tank, cargo)." = "Calcule l'itinéraire vers la destination avec le mode choisi (d'après ton vaisseau : portée, réservoir, cargaison).";
 "Stops the current route and clears the destination (it stays in the history)." = "Arrête l'itinéraire en cours et vide la destination (il reste dans l'historique).";
-"Map to sell nearby: the nearest station and fleet carrier buying exploration and exobiology data, and Sol. « Go » plots the route." = "Carte pour vendre au plus près : la station et le porte-vaisseaux les plus proches qui rachètent exploration et exobiologie, et Sol. « Y aller » trace l'itinéraire.";
+"Map to sell nearby: the nearest station and fleet carrier buying exploration and exobiology data, and Sol. “Go” plots the route." = "Carte pour vendre au plus près : la station et le porte-vaisseaux les plus proches qui rachètent exploration et exobiologie, et Sol. « Y aller » trace l'itinéraire.";
 "Auto jump (click = on / off): at each step, the plugin opens the galaxy map, searches for the next step, plots the route and closes the map.{CR}" = "Saut auto (clic = oui / non) : à chaque étape, le plugin ouvre la carte galactique, cherche la prochaine étape, trace la route et referme la carte.{CR}";
 "{CR}{CR}Enable auto jump?" = "{CR}{CR}Activer le saut auto ?";
 "Copy #1" = "Copier #1";
 "Back to the bubble" = "Retour bulle";
 "{key}: target the next step right now." = "{key} : viser la prochaine étape tout de suite.";
-"« Target now » shortcut: Settings > Shortcuts." = "Raccourci « viser maintenant » : Réglages > Raccourcis.";
+"“Target now” shortcut: Settings > Shortcuts." = "Raccourci « viser maintenant » : Réglages > Raccourcis.";
 "{n} unmapped planet{v2} with signals ({what})" = "{n} planète{v2} à signaux non cartographiée{v3} ({what})";
 "nothing known to discover" = "rien de connu à découvrir";
 "{v1}: {v2} bio ({state})" = "{v1} : {v2} bio ({state})";
@@ -279,9 +277,9 @@
 "system already discovered by you" = "système déjà découvert par toi";
 "already running" = "déjà en cours";
 "already in Analysis mode" = "déjà en mode Analyse";
-"no KEYBOARD key for « HUD mode » (combat/analysis) in the game" = "aucune touche CLAVIER pour « Mode du HUD » (combat/analyse) dans le jeu";
+"no KEYBOARD key for “HUD mode” (combat/analysis) in the game" = "aucune touche CLAVIER pour « Mode du HUD » (combat/analyse) dans le jeu";
 "previous" = "précédent";
-"fire group {v1} active instead of {v2}, and no KEYBOARD key for « Fire group {name} » in the game" = "groupe de tir {v1} actif au lieu du {v2}, et aucune touche CLAVIER pour « Groupe de tir {name} » dans le jeu";
+"fire group {v1} active instead of {v2}, and no KEYBOARD key for “Fire group {name}” in the game" = "groupe de tir {v1} actif au lieu du {v2}, et aucune touche CLAVIER pour « Groupe de tir {name} » dans le jeu";
 "not started: {why}" = "non lancé : {why}";
 "Scanner not started: {why}" = "Détecteur non lancé : {why}";
 "error: {v1}" = "erreur : {v1}";
@@ -378,7 +376,7 @@
 "off highway: replotting" = "hors autoroute : nouveau calcul";
 "Neutron star: scoop the cone, auto jump will target {v1} once the FSD is supercharged" = "Étoile à neutrons : passe dans le cône, le saut auto visera {v1} une fois le FSD surchargé";
 "fuel too low for {v1} (not scoopable): scoop first" = "carburant trop bas pour {v1} (étoile non ravitaillable) : fais d'abord le plein";
-"the « target now » shortcut" = "le raccourci « viser maintenant »";
+"the “target now” shortcut" = "le raccourci « viser maintenant »";
 "Auto jump ready: {key} to start" = "Saut auto prêt : {key} pour démarrer";
 "Auto jump stopped" = "Saut auto arrêté";
 "Auto jump: no route in progress" = "Saut auto : aucun itinéraire en cours";
@@ -431,7 +429,7 @@
 "System:" = "Système :";
 "Spectrum:" = "Spectre :";
 "Planets:" = "Planètes :";
-"Star " = "Étoile ";
+"#{v1}" = "n°{v1}";
 "{host} paused {wait:.0f} s{detail}" = "{host} en pause {wait:.0f} s{detail}";
 "network error" = "erreur réseau";
 "No network request yet" = "Aucune requête réseau pour l'instant";
@@ -480,13 +478,13 @@
 "★ TO CHECK" = "★ À VÉRIFIER";
 "known to databases, never claimed" = "connu des bases, jamais revendiqué";
 "UNDISCOVERED · " = "NON DÉCOUVERT · ";
-"WORTH A LOOK (2)" = "A VOIR (2)";
+"WORTH A LOOK (2)" = "À VOIR (2)";
 "Worth a look" = "À voir";
 "2 points" = "2 points";
 " | chance of being pristine {pct}" = " | chance d'être vierge {pct}";
 "Plotting…" = "Calcul en cours…";
 "nothing notable here" = "rien de remarquable ici";
-"WORTH A LOOK ({count})" = "A VOIR ({count})";
+"WORTH A LOOK ({count})" = "À VOIR ({count})";
 "no database knows it | chance of being pristine {v1}" = "aucune base ne le connaît | chance d'être vierge {v1}";
 "guessed name, not checked yet" = "nom deviné, pas encore vérifié";
 "Route check: {v1}/{v2} steps" = "Examen du trajet : {v1}/{v2} étapes";
@@ -513,7 +511,7 @@
 "Looking for a system to discover near the chosen point..." = "Recherche d'un système à découvrir près du point choisi...";
 "dest | {v1}j | {v2:.0f}ly" = "dest | {v1}s | {v2:.0f}al";
 "destination | {v1} jump(s) | total {v2:.0f} ly ({extra:+.0f} ly compared with direct {v4:.0f} ly)" = "destination | {v1} saut(s) | total {v2:.0f} al ({extra:+.0f} al par rapport au direct {v4:.0f} al)";
-"Go exploring: no system found near the target point" = "Partir explorer : aucun système trouvé près du point visé";
+"Map: no system found near the target point" = "Carte : aucun système trouvé près du point visé";
 ", little-visited area ({count} known systems within 50 ly)" = ", zone peu fréquentée ({count} systèmes connus à 50 al)";
 "search along the way paused: {ex}" = "recherche le long du chemin en pause : {ex}";
 "search along the way impossible: {v1}" = "recherche le long du chemin impossible : {v1}";
@@ -528,14 +526,14 @@
 "You are already at {name}" = "Tu es déjà à {name}";
 "Back to the bubble: enable the route first (settings)" = "Retour bulle : active d'abord l'itinéraire (réglages)";
 "You are already at {home}" = "Tu es déjà à {home}";
-"Go exploring: search impossible ({v1})" = "Partir explorer : recherche impossible ({v1})";
-"Go exploring: enable the route first (settings)" = "Partir explorer : active d'abord l'itinéraire (réglages)";
-"Go exploring: position unknown, make a jump first" = "Partir explorer : position inconnue, fais un saut d'abord";
-"Go exploring: enable « Add guessed system names » to get undiscovered boxels on the route" = "Partir explorer : active « Ajouter des noms de systèmes devinés » pour avoir des boxels non découverts sur la route";
+"Map: search impossible ({v1})" = "Carte : recherche impossible ({v1})";
+"Map: enable the route first (settings)" = "Carte : active d'abord l'itinéraire (réglages)";
+"Map: position unknown, make a jump first" = "Carte : position inconnue, fais un saut d'abord";
+"Map: enable “Add guessed system names” to get undiscovered boxels on the route" = "Carte : active « Ajouter des noms de systèmes devinés » pour avoir des boxels non découverts sur la route";
 " (partial check)" = " (vérification partielle)";
 "destination | {v1}" = "destination | {v1}";
 "{name} missing from EDSM: Spansh will look it up" = "{name} absent d'EDSM : Spansh va le chercher";
-"Current route kept (« ✕ » button to stop it)" = "Itinéraire en cours gardé (bouton « ✕ » pour l'arrêter)";
+"Current route kept (“✕” button to stop it)" = "Itinéraire en cours gardé (bouton « ✕ » pour l'arrêter)";
 "jump {i} | {v2}" = "saut {i} | {v2}";
 "neutron star - x4 boost on the next jump" = "étoile à neutrons - boost x4 du saut suivant";
 "Closing Elite Dangerous now..." = "Fermeture immédiate d'Elite Dangerous...";
@@ -567,11 +565,11 @@
 "EDAstro limit reached (429)" = "limite EDAstro atteinte (429)";
 "EDAstro: limit reached ({index}/{v2} checked), resuming in {wait} s" = "EDAstro : limite atteinte ({index}/{v2} vérifiés), reprise dans {wait} s";
 "EDAstro unavailable: {v1}" = "EDAstro indisponible : {v1}";
-"Auto spectrum: no KEYBOARD key for « Open FSS » in the game" = "Spectre auto : aucune touche CLAVIER pour « Ouvrir le FSS » dans le jeu";
-"Auto spectrum: bind a KEYBOARD key to « Set speed to 0% » in the game" = "Spectre auto : mets une touche CLAVIER sur « Régler la vitesse à 0 % » dans le jeu";
+"Auto spectrum: no KEYBOARD key for “Open FSS” in the game" = "Spectre auto : aucune touche CLAVIER pour « Ouvrir le FSS » dans le jeu";
+"Auto spectrum: bind a KEYBOARD key to “Set speed to 0%” in the game" = "Spectre auto : mets une touche CLAVIER sur « Régler la vitesse à 0 % » dans le jeu";
 "FSS never opened" = "FSS jamais ouvert";
 "bar not found (FSS opened in {v1:.1f} s)" = "barre introuvable (FSS ouvert en {v1:.1f} s)";
-"Auto spectrum: bind a KEYBOARD key to « Set speed to 100% » in the game" = "Spectre auto : mets une touche CLAVIER sur « Régler la vitesse à 100 % » dans le jeu";
+"Auto spectrum: bind a KEYBOARD key to “Set speed to 100%” in the game" = "Spectre auto : mets une touche CLAVIER sur « Régler la vitesse à 100 % » dans le jeu";
 "seen {days:.0f} d ago" = "vu il y a {days:.0f} j";
 "Sol · {v1}" = "Sol · {v1}";
 "seen today" = "vu aujourd'hui";
@@ -586,7 +584,7 @@
 "M pad" = "plateforme M";
 "S pad" = "plateforme S";
 "wheel: zoom · drag: move · double-click: reset view" = "molette : zoom · glisser : déplacer · double-clic : recadrer";
-"Sell nearby: position unknown, make a jump first" = "Vendre au plus près : position inconnue, fais un saut d'abord";
+"Refuel nearby: position unknown, make a jump first" = "Ravitaillement proche : position inconnue, fais un saut d'abord";
 "Searching Spansh..." = "Recherche sur Spansh...";
 "Nothing found nearby." = "Rien trouvé dans les environs.";
 "Sell nearby" = "Vendre au plus près";
@@ -661,14 +659,14 @@
 "System search speed" = "Vitesse de recherche du système";
 "Speed of the other keys" = "Vitesse des autres touches";
 "Undiscovered systems (chances measured from your journals)" = "Systèmes non découverts (chances mesurées sur tes journaux)";
-"Go exploring: minimum distance from Sol" = "Partir explorer : distance minimale à Sol";
+"Map: minimum distance from Sol" = "Carte : distance minimale à Sol";
 "Minimum chance for a detour with no known body" = "Chance minimale pour un détour sans corps connu";
 "Already discovered on arrival: copy the next candidate straight away" = "Déjà découvert à l'arrivée : copier tout de suite le candidat suivant";
 "Long distances" = "Longues distances";
 "Neutron highway" = "Autoroute à neutrons";
 "Auto mode: highway beyond" = "Mode Auto : autoroute au-delà de";
 "Spansh efficiency" = "Efficacité Spansh";
-"System for the « Back to the bubble » button" = "Système du bouton « Retour bulle »";
+"System for the “Back to the bubble” button" = "Système du bouton « Retour bulle »";
 "Names to test per boxel" = "Noms à tester par boxel";
 "Add guessed system names (boxel)" = "Ajouter des noms de systèmes devinés (boxel)";
 "Max intermediate numbers per boxel (0-20)" = "Numéros intermédiaires max par boxel (0-20)";
@@ -683,7 +681,7 @@
 "Check the star of the plotted boxel: if not scoopable, move to the next" = "Vérifier l'étoile du boxel tracé : si non ravitaillable, passer au suivant";
 "Confirm with Enter after pasting" = "Valider par Entrée après le collage";
 "Type the text key by key instead of Ctrl+V (if pasting is ignored)" = "Taper le texte touche par touche au lieu de Ctrl+V (si le collage est ignoré)";
-"When an estimated number already exists in a database, the plugin moves to the{CR}next number (up to the limit above) instead of stopping.{CR}With a destination, « next » picks the boxel most in line.{CR}The cursor must already be in the map's search field.{CR}Star check: paste a boxel, plot the route; the game shows the star{CR}class. Scoopable: direct route. Otherwise: the next boxel is copied.{CR}Pasting on its own: Settings > Experimental." = "Quand un numéro estimé existe déjà dans une base, le plugin passe au{CR}numéro suivant (jusqu'à la limite ci-dessus) au lieu de s'arrêter.{CR}Avec une destination, « suivant » choisit le boxel le plus dans l'axe.{CR}Le curseur doit déjà être dans le champ de recherche de la carte.{CR}Vérification d'étoile : colle un boxel, trace la route ; le jeu indique la classe{CR}de l'étoile. Ravitaillable : trajet direct. Sinon : le boxel suivant est copié.{CR}Le coller tout seul : Réglages > Expérimental.";
+"When an estimated number already exists in a database, the plugin moves to the{CR}next number (up to the limit above) instead of stopping.{CR}With a destination, “next” picks the boxel most in line.{CR}The cursor must already be in the map's search field.{CR}Star check: paste a boxel, plot the route; the game shows the star{CR}class. Scoopable: direct route. Otherwise: the next boxel is copied.{CR}Pasting on its own: Settings > Experimental." = "Quand un numéro estimé existe déjà dans une base, le plugin passe au{CR}numéro suivant (jusqu'à la limite ci-dessus) au lieu de s'arrêter.{CR}Avec une destination, « suivant » choisit le boxel le plus dans l'axe.{CR}Le curseur doit déjà être dans le champ de recherche de la carte.{CR}Vérification d'étoile : colle un boxel, trace la route ; le jeu indique la classe{CR}de l'étoile. Ravitaillable : trajet direct. Sinon : le boxel suivant est copié.{CR}Le coller tout seul : Réglages > Expérimental.";
 "Global keyboard shortcuts (Windows)" = "Raccourcis clavier globaux (Windows)";
 "Click in a field then press the combination you want (it fills in{CR}by itself). Backspace: default value. Works on AZERTY and QWERTY." = "Clique dans un champ puis appuie sur la combinaison voulue (elle s'inscrit{CR}toute seule). Retour arrière : valeur par défaut. Fonctionne en AZERTY et QWERTY.";
 "Enable the bubble system shortcuts (Modifier+1..{SHORTCUT})" = "Activer les raccourcis des systèmes de la bulle (Modificateur+1..{SHORTCUT})";
@@ -704,11 +702,11 @@
 "Run the bubble around the ship" = "Lancer la bulle autour du vaisseau";
 "Show / hide the overlay" = "Afficher / masquer l'overlay";
 "Copy the whole analysis" = "Copier toute l'analyse";
-"Go exploring (destination outside the bubble)" = "Partir explorer (destination hors de la bulle)";
+"Map (destination outside the bubble)" = "Carte (destination hors de la bulle)";
 "Auto jump: target the next step now" = "Saut auto : viser la prochaine étape maintenant";
 "Copy the current system (if needed)" = "Copier le système actuel (en cas de besoin)";
 "Refresh the diagnosis" = "Actualiser le diagnostic";
-"Press a shortcut: the « received » counter should go up. Otherwise Windows{CR}refused the combination (taken elsewhere) or the game runs as administrator{CR}(then run EDMC as administrator). Actions also show in the overlay." = "Appuie sur un raccourci : le compteur « reçus » doit augmenter. Sinon Windows{CR}a refusé la combinaison (prise ailleurs) ou le jeu est lancé en administrateur{CR}(lance alors EDMC en administrateur). Les actions s'affichent aussi dans l'overlay.";
+"Press a shortcut: the “received” counter should go up. Otherwise Windows{CR}refused the combination (taken elsewhere) or the game runs as administrator{CR}(then run EDMC as administrator). Actions also show in the overlay." = "Appuie sur un raccourci : le compteur « reçus » doit augmenter. Sinon Windows{CR}a refusé la combinaison (prise ailleurs) ou le jeu est lancé en administrateur{CR}(lance alors EDMC en administrateur). Les actions s'affichent aussi dans l'overlay.";
 "General" = "Général";
 "In-game overlay" = "Overlay en jeu";
 "Show the overlay" = "Afficher l'overlay";
@@ -744,13 +742,13 @@
 "Y position from the top of the game" = "Position Y depuis le haut du jeu";
 "Text shown in the overlay (the EDMC window is not affected)" = "Texte affiché dans l'overlay (la fenêtre EDMC n'est pas concernée)";
 "Banners shown" = "Bandeaux affichés";
-"« FIRSTFINDER » title (EDMCOverlay mode)" = "Titre « FIRSTFINDER » (mode EDMCOverlay)";
+"“FIRSTFINDER” title (EDMCOverlay mode)" = "Titre « FIRSTFINDER » (mode EDMCOverlay)";
 "Shortcut shown in accent colour at the start of each line" = "Raccourci affiché en couleur d'accent au début de chaque ligne";
 "Arrival star on the system line" = "Étoile d'arrivée sur la ligne du système";
 "FSS spectrum: capture of the bar when the FSS opens (pristine system) and line of the planet types present" = "Spectre du FSS : capture de la barre à l'ouverture du FSS (système vierge) et ligne des types de planètes présents";
 "Folded overlay: one line per card (fuel alert kept), unfolded while a key below is held" = "Overlay plié : une seule ligne par carte (alerte carburant gardée), déplié tant qu'une touche ci-dessous est enfoncée";
 "Keys that unfold (separated by commas: Ctrl, Alt, Shift, Win, F1, Num0, A…)" = "Touches qui déplient (séparées par des virgules : Ctrl, Alt, Maj, Win, F1, Num0, A…)";
-"Type the keys on the keyboard, separated by commas (e.g. Ctrl, Alt, Shift, F1).{CR}One key per entry, without « + »: Ctrl+A is refused. Holding one is enough.{CR}Allowed keys: Ctrl, Alt, Shift (or Maj), Win, F1 to F24, Num0 to Num9, a letter{CR}or a digit, Space, Tab, Enter, Up, Down, Left, Right, Ins, Del, Home,{CR}End, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².{CR}« OK » on the right of the field = valid entry; otherwise, Ctrl, Alt, Shift is used." = "Tape les touches au clavier, séparées par des virgules (ex. : Ctrl, Alt, Maj, F1).{CR}Une seule touche par entrée, sans « + » : Ctrl+A est refusé. Il suffit d'en tenir une.{CR}Touches admises : Ctrl, Alt, Maj (ou Shift), Win, F1 à F24, Num0 à Num9, une lettre{CR}ou un chiffre, Espace, Tab, Entrée, Haut, Bas, Gauche, Droite, Inser, Suppr, Origine,{CR}Fin, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².{CR}« OK » à droite du champ = saisie valide ; sinon, Ctrl, Alt, Maj est repris.";
+"Type the keys on the keyboard, separated by commas (e.g. Ctrl, Alt, Shift, F1).{CR}One key per entry, without “+”: Ctrl+A is refused. Holding one is enough.{CR}Allowed keys: Ctrl, Alt, Shift (or Maj), Win, F1 to F24, Num0 to Num9, a letter{CR}or a digit, Space, Tab, Enter, Up, Down, Left, Right, Ins, Del, Home,{CR}End, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².{CR}“OK” on the right of the field = valid entry; otherwise, Ctrl, Alt, Shift is used." = "Tape les touches au clavier, séparées par des virgules (ex. : Ctrl, Alt, Maj, F1).{CR}Une seule touche par entrée, sans « + » : Ctrl+A est refusé. Il suffit d'en tenir une.{CR}Touches admises : Ctrl, Alt, Maj (ou Shift), Win, F1 à F24, Num0 à Num9, une lettre{CR}ou un chiffre, Espace, Tab, Entrée, Haut, Bas, Gauche, Droite, Inser, Suppr, Origine,{CR}Fin, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².{CR}« OK » à droite du champ = saisie valide ; sinon, Ctrl, Alt, Maj est repris.";
 "Compact text (short details)" = "Texte compact (détail raccourci)";
 "Lines per section (1-5)" = "Lignes par section (1-5)";
 "Card layout" = "Disposition des cartes";
@@ -765,7 +763,7 @@
 "Each layout keeps its own position: you can set both, then switch." = "Chaque disposition garde sa propre position : tu peux régler les deux, puis basculer.";
 "Theme" = "Thème";
 "Theme (colours and card look)" = "Thème (couleurs et apparence des cartes)";
-"« FirstFinder » also sets the look below (panel, dark background, margin 0,{CR}detail under the name...). The other themes only change the colours." = "« FirstFinder » règle aussi l'apparence ci-dessous (panneau, fond sombre, marge 0,{CR}détail sous le nom...). Les autres thèmes ne changent que les couleurs.";
+"“FirstFinder” also sets the look below (panel, dark background, margin 0,{CR}detail under the name...). The other themes only change the colours." = "« FirstFinder » règle aussi l'apparence ci-dessous (panneau, fond sombre, marge 0,{CR}détail sous le nom...). Les autres thèmes ne changent que les couleurs.";
 "Card look" = "Apparence des cartes";
 "Text size in % (60-200)" = "Taille du texte en % (60-200)";
 "Opacity in % (40-100)" = "Opacité en % (40-100)";
@@ -782,8 +780,8 @@
 "Forget this ship's layout" = "Oublier la disposition de ce vaisseau";
 "Saves: mode, size, width, position and offsets of both modes.{CR}Set the Position and Theme tabs first, then click." = "Enregistre : mode, taille, largeur, position et décalages des deux modes.{CR}Règle d'abord les onglets Position et Thème, puis clique.";
 "Points of interest" = "Points d'intérêt";
-"« Worth a look » card: what is worth the detour in the current system" = "Carte « À voir » : ce qui vaut le détour dans le système actuel";
-"Show the « Worth a look » card (right of the system slip)" = "Afficher la carte « À voir » (à droite du bordereau du système)";
+"“Worth a look” card: what is worth the detour in the current system" = "Carte « À voir » : ce qui vaut le détour dans le système actuel";
+"Show the “Worth a look” card (right of the system card)" = "Afficher la carte « À voir » (à droite du bordereau du système)";
 "Folded: only the best point. Unfolded (unfold key held): all points.{CR}A point disappears once you have been there: approach to the planet, probe, landing,{CR}supercruise exit on the body or arrival at the signal." = "Repliée : seulement le meilleur point. Dépliée (touche de dépliage tenue) : tous les points.{CR}Un point disparaît quand tu y es allé : approche de la planète, sonde, atterrissage,{CR}sortie de supercroisière sur le corps ou arrivée sur le signal.";
 "What is detected" = "Ce qui est détecté";
 "1) System signals: notable stellar phenomena, non-human signals," = "1) Signaux du système : phénomènes stellaires notables, signaux non humains,";
@@ -814,18 +812,18 @@
 "Automatic discovery scanner (once per system)" = "Détecteur de découverte automatique (une seule fois par système)";
 "Fire the scanner on arrival in each system" = "Lancer le détecteur à l'arrivée dans chaque système";
 "Scanner key (your keyboard key in the game)" = "Touche du détecteur (celle de ton clavier dans le jeu)";
-"Where to find this key: the game has no « scanner » command. The scanner is a{CR}module placed in a fire group and is triggered with Primary fire or Secondary fire.{CR}In the game: Options > Controls > Ship controls > Weapons > Primary fire (or{CR}Secondary fire, whichever triggers the scanner). Keep the joystick button in{CR}the 1st slot and put a free KEYBOARD key in the 2nd slot (e.g. Insert, End), then enter{CR}the same key here. The plugin cannot simulate a joystick button.{CR}The plugin switches the HUD to analysis mode if needed (KEYBOARD key « HUD mode »),{CR}and goes back to the scanner's fire group once it has seen it work." = "Où trouver cette touche : le jeu n'a pas de commande « détecteur ». Le détecteur est un{CR}module placé dans un groupe de tir et se déclenche avec le Tir principal ou le Tir secondaire.{CR}Dans le jeu : Options > Commandes > Commandes du vaisseau > Armes > Tir principal (ou{CR}Tir secondaire, selon celui qui déclenche le détecteur). Garde le bouton du joystick dans{CR}la 1re case et mets une touche CLAVIER libre dans la 2e case (ex. Inser, Fin), puis saisis{CR}la même touche ici. Le plugin ne peut pas simuler un bouton de joystick.{CR}Le plugin passe le HUD en mode analyse si besoin (touche CLAVIER « Mode du HUD »),{CR}et revient au groupe de tir du détecteur dès qu'il l'a vu marcher une fois.";
+"Where to find this key: the game has no “scanner” command. The scanner is a{CR}module placed in a fire group and is triggered with Primary fire or Secondary fire.{CR}In the game: Options > Controls > Ship controls > Weapons > Primary fire (or{CR}Secondary fire, whichever triggers the scanner). Keep the joystick button in{CR}the 1st slot and put a free KEYBOARD key in the 2nd slot (e.g. Insert, End), then enter{CR}the same key here. The plugin cannot simulate a joystick button.{CR}The plugin switches the HUD to analysis mode if needed (KEYBOARD key “HUD mode”),{CR}and goes back to the scanner's fire group once it has seen it work." = "Où trouver cette touche : le jeu n'a pas de commande « détecteur ». Le détecteur est un{CR}module placé dans un groupe de tir et se déclenche avec le Tir principal ou le Tir secondaire.{CR}Dans le jeu : Options > Commandes > Commandes du vaisseau > Armes > Tir principal (ou{CR}Tir secondaire, selon celui qui déclenche le détecteur). Garde le bouton du joystick dans{CR}la 1re case et mets une touche CLAVIER libre dans la 2e case (ex. Inser, Fin), puis saisis{CR}la même touche ici. Le plugin ne peut pas simuler un bouton de joystick.{CR}Le plugin passe le HUD en mode analyse si besoin (touche CLAVIER « Mode du HUD »),{CR}et revient au groupe de tir du détecteur dès qu'il l'a vu marcher une fois.";
 "Key hold time in seconds (1-10)" = "Durée de maintien de la touche en secondes (1-10)";
 "Delay after arrival in seconds (0-30)" = "Délai après l'arrivée en secondes (0-30)";
 "The plugin presses your key and holds it, once per system. The time is{CR}a maximum: the key is released as soon as the game confirms the scan (often 1 to 3 s).{CR}A message then says after how many seconds and why it was released.{CR}It only does it: in supercruise (weapons ignored), in the ship's cockpit,{CR}with no panel or map open, game in the foreground. The key is released as soon as{CR}one of these conditions changes, at each new jump, or after the scan." = "Le plugin appuie sur ta touche et la maintient, une seule fois par système. La durée est{CR}un maximum : la touche est relâchée dès que le jeu confirme le scan (souvent 1 à 3 s).{CR}Un message indique ensuite après combien de secondes et pourquoi elle a été relâchée.{CR}Il ne le fait que : en supercroisière (armes ignorées), dans le cockpit du vaisseau,{CR}sans panneau ni carte ouverts, jeu au premier plan. La touche est relâchée dès que{CR}l'une de ces conditions change, à chaque nouveau saut, ou après l'analyse.";
 "If the scanner was already used by hand in the system, nothing is sent.{CR}Nothing either in a system you already discovered (read from all your journals).{CR}Empty field = function off. Disabled by default." = "Si le détecteur est déjà utilisé à la main dans le système, rien n'est envoyé.{CR}Rien non plus dans un système que tu as déjà découvert (lu dans tous tes journaux).{CR}Champ vide = fonction inactive. Désactivée par défaut.";
 "Automatic FSS" = "FSS automatique";
 "After the scanner, open the FSS by itself to read the spectrum (planet types), then close it" = "Après le détecteur, ouvrir le FSS tout seul pour lire le spectre (types de planètes), puis le refermer";
-"Undiscovered or partial systems (honk below 100 %), before auto jump. You need a KEYBOARD key for{CR}« Open FSS » in the game (Options > Controls > Ship controls > Full{CR}Spectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses{CR}« Set speed to 0% » (KEYBOARD key needed, Ship{CR}controls > Flight throttle), then puts the throttle back to 100% when leaving (« Set speed to{CR}100% », KEYBOARD key too). With a throttle, move it to take back control.{CR}Also needs « FSS spectrum » ticked in Overlay." = "Système non découvert ou partiel (klaxon sous 100 %), avant le saut auto. Il faut une touche CLAVIER pour{CR}« Ouvrir le FSS » dans le jeu (Options > Commandes > Commandes du vaisseau > Mode{CR}Scanner du spectre complet). Le jeu n'ouvre le FSS que gaz à zéro : le plugin appuie{CR}d'abord sur « Régler la vitesse à 0 % » (touche CLAVIER nécessaire, Commandes du{CR}vaisseau > Propulsion), puis remet les gaz à 100 % en sortant (« Régler la vitesse à{CR}100 % », touche CLAVIER aussi). Avec une manette des gaz, bouge-la pour reprendre la main.{CR}Demande aussi « Spectre du FSS » coché dans Overlay.";
+"Undiscovered systems, or known ones with bodies missing from the databases, before auto jump. You need a KEYBOARD key for{CR}“Open FSS” in the game (Options > Controls > Ship controls > Full{CR}Spectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses{CR}“Set speed to 0%” (KEYBOARD key needed, Ship{CR}controls > Flight throttle), then puts the throttle back to 100% when leaving (“Set speed to{CR}100%”, KEYBOARD key too). With a throttle, move it to take back control.{CR}Also needs “FSS spectrum” ticked in Overlay." = "Système non découvert, ou connu mais avec des corps absents des bases, avant le saut auto. Il faut une touche CLAVIER pour{CR}« Ouvrir le FSS » dans le jeu (Options > Commandes > Commandes du vaisseau > Mode{CR}Scanner du spectre complet). Le jeu n'ouvre le FSS que gaz à zéro : le plugin appuie{CR}d'abord sur « Régler la vitesse à 0 % » (touche CLAVIER nécessaire, Commandes du{CR}vaisseau > Propulsion), puis remet les gaz à 100 % en sortant (« Régler la vitesse à{CR}100 % », touche CLAVIER aussi). Avec une manette des gaz, bouge-la pour reprendre la main.{CR}Demande aussi « Spectre du FSS » coché dans Overlay.";
 "Emergency close of Elite Dangerous" = "Fermeture d'urgence d'Elite Dangerous";
 "Enable the emergency close (two presses within 5 s)" = "Activer la fermeture d'urgence (deux pressions en moins de 5 s)";
 "Close key (² = key below Esc on AZERTY)" = "Touche de fermeture (² = touche sous Échap en AZERTY)";
-"Active everywhere in the game (ship, SRV, on foot, maps, menus) and in EDMC,{CR}even when the other shortcuts are limited to the cockpit.{CR}Refused in combat or interdiction against another player (« combat logging »,{CR}punished by Frontier). Against an NPC, or if the game is frozen, it stays allowed.{CR}Limit: during an interdiction, the game only says a player is involved at the end{CR}(or if you targeted them before); the plugin cannot know earlier." = "Active partout dans le jeu (vaisseau, SRV, à pied, cartes, menus) et dans EDMC,{CR}même quand les autres raccourcis sont limités au cockpit.{CR}Refusée en combat ou en interdiction face à un autre joueur (« combat logging »,{CR}sanctionné par Frontier). Face à un PNJ, ou si le jeu est figé, elle reste permise.{CR}Limite : pendant une interdiction, le jeu n'indique qu'un joueur est en cause qu'à la fin{CR}(ou si tu l'as ciblé avant) ; le plugin ne peut pas le savoir plus tôt.";
+"Active everywhere in the game (ship, SRV, on foot, maps, menus) and in EDMC,{CR}even when the other shortcuts are limited to the cockpit.{CR}Refused in combat or interdiction against another player (“combat logging”,{CR}punished by Frontier). Against an NPC, or if the game is frozen, it stays allowed.{CR}Limit: during an interdiction, the game only says a player is involved at the end{CR}(or if you targeted them before); the plugin cannot know earlier." = "Active partout dans le jeu (vaisseau, SRV, à pied, cartes, menus) et dans EDMC,{CR}même quand les autres raccourcis sont limités au cockpit.{CR}Refusée en combat ou en interdiction face à un autre joueur (« combat logging »,{CR}sanctionné par Frontier). Face à un PNJ, ou si le jeu est figé, elle reste permise.{CR}Limite : pendant une interdiction, le jeu n'indique qu'un joueur est en cause qu'à la fin{CR}(ou si tu l'as ciblé avant) ; le plugin ne peut pas le savoir plus tôt.";
 "Request limits (avoids 503 / 429 errors)" = "Limites de requêtes (évite l'erreur 503 / 429)";
 "EDSM: max requests per minute (5-240, 10 recommended)" = "EDSM : requêtes max par minute (5-240, conseillé 10)";
 "Spansh: max requests per minute (5-240)" = "Spansh : requêtes max par minute (5-240)";
@@ -846,7 +844,7 @@
 "Plugin functions and shortcuts (updated with your settings)" = "Fonctions du plugin et raccourcis (mis à jour avec tes réglages)";
 "Analysis in progress (selectable, Ctrl+C) - filters" = "Analyse en cours (sélectionnable, Ctrl+C) - filtres";
 "The essential settings. Everything else is in advanced mode." = "Les réglages essentiels. Tout le reste est dans le mode avancé.";
-"All settings, sorted by topic. Hover over a « ? » for the explanation." = "Tous les réglages, rangés par sujet. Survole un « ? » pour l'explication.";
+"All settings, sorted by topic. Hover over a “?” for the explanation." = "Tous les réglages, rangés par sujet. Survole un « ? » pour l'explication.";
 "What you are looking for" = "Ce que tu cherches";
 "Systems and planets nobody has discovered yet" = "Systèmes et planètes que personne n'a encore découverts";
 "Never-mapped bio (plants and bacteria to sample)" = "Bio jamais cartographiée (plantes et bactéries à prélever)";
@@ -873,11 +871,11 @@
 "Fuel alert" = "Alerte carburant";
 "Surface mini radar" = "Mini radar de surface";
 "Action messages" = "Messages d'action";
-"« UNDISCOVERED » banner on arrival" = "Bandeau « NON DÉCOUVERT » à l'arrivée";
+"“UNDISCOVERED” banner on arrival" = "Bandeau « NON DÉCOUVERT » à l'arrivée";
 "Allowed values: {v1} to {v2}." = "Valeurs admises : {v1} à {v2}.";
-"Fuel is simulated at each change: refuels happen on known scoopable stars (« REFUEL HERE »). Each route is saved in donnees/itineraires (« Routes… » button to replay it)." = "Le carburant est simulé à chaque changement : les pleins se font sur des étoiles ravitaillables connues (« PLEIN ICI »). Chaque itinéraire est enregistré dans donnees/itineraires (bouton « Itinéraires… » pour le rejouer).";
+"Fuel is simulated at each change: refuels happen on known scoopable stars (“REFUEL HERE”). Each route is saved in donnees/itineraires (More ▾ > Route history to replay it)." = "Le carburant est simulé à chaque changement : les pleins se font sur des étoiles ravitaillables connues (« PLEIN ICI »). Chaque itinéraire est enregistré dans donnees/itineraires (Plus ▾ > Historique des itinéraires pour le rejouer).";
 "Destination bar, steps and detours in the FirstFinder window." = "Barre Destination, étapes et détours dans la fenêtre FirstFinder.";
-"Exact plotter: range, fuel, neutrons. The mode (Auto, Fast, Economical, Neutrons), « FSD supercharged » and « Auto jump » are chosen in the FirstFinder window, under the destination." = "Traceur exact : portée, carburant, neutrons. Le mode (Auto, Rapide, Économique, Neutrons), « FSD surchargé » et « Saut auto » se choisissent dans la fenêtre FirstFinder, sous la destination.";
+"Exact plotter: range, fuel, neutrons. The mode (Auto, Fast, Economical, Neutrons), “FSD supercharged” and “Auto jump” are chosen in the FirstFinder window, under the destination." = "Traceur exact : portée, carburant, neutrons. Le mode (Auto, Rapide, Économique, Neutrons), « FSD surchargé » et « Saut auto » se choisissent dans la fenêtre FirstFinder, sous la destination.";
 "A step is only replaced by something better: undiscovered, guessed boxel (missing from databases), no known body, then partial. Boxel not found in the game: the original step is targeted." = "Une étape n'est remplacée que par mieux : non découvert, boxel deviné (absent des bases), sans corps connu, puis partiel. Boxel introuvable dans le jeu : l'étape d'origine est visée.";
 "Each step is replaced by a KGBFOAM star in range when there is one. Red dwarfs (M) are scoopable, even when Spansh does not know their star. Exception: a guessed boxel (unknown star) stays allowed if the fuel is enough without scooping there." = "Chaque étape est remplacée par une étoile KGBFOAM à portée quand il y en a une. Les naines rouges (M) sont ravitaillables, même quand Spansh ne connaît pas leur étoile. Exception : un boxel deviné (étoile inconnue) reste permis si le carburant suffit sans y écoper.";
 "Only without auto jump (auto jump types the name, without the clipboard). Shift+1 then pastes it into the galaxy map." = "Seulement sans saut auto (le saut auto tape le nom, sans presse-papiers). Maj+1 le colle ensuite dans la carte galactique.";
@@ -885,10 +883,10 @@
 "Minimum relevance: higher = only the most interesting steps." = "Pertinence minimale : plus haut = seulement les étapes les plus intéressantes.";
 "EDSM requests along the way." = "Requêtes EDSM le long du chemin.";
 "Without opening the map yourself." = "Sans ouvrir la carte toi-même.";
-"Too fast: the game answers « unknown system ». 400 at most recommended." = "Trop vite : le jeu répond « système inconnu ». 400 au plus conseillé.";
+"Too fast: the game answers “unknown system”. 400 at most recommended." = "Trop vite : le jeu répond « système inconnu ». 400 au plus conseillé.";
 "Flight, icons and confirmation." = "Vol, icônes et validation.";
 "Game keys" = "Touches du jeu";
-"The game says « discovered » as soon as a player has sold the star, even without EDDN: near the bubble (under 5000 ly from Sol), ~1 % of systems with no known body are really pristine. The chances shown come from the distance to Sol, the system size (a, b better than d, e) and your arrivals (learnt at each jump)." = "Le jeu dit « découvert » dès qu'un joueur a vendu l'étoile, même sans EDDN : près de la bulle (moins de 5000 al de Sol), ~1 % des systèmes sans corps connu sont vraiment vierges. Les chances affichées viennent de la distance à Sol, de la taille du système (a, b mieux que d, e) et de tes arrivées (apprises à chaque saut).";
+"The game says “discovered” as soon as a player has sold the star, even without EDDN: near the bubble (under 5000 ly from Sol), ~1 % of systems with no known body are really pristine. The chances shown come from the distance to Sol, the system size (a, b better than d, e) and your arrivals (learnt at each jump)." = "Le jeu dit « découvert » dès qu'un joueur a vendu l'étoile, même sans EDDN : près de la bulle (moins de 5000 al de Sol), ~1 % des systèmes sans corps connu sont vraiment vierges. Les chances affichées viennent de la distance à Sol, de la taille du système (a, b mieux que d, e) et de tes arrivées (apprises à chaque saut).";
 "The highway only gives the neutron stars to target, with the number of jumps between them: auto-targeting plots the route to the next one. No replacements with systems to discover and no fuel simulation in this mode: refuel on the way at scoopable stars." = "L'autoroute donne seulement les étoiles à neutrons à viser, avec le nombre de sauts entre elles : le ciblage automatique trace la route jusqu'à la prochaine. Pas de remplacements par des systèmes à découvrir ni de simulation du carburant sur ce mode : fais le plein en route sur les étoiles ravitaillables.";
 "Lower = more detours through neutron stars." = "Plus bas = plus de détours par les étoiles à neutrons.";
 "Vertical: stacked cards, wherever you want on the screen" = "Verticale : cartes empilées, où tu veux sur l'écran";
@@ -898,16 +896,16 @@
 "unknown (switch ship or restart the game)" = "inconnu (change de vaisseau ou relance le jeu)";
 "layout saved" = "disposition enregistrée";
 "no layout saved" = "aucune disposition enregistrée";
-"Opens the map, searches for the system, plots the route and closes. The « Auto jump » button of the FirstFinder window does the same. Delay and speeds: Route > Auto jump." = "Ouvre la carte, cherche le système, trace la route et referme. Le bouton « Saut auto » de la fenêtre FirstFinder fait la même chose. Délai et vitesses : Itinéraire > Saut auto.";
+"Opens the map, searches for the system, plots the route and closes. The “Auto jump” button of the FirstFinder window does the same. Delay and speeds: Route > Auto jump." = "Ouvre la carte, cherche le système, trace la route et referme. Le bouton « Saut auto » de la fenêtre FirstFinder fait la même chose. Délai et vitesses : Itinéraire > Saut auto.";
 "With Alt+1…: if the game does not know the guessed name, the next one is tried without closing the map. Unticked: a single try." = "Avec Alt+1… : si le jeu ne connaît pas le nom deviné, le suivant est essayé sans refermer la carte. Décoché : un seul essai.";
-"With « Check the star of the plotted boxel » (Boxels tab): when the plotted system has a non-scoopable star, the next boxel is pasted (Ctrl+V, then Enter if ticked) into the map search field. Unticked: it is only copied, you paste it yourself." = "Avec « Vérifier l'étoile du boxel tracé » (onglet Boxels) : quand le système tracé a une étoile non ravitaillable, le boxel suivant est collé (Ctrl+V, puis Entrée si coché) dans le champ de recherche de la carte. Décoché : il est seulement copié, tu le colles toi-même.";
+"With “Check the star of the plotted boxel” (Boxels tab): when the plotted system has a non-scoopable star, the next boxel is pasted (Ctrl+V, then Enter if ticked) into the map search field. Unticked: it is only copied, you paste it yourself." = "Avec « Vérifier l'étoile du boxel tracé » (onglet Boxels) : quand le système tracé a une étoile non ravitaillable, le boxel suivant est collé (Ctrl+V, puis Entrée si coché) dans le champ de recherche de la carte. Décoché : il est seulement copié, tu le colles toi-même.";
 "Overlapping columns: increase the calibration." = "Colonnes qui se chevauchent : augmente le calibrage.";
 "copy a system to discover around you" = "copier un système à découvrir autour de toi";
 "copy a guessed system close by (boxel)" = "copier un système deviné tout proche (boxel)";
 "target the next route step right now" = "viser tout de suite la prochaine étape du trajet";
 "Switching to advanced mode changes no value: all settings are there, sorted by topic." = "Passer en mode avancé ne change aucune valeur : tous les réglages y sont, rangés par sujet.";
 "Default values of this tab only: the others do not change. Nothing is kept without OK." = "Valeurs par défaut de cet onglet seulement : les autres ne bougent pas. Rien n'est gardé sans OK.";
-"Highway: enable « Use FSD cone boost » in the galaxy map route options so the game goes through neutron stars." = "Autoroute : active « Utiliser le boost du cône » dans les options de route de la carte galactique pour que le jeu passe par les étoiles à neutrons.";
+"Highway: enable “Use jet-cone boost” in the galaxy map route options so the game goes through neutron stars." = "Autoroute : active « Utiliser le boost du cône » dans les options de route de la carte galactique pour que le jeu passe par les étoiles à neutrons.";
 "Advanced" = "Avancé";
 "Side by side, at the top of the screen" = "Côte à côte, en haut de l'écran";
 "Stacked, on the left" = "Empilées, à gauche";
@@ -936,7 +934,7 @@
 "(not assigned)" = "(non attribuée)";
 "(shortcut not assigned)" = "(raccourci non attribué)";
 "FIRSTFINDER {VERSION} - HELP" = "FIRSTFINDER {VERSION} - AIDE";
-"WHAT IS IT FOR?" = "A QUOI ÇA SERT ?";
+"WHAT IS IT FOR?" = "À QUOI ÇA SERT ?";
 "  FirstFinder helps you be the FIRST to discover systems in Elite Dangerous." = "  FirstFinder t'aide à être le PREMIER à découvrir des systèmes dans Elite Dangerous.";
 "  It looks around you for systems nobody has reported yet, computes" = "  Il cherche autour de toi les systèmes que personne n'a encore signalés, te calcule";
 "  a route through them, can target the jumps for you (experimental option)," = "  un itinéraire qui passe par eux, peut viser les sauts pour toi (option expérimentale),";
@@ -947,12 +945,9 @@
 "QUICK START (5 minutes)" = "DÉMARRAGE RAPIDE (5 minutes)";
 "  1. Start the game then EDMC. Make a jump: FirstFinder learns your position and your" = "  1. Lance le jeu puis EDMC. Fais un saut : FirstFinder apprend ta position et ton";
 "     ship (jump range, fuel tank)." = "     vaisseau (portée, réservoir).";
-"  2. To explore: \"Go exploring\" opens the galaxy map with 3 suggested" = "  2. Pour explorer : « Partir explorer » ouvre la carte de la galaxie avec 3 voyages";
-"     journeys (near, medium, far); pick one then \"Go there\"." = "     proposés (proche, moyen, lointain) ; choisis-en un puis « Y aller ».";
 "  3. To go to a specific place: type its name in \"Destination\", choose the" = "  3. Pour aller à un endroit précis : tape son nom dans « Destination », choisis le";
 "     mode (\"Auto\" is almost always fine) then \"Calculate\"." = "     mode (« Auto » convient presque toujours) puis « Calculer ».";
 "  4. At each step, the next system is copied: paste it in the search box of the" = "  4. À chaque étape, le prochain système est copié : colle-le dans la recherche de la";
-"     galaxy map (Ctrl+V). Option: \"Auto jump\" plots the route for you" = "     carte galactique (Ctrl+V). Option : « Saut auto » trace la route pour toi";
 "     (off by default, see EXPERIMENTAL OPTIONS)." = "     (désactivé par défaut, voir OPTIONS EXPÉRIMENTALES).";
 "  5. Hover over a button in the window: a tooltip explains what it does." = "  5. Survole un bouton de la fenêtre : une bulle explique ce qu'il fait.";
 "  In the game, bind on the KEYBOARD: open galaxy map, UI up and" = "  Dans le jeu, attribue au CLAVIER : ouvrir la carte galactique, interface haut et";
@@ -974,16 +969,9 @@
 "    ★ TO CHECK = guessed name shown right away, check in progress (it disappears" = "    ★ À VÉRIFIER = nom deviné montré tout de suite, vérification en cours (il disparaît";
 "    if it is already known). The auto jump targets UNKNOWN first." = "    s'il est déjà connu). Le saut auto vise d'abord les INCONNU.";
 "  • Copy #1: copies the best suggested system (to paste in the galaxy map)." = "  • Copier #1 : copie le meilleur système proposé (à coller dans la carte galactique).";
-"  • Go exploring: galaxy map and suggested journeys (see GO EXPLORING)." = "  • Partir explorer : carte de la galaxie et voyages proposés (voir PARTIR EXPLORER).";
 "  • Back to bubble: fastest route to Sol (or your home system)." = "  • Retour bulle : route la plus rapide vers Sol (ou ton système de retour).";
 "  • Auto jump: yes / no: targets the steps automatically or not." = "  • Saut auto : oui / non : vise ou non les étapes automatiquement.";
-"  • Map: sell nearby. The nearest station and fleet carrier" = "  • Carte : vendre au plus près. La station fixe et le porte-vaisseaux les plus";
-"    buying exploration AND exobiology data (Spansh), fitting your" = "    proches qui rachètent l'exploration ET l'exobio (Spansh), à la taille de ton";
 "    ship, and Sol, on a map (wheel: zoom, drag: move, double-click:" = "    vaisseau, et Sol, sur une carte (molette : zoom, glisser : déplacer, double-clic :";
-"    reframe). \"Go there\" computes the route. A fleet carrier seen less than" = "    recadrer). « Y aller » calcule l'itinéraire. Un porte-vaisseaux vu depuis moins de";
-"    30 days ago is preferred (it can move)." = "    30 jours est préféré (il peut bouger).";
-"  • More ▾: route history, copy current system, copy the" = "  • Plus ▾ : historique des itinéraires, copier le système actuel, copier la";
-"    final destination, clear the list, copy the full analysis." = "    destination finale, vider la liste, copier l'analyse complète.";
 "  Names copied by FirstFinder do not go into the clipboard history" = "  Les noms copiés par FirstFinder n'entrent pas dans l'historique du presse-papiers";
 "  of Windows (Win+V)." = "  de Windows (Win+V).";
 "THE OVERLAY (in game)" = "L'OVERLAY (dans le jeu)";
@@ -992,7 +980,6 @@
 "  mouse goes through them. Settings > Overlay: what is shown and where (cockpit, SRV," = "  souris passe au travers. Réglages > Overlay : ce qui s'affiche et où (cockpit, SRV,";
 "  on foot, maps), position (vertical or at the top of the screen), theme and colours," = "  à pied, cartes), position (verticale ou en haut de l'écran), thème et couleurs,";
 "  layout remembered for each ship." = "  disposition mémorisée pour chaque vaisseau.";
-"  Settings > Overlay > Text > \"Shown banners\": 12 boxes to show or" = "  Réglages > Overlay > Texte > « Bandeaux affichés » : 12 cases pour montrer ou";
 "  hide each card (system, planets, bio, scans, to discover, route, Worth a look," = "  cacher chaque carte (système, planètes, bio, scans, à découvrir, itinéraire, À voir,";
 "  fuel, radar, messages, UNDISCOVERED banner). Themes: Settings > Overlay > Theme." = "  carburant, radar, messages, bandeau NON DÉCOUVERT). Thèmes : Réglages > Overlay > Thème.";
 "  System panel (in the centre): name, star and status, then \"Planets\" (types" = "  Bordereau du système (au centre) : nom, étoile et statut, puis « Planètes » (types";
@@ -1018,15 +1005,11 @@
 "  Ground sites (Guardian, Thargoid, geology...): visible on arrival if the" = "  Sites au sol (Guardian, Thargoid, géologie...) : visibles dès l'arrivée si le";
 "  system is known to Spansh; otherwise only after the FSS scan of the planet" = "  système est connu de Spansh ; sinon, seulement après le scan FSS de la planète";
 "  (the honk alone does not give the planet signals)." = "  (le klaxon seul ne donne pas les signaux des planètes).";
-"  Automatic FSS (experimental option, off by default): in an undiscovered or" = "  FSS automatique (option expérimentale, désactivée par défaut) : système non découvert";
-"  partial system (honk below 100 %), the FSS opens by itself for ~1 s (your" = "  ou partiel (klaxon sous 100 %), le FSS s'ouvre tout seul ~1 s (ta touche";
-"  \"Open FSS\" key, on the keyboard), the bar is read then the auto jump continues." = "  « Ouvrir le FSS », au clavier), la barre est lue puis le saut auto continue.";
 "  The game only opens the FSS at zero throttle: the plugin first sets throttle to 0 %, then" = "  Le jeu n'ouvre le FSS que gaz à zéro : le plugin met d'abord les gaz à 0 %, puis les";
 "  back to 100 % when leaving the FSS. You need KEYBOARD keys in the game for \"Set" = "  remet à 100 % en sortant du FSS. Il faut des touches CLAVIER dans le jeu pour « Régler";
 "  speed to 0 %\" and \"Set speed to 100 %\" (Ship controls >" = "  la vitesse à 0 % » et « Régler la vitesse à 100 % » (Commandes du vaisseau >";
 "  Flight throttle). With a throttle lever, move it to take back control." = "  Propulsion). Avec une manette des gaz, bouge-la pour reprendre la main.";
 "  Option: Settings > Experimental > \"After the honk, open the FSS by itself\"." = "  Option : Réglages > Expérimental > « Après le détecteur, ouvrir le FSS tout seul ».";
-"  Known system: \"Planets: …\" line taken from Spansh, without opening the FSS." = "  Système connu : ligne « Planètes : … » tirée de Spansh, sans ouvrir le FSS.";
 "  Shortcuts {0}…, {2}…, {4}…: with \"Auto jump\" ticked, the chosen system is" = "  Raccourcis {0}…, {2}…, {4}… : avec « Saut auto » coché, le système choisi est";
 "  targeted by itself in the galaxy map (Settings > Route, shortcuts box)." = "  ciblé tout seul dans la carte galactique (Réglages > Itinéraire, case des raccourcis).";
 "  Boxels ({2}…): if the game does not know the name and \"Boxel not found: try" = "  Boxels ({2}…) : si le jeu ne connaît pas le nom et que « Boxel introuvable : essayer";
@@ -1076,10 +1059,8 @@
 "    reaches 4 times further. The fastest over long distances, but does NOT" = "    porte 4 fois plus loin. Le plus rapide sur les longues distances, mais NE";
 "    LOOK FOR ANY pristine system (0 out of 16 measured): only neutron stars are" = "    CHERCHE AUCUN vierge (0 sur 16 mesurés) : seules les étoiles à neutrons sont";
 "    given, the game plots the route between them. In the galaxy map, enable" = "    données, le jeu trace la route entre elles. Dans la carte galactique, active";
-"    \"Use FSD injections/supercharge\" (route options)." = "    « Utiliser le boost du cône » (options de route).";
 "  • Route plotted yourself in the galaxy map: handled like Auto, its steps" = "  • Route tracée toi-même dans la carte galactique : traitée comme Auto, ses étapes";
 "    can be replaced by systems to discover." = "    peuvent être remplacées par des systèmes à découvrir.";
-"  • Grand voyage (Go exploring): the destination itself is chosen" = "  • Grand voyage (Partir explorer) : c'est la destination elle-même qui est choisie";
 "    in little explored sectors." = "    dans des secteurs peu explorés.";
 "  • In every mode, a neutron star on the route is never replaced" = "  • Dans tous les modes, une étoile à neutrons du trajet n'est jamais remplacée";
 "    (its boost is kept)." = "    (on garde son boost).";
@@ -1093,14 +1074,13 @@
 "    It waits until you are in the cockpit, safe, FSD idle, and stops if" = "    Il attend que tu sois dans le cockpit, sans danger, FSD au repos, et s'arrête si";
 "    you take back control. It stops at the destination. Pressing {3} again" = "    tu reprends la main. Il s'arrête à la destination. Un nouvel appui sur {3}";
 "    while it is running stops it (and cancels the current targeting)." = "    pendant qu'il est en marche l'arrête (et annule le ciblage en cours).";
-"    On a neutron star of the route, it waits for your FSD to be supercharged (cone" = "    Sur une étoile à neutrons du trajet, il attend que ton FSD soit surchargé (cône";
 "    scooped) before targeting the next step (5 min at most; {3} twice: right away)." = "    écopé) avant de viser l'étape suivante (5 min au plus ; {3} deux fois : tout de suite).";
 "  • Without auto jump: the next system is copied at each step; paste it in the" = "  • Sans saut auto : le prochain système est copié à chaque étape ; colle-le dans la";
 "    search box of the galaxy map ({4} pastes it for you)." = "    recherche de la carte galactique ({4} le colle pour toi).";
 "  • Fuel: the plugin simulates consumption and shows \"REFUEL HERE\" on a" = "  • Carburant : le plugin simule la consommation et affiche « PLEIN ICI » sur une";
 "    scoopable star before a stretch that needs it. Red alert in" = "    étoile ravitaillable avant un passage qui en a besoin. Alerte en rouge dans";
 "    the overlay if you risk running dry." = "    l'overlay si tu risques la panne.";
-"    If you would arrive at a non-scoopable star with less than 2 jumps of" = "    Si tu arriverais sur une étoile non ravitaillable avec moins de 2 sauts de";
+"    If you would arrive at a non-scoopable star with less than 2 jumps of" = "    Si tu devais arriver sur une étoile non ravitaillable avec moins de 2 sauts de";
 "    fuel, one more jump to a known scoopable star is added." = "    carburant, un saut de plus vers une étoile ravitaillable connue est ajouté.";
 "    The auto jump refuses to target a step where you would arrive with less than one jump:" = "    Le saut auto refuse de viser une étape où tu arriverais avec moins d'un saut :";
 "    an alert asks you to go and scoop." = "    une alerte te demande d'aller écoper.";
@@ -1116,18 +1096,14 @@
 "    your fuel lets you go on without scooping there (one full jump reserve kept)." = "    ton carburant permet de continuer sans y écoper (réserve d'un saut complet gardée).";
 "  • A route you plotted yourself in the galaxy map is picked up by the plugin." = "  • Une route tracée toi-même dans la carte galactique est reprise par le plugin.";
 "    Exception: a short detour (1 or 2 jumps to a nearby system) keeps the current" = "    Exception : un petit détour (1 ou 2 sauts vers un système voisin) garde l'itinéraire";
-"    route, which goes on from where you arrive." = "    en cours, qui repart de l'endroit où tu arrives.";
 "  • Off route, it recalculates. On arrival, the route stops by itself." = "  • Hors trajet, il recalcule. À l'arrivée, l'itinéraire s'arrête tout seul.";
 "  • EDMC restarted mid-route: the saved route resumes where you are;" = "  • EDMC relancé en plein trajet : l'itinéraire enregistré est repris là où tu es ;";
 "    it is only recalculated if you have left the current step." = "    il n'est recalculé que si tu as quitté l'étape en cours.";
-"  • Every route is saved: More ▾ > History to replay it." = "  • Chaque itinéraire est enregistré : Plus ▾ > Historique pour le rejouer.";
-"GO EXPLORING (galaxy map)" = "PARTIR EXPLORER (carte de la galaxie)";
 "  The top-down map shows sectors (1280 ly cubes) from EDAstro: bright" = "  La carte vue de dessus montre les secteurs (cubes de 1280 al) d'après EDAstro : vert";
 "  green = almost nobody has been there, red = heavily travelled. Wheel = zoom, drag =" = "  vif = presque personne n'y est passé, rouge = très parcouru. Molette = zoom, glisser =";
 "  move, hover = sector name. Three journeys are suggested: 1 Near (a probably" = "  déplacer, survol = nom du secteur. Trois voyages sont proposés : 1 Proche (un système";
 "  pristine system), 2 Medium (≈10,000 ly), 3 Far (≈40,000 ly); \"◂ Previous /" = "  probablement vierge), 2 Moyen (≈10 000 al), 3 Lointain (≈40 000 al) ; « ◂ Précédent /";
 "  Next ▸\" show the other suggestions. 4 Manual: \"Pick on the map\" then" = "  Suivant ▸ » montrent les autres propositions. 4 Manuel : « Choisir sur la carte » puis";
-"  click a point. \"Go there\" starts the route; one way or loop for 2 and 3." = "  clique un point. « Y aller » lance l'itinéraire ; aller simple ou boucle pour 2 et 3.";
 "  The plugin chains the least travelled sectors (legs of 1500 to 3500 ly, the" = "  Le plugin enchaîne les secteurs les moins parcourus (étapes de 1500 à 3500 al, la";
 "  first one may be longer to leave busy areas). As Spansh only" = "  première peut être plus longue pour quitter les zones fréquentées). Comme Spansh ne";
 "  knows systems already reported, each leg targets a GUESSED SYSTEM NAME" = "  connaît que les systèmes déjà signalés, chaque étape vise un NOM DE SYSTÈME DEVINÉ";
@@ -1135,7 +1111,6 @@
 "  goes through every star, even those nobody has reported. If a name" = "  passe par toutes les étoiles, même celles que personne n'a signalées. Si un nom";
 "  does not exist, the auto jump tries the backup names, then accepts any system of the" = "  n'existe pas, le saut auto essaie les noms de secours, puis accepte tout système du";
 "  same sector. Refuel on the way (the overlay fuel alert keeps watch), and" = "  même secteur. Fais le plein en route (l'alerte carburant de l'overlay veille), et";
-"  enable \"Use FSD injections/supercharge\" in the map route options." = "  active « Utiliser le boost du cône » dans les options de route de la carte.";
 "  EDAstro data (1.5 MB) is downloaded once then every 30 days." = "  Les données EDAstro (1,5 Mo) sont téléchargées une fois puis tous les 30 jours.";
 "BIO (life on planets)" = "LA BIO (vie sur les planètes)";
 "  • In your current system: planets with life, likely species, prices, and" = "  • Dans le système où tu es : planètes avec de la vie, espèces probables, prix, et";
@@ -1179,8 +1154,6 @@
 "    equipment)." = "    équipement).";
 "  • To ask for help: More ▾ > Copy analysis, then paste the text in" = "  • Pour demander de l'aide : Plus ▾ > Copier l'analyse, puis colle le texte dans";
 "    your message (the Analysis tab also has a \"Developer report\")." = "    ton message (l'onglet Analyse a aussi un « Rapport développeur »).";
-"  • Update: replace load.py and the firstfinder/ folder, without touching the" = "  • Mise à jour : remplace load.py et le dossier firstfinder/, sans toucher au dossier";
-"    donnees/ folder (your analyses, routes, learned names and copied settings)." = "    donnees/ (tes analyses, itinéraires, noms appris et réglages copiés).";
 "  • Settings: Simple mode (the essentials) or Advanced (everything), at the top of the page." = "  • Réglages : mode Simple (l'essentiel) ou Avancé (tout), en haut de la page.";
 "SMALL GLOSSARY" = "PETIT LEXIQUE";
 "  ly: light-year.  Bubble: the inhabited area around Sol." = "  al : année-lumière.  Bulle : la zone habitée autour de Sol.";
@@ -1227,7 +1200,7 @@
 "Could not copy the analysis" = "Copie de l'analyse impossible";
 "(no line)" = "(aucune ligne)";
 "Settings" = "Réglages";
-"State" = "Etat";
+"State" = "État";
 "Lists" = "Listes";
 "Network" = "Réseau";
 "Shortcuts" = "Raccourcis";
@@ -1372,15 +1345,12 @@
 "    Name not confirmed by the game: a second, slower try (the search result list can" = "    Nom non confirmé par le jeu : un second essai plus lent (la liste des résultats peut";
 "    stay greyed for a few seconds). On a neutron highway, the next step is then targeted." = "    rester grisée quelques secondes). En autoroute à neutrons, l'étape suivante est alors visée.";
 "    After the FSD is supercharged, the auto jump waits about 3 s before opening the map." = "    Après la surcharge du FSD, le saut auto attend environ 3 s avant d'ouvrir la carte.";
-"    Keep Ctrl and Alt released while the name is typed (Ctrl+Alt = AltGr: « @ »)." = "    Garde Ctrl et Alt relâchés pendant la saisie du nom (Ctrl+Alt = AltGr : « @ »).";
+"    Keep Ctrl and Alt released while the name is typed (Ctrl+Alt = AltGr: “@”)." = "    Garde Ctrl et Alt relâchés pendant la saisie du nom (Ctrl+Alt = AltGr : « @ »).";
 "  Neutron star: the FSS waits for the FSD to be supercharged (scoop the cone), opens" = "  Étoile à neutrons : le FSS attend la surcharge du FSD (passage dans le cône), s'ouvre";
 "  about 3 s later, then the auto jump targets the next step." = "  environ 3 s après, puis le saut auto vise l'étape suivante.";
 "♥ Support" = "♥ Soutenir";
 "FirstFinder is free. A donation helps keep development going." = "FirstFinder est gratuit. Un don aide à poursuivre son développement.";
 "  Keyboard: keep the same Windows keyboard language while playing." = "  Clavier : garde la même langue de clavier dans Windows pendant le jeu.";
-"    Ctrl+Shift or Alt+Shift can switch it without you noticing: the typed" = "    Ctrl+Maj ou Alt+Maj peuvent la changer sans que tu le voies : les noms";
-"    names then come out wrong (an \"@\" instead of a digit). If the game" = "    tapés sortent alors faux (un « @ » au lieu d'un chiffre). Si le jeu ne";
-"    does not find the name, a last try types it whatever the keyboard language." = "    trouve pas le nom, un dernier essai le tape quelle que soit la langue du clavier.";
 "1 BOOSTED jump: FSD supercharged ✓" = "1 saut BOOSTÉ : FSD surchargé ✓";
 "1 BOOSTED jump: scoop the cone first" = "1 saut BOOSTÉ : passe d'abord dans le cône";
 "Soft sound when a must-see site appears (Guardian, Thargoid, Titan, non-human signal, stellar phenomenon)" = "Son doux quand un site incontournable apparaît (Guardian, Thargoid, Titan, signal non humain, phénomène stellaire)";
@@ -1390,12 +1360,12 @@
 "  never goes ahead of a higher one. Folded: the best one only; unfolded: everything." = "  plus bas ne passe jamais devant un niveau plus haut. Replié : le meilleur seul ; déplié : tout.";
 "  Combat and" = "  Les signaux de combat et de";
 "here" = "ici";
-"A must-see site (★★★) stays, marked « here », until you leave its planet." = "Un site incontournable (★★★) reste affiché, marqué « ici », jusqu'à ce que tu quittes sa planète.";
+"A must-see site (★★★) stays, marked “here”, until you leave its planet." = "Un site incontournable (★★★) reste affiché, marqué « ici », jusqu'à ce que tu quittes sa planète.";
 "FirstFinder - Worth a look" = "FirstFinder - À voir";
 "Ranked by interest: ★★★ must see, ★★ rare, ★ worth seeing, no star: if you pass by." = "Classés par intérêt : ★★★ incontournable, ★★ rare, ★ à voir, sans étoile : si tu passes à côté.";
 "Worth a look in {system} ({count})" = "À voir dans {system} ({count})";
 "Everything worth a look in the current system, ranked by interest (the overlay shows the first {n} only)." = "Tout ce qui vaut le détour dans le système actuel, classé par intérêt (l'overlay n'en montre que les {n} premiers).";
-"+{n} more: « Worth a look » button in EDMC" = "+{n} autres : bouton « À voir » dans EDMC";
+"+{n} more: “Worth a look” button in EDMC" = "+{n} autres : bouton « À voir » dans EDMC";
 "Fuel to check: {v1}, up to {v2} t for {v3} ({v4} jump(s)). Scoopable star here: fill up to be safe" = "Carburant à vérifier : {v1}, jusqu'à {v2} t pour {v3} ({v4} saut(s)). Étoile ravitaillable ici : fais le plein par sécurité";
 "Fuel to check: {v1}, up to {v2} t for {v3} ({v4} jump(s)). Plot the route to check it" = "Carburant à vérifier : {v1}, jusqu'à {v2} t pour {v3} ({v4} saut(s)). Trace la route pour le contrôler";
 
@@ -1440,3 +1410,240 @@
 "Empire (gold)" = "Empire (or)";
 "Federation (blue-white)" = "Fédération (blanc-bleu)";
 "Alliance (turquoise)" = "Alliance (turquoise)";
+
+/* 1.2.24 : trous noirs proches */
+"Black holes nearby" = "Trous noirs proches";
+"Black hole: {v1}" = "Trou noir : {v1}";
+"Black holes within {n} ly" = "Trous noirs à moins de {n} al";
+"FirstFinder - Black holes nearby" = "FirstFinder - Trous noirs proches";
+"Known to Spansh (already visited)" = "Connus de Spansh (déjà visités)";
+"No known black hole within {n} ly." = "Aucun trou noir connu à moins de {n} al.";
+"None for now. Target a black hole in the galaxy map, or plot a route that goes through one." = "Aucun pour l'instant. Vise un trou noir dans la carte galactique, ou trace une route qui passe par un trou noir.";
+"Seen by the game (route or target)" = "Vus par le jeu (route ou cible)";
+"Undiscovered black holes are in no database: only the game sees them. In the galaxy map, filter the stars by type (black holes), then target one or plot a route: it shows here." = "Les trous noirs non découverts ne sont dans aucune base : seul le jeu les voit. Dans la carte galactique, filtre les étoiles par type (trous noirs), puis vise-en un ou trace une route : il s'affiche ici.";
+"black hole on your route" = "trou noir sur ta route";
+"black hole targeted" = "trou noir visé";
+"jump {n}" = "saut {n}";
+"probably undiscovered" = "sans doute non découvert";
+"targeted" = "visé";
+"unknown to the databases: probably undiscovered" = "inconnu des bases : sans doute non découvert";
+"{n} black holes" = "{n} trous noirs";
+"{v} ly" = "{v} al";
+
+/* 1.2.25 : débogage (détour, carburant, mégavaisseau, mises à jour) */
+"Auto jump stopped: detour to {v1}." = "Saut auto coupé : détour vers {v1}.";
+"FUEL: auto jump targets {v1} (scoopable, {v2} ly) to refuel before {v3}." = "CARBURANT : le saut auto vise {v1} (ravitaillable, {v2} al) pour faire le plein avant {v3}.";
+"position: navigation panel" = "position : panneau de navigation";
+"New version {v1} available: More ▾ > Update" = "Nouvelle version {v1} disponible : Plus ▾ > Mettre à jour";
+"FirstFinder is up to date ({v1})." = "FirstFinder est à jour ({v1}).";
+"Update check impossible (GitHub unreachable)." = "Vérification impossible (GitHub injoignable).";
+"Downloading FirstFinder {v1}…" = "Téléchargement de FirstFinder {v1}…";
+"FirstFinder {v1} installed: restart EDMC to use it." = "FirstFinder {v1} installé : relance EDMC pour l'utiliser.";
+"Update failed ({v1}): download it from the GitHub page." = "Mise à jour impossible ({v1}) : télécharge-la depuis la page GitHub.";
+"Update to version {v1}" = "Mettre à jour vers la version {v1}";
+"What is new (GitHub page)" = "Nouveautés (page GitHub)";
+"Check for updates" = "Rechercher une mise à jour";
+
+/* 1.2.27 : trous noirs et Wolf-Rayet à découvrir */
+"Wolf-Rayet on your route" = "Wolf-Rayet sur ta route";
+"Wolf-Rayet targeted" = "Wolf-Rayet visée";
+"Rare star: {v1}" = "Étoile rare : {v1}";
+"FirstFinder - Black holes and Wolf-Rayet nearby" = "FirstFinder - Trous noirs et Wolf-Rayet proches";
+"Black holes and Wolf-Rayet within {n} ly" = "Trous noirs et Wolf-Rayet à moins de {n} al";
+"Undiscovered black holes and Wolf-Rayet are in no database: only the game sees them. In the galaxy map, filter the stars by type, then target one (Alt+1, auto jump or by hand) or plot a route: it shows here, with a sound." = "Les trous noirs et Wolf-Rayet non découverts ne sont dans aucune base : seul le jeu les voit. Dans la carte galactique, filtre les étoiles par type, puis vise-en une (Alt+1, saut auto ou à la main) ou trace une route : elle s'affiche ici, avec un son.";
+"None for now. Target a black hole or a Wolf-Rayet in the galaxy map, or plot a route that goes through one." = "Aucune pour l'instant. Vise un trou noir ou une Wolf-Rayet dans la carte galactique, ou trace une route qui passe par l'un d'eux.";
+"No known black hole or Wolf-Rayet within {n} ly." = "Aucun trou noir ni Wolf-Rayet connu à moins de {n} al.";
+"{n} Wolf-Rayet" = "{n} Wolf-Rayet";
+"no black hole or Wolf-Rayet spotted yet" = "aucun trou noir ni Wolf-Rayet repéré pour l'instant";
+"● BLACK HOLE" = "● TROU NOIR";
+"✦ WOLF-RAYET" = "✦ WOLF-RAYET";
+"To discover" = "À découvrir";
+"“To discover near you” card: what to show" = "Carte « À découvrir près de toi » : ce qu'elle montre";
+"○ Undiscovered systems (known to the databases, never claimed)" = "○ Systèmes non découverts (connus des bases, jamais revendiqués)";
+"◐ Partial systems (planets, bio or rings left to scan)" = "◐ Systèmes partiels (planètes, bio ou anneaux à scanner)";
+"★ Guessed names unknown to the databases (Alt+1…)" = "★ Noms devinés inconnus des bases (Alt+1…)";
+"● Black holes" = "● Trous noirs";
+"✦ Wolf-Rayet stars" = "✦ Étoiles Wolf-Rayet";
+"Only black holes and Wolf-Rayet (hide everything else)" = "Seulement les trous noirs et Wolf-Rayet (cacher tout le reste)";
+"Black holes and Wolf-Rayet always come first. Undiscovered ones are in no database:{CR}only the game sees them, when a system is targeted (Alt+1…, auto jump, by hand){CR}or is on the route plotted in the galaxy map. Tip: in the galaxy map, filter the stars by type." = "Les trous noirs et Wolf-Rayet passent toujours en tête. Les non découverts ne sont dans aucune base :{CR}seul le jeu les voit, quand un système est visé (Alt+1…, saut auto, à la main){CR}ou est sur la route tracée dans la carte galactique. Astuce : dans la carte galactique, filtre les étoiles par type.";
+"Sound when a new black hole is spotted (low note falling)" = "Son quand un nouveau trou noir est repéré (note grave qui tombe)";
+"Sound when a new Wolf-Rayet is spotted (two bright notes rising)" = "Son quand une nouvelle Wolf-Rayet est repérée (deux notes claires qui montent)";
+"Once per star. Volume: Sounds tab." = "Une seule fois par étoile. Volume : onglet Sons.";
+"Black holes, Wolf-Rayet" = "Trous noirs, Wolf-Rayet";
+
+/* 1.2.29 : trous noirs et Wolf-Rayet probables, aide */
+"black hole or Wolf-Rayet?" = "trou noir ou Wolf-Rayet ?";
+"black hole?" = "trou noir ?";
+"Wolf-Rayet?" = "Wolf-Rayet ?";
+"unknown to the databases" = "inconnu des bases";
+"{mass} boxel · {what} · {state}" = "boxel {mass} · {what} · {state}";
+"◇ PROBABLE" = "◇ PROBABLE";
+"◇ Probable black holes / Wolf-Rayet (f, g, h boxels within 500 ly)" = "◇ Trous noirs / Wolf-Rayet probables (boxels f, g, h à moins de 500 al)";
+"The mass letter of a system name (a to h) gives the size of its main star. Black holes are mostly in e, f, g boxels, Wolf-Rayet in h boxels. Guessed names of the nearest f, g, h boxels, unknown to the databases, are shown as “probable” with an approximate distance (centre of the boxel). Target one (Alt+1…): the game gives the real star." = "La lettre de masse d'un nom de système (a à h) donne la taille de son étoile principale. Les trous noirs sont surtout dans les boxels e, f, g, les Wolf-Rayet dans les boxels h. Les noms devinés des boxels f, g, h les plus proches, inconnus des bases, sont montrés « probables » avec une distance approchée (centre du boxel). Vise-en un (Alt+1…) : le jeu donne la vraie étoile.";
+"  • Black holes and Wolf-Rayet (Settings > To discover): they come first in" = "  • Trous noirs et Wolf-Rayet (Réglages > À découvrir) : ils passent en tête de";
+"    \"To discover near you\", with their own mark and sound. Conditions:" = "    « À découvrir près de toi », avec leur repère et leur son. Conditions :";
+"    - ● BLACK HOLE / ✦ WOLF-RAYET (confirmed): the game gave the star type. That" = "    - ● TROU NOIR / ✦ WOLF-RAYET (confirmé) : le jeu a donné le type d'étoile. Ça";
+"      happens only when the system is targeted (Alt+1…, auto jump, by hand) or is" = "      n'arrive que quand le système est visé (Alt+1…, saut auto, à la main) ou est";
+"      on the route plotted in the galaxy map. Unknown to the databases = probably" = "      sur la route tracée dans la carte galactique. Inconnu des bases = sans doute";
+"      undiscovered. A sound plays once per star (low note: black hole; two bright" = "      non découvert. Un son joue une fois par étoile (note grave : trou noir ; deux notes";
+"      notes: Wolf-Rayet)." = "      claires : Wolf-Rayet).";
+"    - ◇ PROBABLE: guessed names of the nearest f, g, h boxels within 500 ly," = "    - ◇ PROBABLE : noms devinés des boxels f, g, h les plus proches, à moins de 500 al,";
+"      unknown to the databases. The mass letter of a name (a to h) gives the size" = "      inconnus des bases. La lettre de masse d'un nom (a à h) donne la taille";
+"      of the main star: black holes are mostly in e, f, g boxels, Wolf-Rayet in h" = "      de l'étoile principale : trous noirs surtout en boxels e, f, g, Wolf-Rayet en";
+"      boxels. The distance is approximate (centre of the boxel: up to 1,280 ly" = "      boxels h. La distance est approchée (centre du boxel : jusqu'à 1 280 al";
+"      wide for h). Target one with Alt+n: if its star is not rare, it is dropped." = "      de côté en h). Vise-en un avec Alt+n : si son étoile n'est pas rare, il est écarté.";
+"    - Undiscovered black holes and Wolf-Rayet are in no database. Tip: in the" = "    - Les trous noirs et Wolf-Rayet non découverts ne sont dans aucune base. Astuce : dans la";
+"      galaxy map, filter the stars by type, then target one." = "      carte galactique, filtre les étoiles par type, puis vise-en une.";
+"pristine?" = "vierge ?";
+"{what} ({mass} boxel)" = "{what} (boxel {mass})";
+
+/* 1.2.33 : une seule ligne trou noir / Wolf-Rayet */
+"  • Black holes and Wolf-Rayet (Settings > To discover): one line at a time, in" = "  • Trous noirs et Wolf-Rayet (Réglages > À découvrir) : une seule ligne à la fois,";
+"    2nd place in \"To discover near you\", shown even when folded (Wolf-Rayet first," = "    en 2e position de « À découvrir près de toi », visible même replié (Wolf-Rayet d'abord,";
+"    then black hole, otherwise the nearest probable). Conditions:" = "    puis trou noir, sinon le probable le plus proche). Conditions :";
+
+/* 1.2.36 : verdict dans la carte galactique, chances apprises des probables */
+"● BLACK HOLE · UNDISCOVERED" = "● TROU NOIR · NON DÉCOUVERT";
+"✦ WOLF-RAYET · UNDISCOVERED" = "✦ WOLF-RAYET · NON DÉCOUVERTE";
+"● BLACK HOLE · ALREADY DISCOVERED" = "● TROU NOIR · DÉJÀ DÉCOUVERT";
+"✦ WOLF-RAYET · ALREADY DISCOVERED" = "✦ WOLF-RAYET · DÉJÀ DÉCOUVERTE";
+"● BLACK HOLE · CHECKING…" = "● TROU NOIR · VÉRIFICATION…";
+"✦ WOLF-RAYET · CHECKING…" = "✦ WOLF-RAYET · VÉRIFICATION…";
+"● BLACK HOLE · DATABASES NOT REACHED" = "● TROU NOIR · BASES INJOIGNABLES";
+"✦ WOLF-RAYET · DATABASES NOT REACHED" = "✦ WOLF-RAYET · BASES INJOIGNABLES";
+"{what} ({mass} boxel, {pct})" = "{what} (boxel {mass}, {pct})";
+"      wide for h). Alt+n targets it (one try per press). The % is its learned chance:" = "      de côté en h). Alt+n le vise (un essai par appui). Le % est sa chance apprise :";
+"      every targeted probable is noted (not found, ordinary star, rare) and the best" = "      chaque probable visé est noté (introuvable, étoile ordinaire, rare) et la";
+"      chance comes first." = "      meilleure chance passe en premier.";
+"    - Best method: in the galaxy map, filter the stars by type (black holes," = "    - Meilleure méthode : dans la carte galactique, filtre les étoiles par type (trous";
+"      Wolf-Rayet) and click one. A banner tells at once: UNDISCOVERED (with the" = "      noirs, Wolf-Rayet) et clique sur l'une d'elles. Un bandeau dit aussitôt : NON";
+"      sound), ALREADY DISCOVERED, or CHECKING…." = "      DÉCOUVERT (avec le son), DÉJÀ DÉCOUVERT ou VÉRIFICATION….";
+
+/* 1.2.38 : chasse continue aux probables */
+"      wide for h). Alt+n starts a hunt: probables are targeted one after the other" = "      de côté en h). Alt+n lance une chasse : les probables sont visés l'un après l'autre";
+"      until a rare star is found or you press the key again. The % is the learned" = "      jusqu'à une étoile rare, ou jusqu'à un nouvel appui. Le % est la chance apprise :";
+"      chance: each try is noted (not found, ordinary star, rare), the best comes first." = "      chaque essai est noté (introuvable, étoile ordinaire, rare), la meilleure d'abord.";
+
+/* 1.2.44 : panneau de fin de chasse */
+"NO BLACK HOLE OR WOLF-RAYET FOUND" = "AUCUN TROU NOIR NI WOLF-RAYET TROUVÉ";
+"{n} probable(s) tried · route resumes" = "{n} probable(s) essayé(s) · reprise de l'itinéraire";
+"{n} probable(s) tried" = "{n} probable(s) essayé(s)";
+
+/* 1.2.44 : route tardive d'un probable */
+"● BLACK HOLE FOUND" = "● TROU NOIR TROUVÉ";
+"✦ WOLF-RAYET FOUND" = "✦ WOLF-RAYET TROUVÉE";
+"{name}: route plotted late by the game, ordinary star ({cls}): ignored" = "{name} : route tracée en retard par le jeu, étoile ordinaire ({cls}) : ignorée";
+
+/* 1.2.45 : ancienne cible remise */
+"{n} probable(s) tried · previous target restored" = "{n} probable(s) essayé(s) · ancienne cible remise";
+
+/* 1.2.46 : trous noirs / Wolf-Rayet découverts ou non */
+"already discovered" = "déjà découvert";
+"undiscovered ones (unknown to the databases)" = "non découverts (inconnus des bases)";
+"already discovered (grey, nearest within 500 ly)" = "déjà découverts (en gris, le plus proche à moins de 500 al)";
+"    - Settings > To discover: for black holes and for Wolf-Rayet, tick" = "    - Réglages > À découvrir : pour les trous noirs et pour les Wolf-Rayet, coche";
+"      “undiscovered”, “already discovered” (in grey, the nearest) or both." = "      « non découverts », « déjà découverts » (en gris, le plus proche) ou les deux.";
+
+/* 1.2.47 : portée des probables */
+"◇ Probable black holes / Wolf-Rayet (f, g, h boxels within the range below)" = "◇ Trous noirs / Wolf-Rayet probables (boxels f, g, h dans la portée ci-dessous)";
+"Range of the probables in ly (100-1000)" = "Portée des probables en al (100-1000)";
+"    - ◇ PROBABLE: guessed names of the nearest f, g, h boxels within 1000 ly," = "    - ◇ PROBABLE : noms devinés des boxels f, g, h les plus proches, à moins de 1000 al";
+"      range set in Settings > To discover (100 to 1000 ly)," = "      (portée réglable dans Réglages > À découvrir, de 100 à 1000 al),";
+
+/* 1.2.48 : portée automatique des probables */
+"Automatic range (the value above becomes the maximum)" = "Portée automatique (la valeur ci-dessus devient le maximum)";
+"Starts at 500 ly, grows by 100 ly every 30 s while the database checks are idle, and shrinks (down to 300 ly) when they are overloaded (many names waiting, or Spansh paused)." = "Part de 500 al, monte de 100 al toutes les 30 s quand les vérifications des bases sont au calme, et redescend (jusqu'à 300 al) quand elles saturent (beaucoup de noms en attente, ou Spansh en pause).";
+"      or automatic: it grows when the checks are idle and shrinks when they are busy;" = "      ou automatique : elle monte quand les vérifications sont au calme, baisse quand elles saturent ;";
+
+/* 1.2.54 : reprise du saut auto hors trajet */
+"Auto jump: no step left on the route" = "Saut auto : plus aucune étape sur le trajet";
+
+/* 1.2.56 : route tardive, saut auto arrêté */
+"The game route now leads to {name} (ordinary star, plotted late): choose another destination" = "La route du jeu mène maintenant à {name} (étoile ordinaire, tracée en retard) : choisis une autre destination";
+
+/* 1.2.59 : « Calculer » garde le grand voyage */
+"Long voyage kept (« ✕ » button to stop it)" = "Grand voyage gardé (bouton « ✕ » pour l'arrêter)";
+
+/* 1.2.59 : étape du grand voyage non tracée -> système voisin */
+"{name}: the game does not plot it and no known neighbour was found" = "{name} : le jeu ne le trace pas et aucun système voisin connu n'a été trouvé";
+"{name} cannot be plotted (permit or unknown name): heading to {near}" = "{name} ne peut pas être tracé (autorisation ou nom inconnu) : direction {near}";
+
+/* 1.2.63 : Partir explorer, destinations vérifiées (autorisation) */
+"{v1} needs a permit (refused by the game)" = "{v1} demande une autorisation (refusé par le jeu)";
+"{v1} is next to {v2}, refused by the game (permit)" = "{v1} est à côté de {v2}, refusé par le jeu (autorisation)";
+"{v1}: area under permit ({v2})" = "{v1} : zone sous autorisation ({v2})";
+"Checking the destination (permit)…" = "Vérification de la destination (autorisation)…";
+"{v1}: next suggestion shown, check it then “Go” again." = "{v1} : proposition suivante affichée, regarde-la puis « Y aller » à nouveau.";
+"{v1}: choose another destination." = "{v1} : choisis une autre destination.";
+"{v1}: if you have the permit, press “Go” again." = "{v1} : si tu as le permis, appuie encore sur « Y aller ».";
+"Found by FirstFinder (kept)" = "Trouvés par FirstFinder (gardés)";
+"None yet. Every black hole and Wolf-Rayet seen by the game is kept here, even after a restart." = "Aucun pour l’instant. Chaque trou noir et chaque Wolf-Rayet vus par le jeu sont gardés ici, même après une relance.";
+"visited by you" = "visité par toi";
+"found {date}" = "trouvé le {date}";
+"      A mass letter under 2 % chance is skipped; a hunt tries 15 names at most," = "      Une lettre de masse sous 2 % de chance est sautée ; une chasse essaie 15 noms au plus,";
+"      2 per boxel at most." = "      2 par boxel au plus.";
+"Black holes and Wolf-Rayet" = "Trous noirs et Wolf-Rayet";
+"Undiscovered" = "Non découverts";
+"Already discovered (by players or by you)" = "Déjà découverts (par les joueurs ou par toi)";
+"ALREADY DISCOVERED" = "DÉJÀ DÉCOUVERT";
+"VISITED BY YOU" = "VISITÉ PAR TOI";
+"CHECKING…" = "VÉRIFICATION…";
+"Found by FirstFinder, and known to players within {n} ly" = "Trouvés par FirstFinder, et connus des joueurs à moins de {n} al";
+"Black hole" = "Trou noir";
+
+/* 1.2.68 : fin de l'itinéraire sur la carte Partir explorer */
+"Route end: {v1}" = "Fin de l'itinéraire : {v1}";
+"Current route: {v1} step(s) left · {v2}" = "Itinéraire actuel : {v1} étape(s) restante(s) · {v2}";
+"No route to show." = "Aucun itinéraire à afficher.";
+"Start: {v1}" = "Départ : {v1}";
+"{v1} steps · {v2} · width {v3}" = "{v1} étapes · {v2} · largeur {v3}";
+"wheel: zoom · drag: move · double-click: whole route" = "molette : zoom · glisser : déplacer · double-clic : trajet entier";
+"Nearest refuel" = "Ravitaillement au plus près";
+"Refuel nearby" = "Ravitaillement proche";
+"FirstFinder - Refuel nearby" = "FirstFinder - Ravitaillement proche";
+"FirstFinder - Map" = "FirstFinder - Carte";
+
+/* 1.2.76 : Aide mise à jour */
+"  2. To explore: the \"Map\" button opens the map of the galaxy with 3 suggested" = "  2. Pour explorer : le bouton « Carte » ouvre la carte de la galaxie avec 3 voyages";
+"     journeys (near, medium, far); pick one then \"Go\"." = "     proposés (proche, moyen, lointain) ; choisis-en un puis « Y aller ».";
+"     galaxy map (Ctrl+V). Option: \"Auto jump\" types the name and plots the route for you" = "     carte galactique (Ctrl+V). Option : « Saut auto » tape le nom et trace la route pour toi";
+"  • Map (right of \"✕\"): map of the galaxy, your route and suggested journeys (see THE MAP)." = "  • Carte (à droite de « ✕ ») : la galaxie, ton itinéraire et des voyages proposés (voir LA CARTE).";
+"  • Worth a look: everything worth a detour in the current system, and the window" = "  • À voir : tout ce qui vaut le détour dans le système actuel, et la fenêtre";
+"    \"Black holes, Wolf-Rayet\"." = "    « Trous noirs, Wolf-Rayet ».";
+"  • Refuel nearby: the 3 nearest stations and the 3 nearest fleet carriers" = "  • Ravitaillement proche : les 3 stations et les 3 porte-vaisseaux les plus";
+"    where you can sell your exploration and exobiology data (Spansh), fitting your" = "    proches où vendre tes données d'exploration et d'exobio (Spansh), à la taille de ton";
+"    reframe). Two boxes choose what you sell. \"Go\" computes the route. A fleet" = "    recadrer). Deux cases choisissent ce que tu vends. « Y aller » calcule l'itinéraire. Un";
+"    carrier seen less than 30 days ago is preferred (it can move)." = "    porte-vaisseaux vu depuis moins de 30 jours est préféré (il peut bouger).";
+"  • More ▾: route history (each saved route is drawn on a map), copy the current" = "  • Plus ▾ : historique des itinéraires (chacun est dessiné sur une carte), copier le système";
+"    system or the final destination, clear the list, copy the full analysis, check" = "    actuel ou la destination finale, vider la liste, copier l'analyse complète, rechercher";
+"    for updates." = "    une mise à jour.";
+"  Settings > Overlay > Text > \"Banners shown\": 12 boxes to show or" = "  Réglages > Overlay > Texte > « Bandeaux affichés » : 12 cases pour montrer ou";
+"  Automatic FSS (experimental option, off by default): in an undiscovered system," = "  FSS automatique (option expérimentale, désactivée par défaut) : système non découvert,";
+"  or a known one with bodies missing from the databases, the FSS opens by itself for ~1 s" = "  ou connu mais avec des corps absents des bases, le FSS s'ouvre tout seul ~1 s (ta touche";
+"  (your \"Open FSS\" key, on the keyboard), the bar is read then the auto jump continues." = "  « Ouvrir le FSS », au clavier), la barre est lue puis le saut auto continue.";
+"  Known and complete system: \"Planets: …\" line taken from Spansh, without opening the FSS." = "  Système connu et complet : ligne « Planètes : … » tirée de Spansh, sans ouvrir le FSS.";
+"    - Window \"Black holes, Wolf-Rayet\" (button in \"Worth a look\"): one list with those" = "    - Fenêtre « Trous noirs, Wolf-Rayet » (bouton dans « À voir ») : une seule liste avec";
+"      seen by the game (kept even after a restart) and those already known to players" = "      ceux vus par le jeu (gardés même après une relance) et ceux déjà connus des joueurs";
+"      (Spansh, within 500 ly). Each line says UNDISCOVERED, ALREADY DISCOVERED or VISITED" = "      (Spansh, à moins de 500 al). Chaque ligne dit NON DÉCOUVERT, DÉJÀ DÉCOUVERT ou VISITÉ";
+"      BY YOU; two boxes filter the list, \"✕\" removes a line, \"Go\" plots a fast route." = "      PAR TOI ; deux cases filtrent la liste, « ✕ » retire une ligne, « Y aller » trace un itinéraire rapide.";
+"  • Grand voyage (Map, Medium or Far): the destination itself is chosen" = "  • Grand voyage (Carte, Moyen ou Lointain) : c'est la destination elle-même qui est choisie";
+"    \"Use jet-cone boost\" (route options)." = "    « Utiliser le boost du cône » (options de route).";
+"  enable \"Use jet-cone boost\" in the map route options." = "  active « Utiliser le boost du cône » dans les options de route de la carte.";
+"    Ctrl+Shift or Alt+Shift can switch it without you noticing. The names of systems are" = "    Ctrl+Maj ou Alt+Maj peuvent la changer sans que tu le voies. Les noms de systèmes sont";
+"    typed correctly whatever the language, without using your clipboard, but the game keys" = "    tapés correctement dans toutes les langues, sans toucher à ton presse-papiers, mais les";
+"    (map, confirm…) may no longer be in the same place." = "    touches du jeu (carte, valider…) peuvent ne plus être à la même place.";
+"    On any neutron star, it waits for your FSD to be supercharged (cone" = "    Sur toute étoile à neutrons, il attend que ton FSD soit surchargé (cône";
+"    When the tank gets too low, the auto jump goes to that scoopable star first, then" = "    Quand le réservoir devient trop bas, le saut auto va d'abord à cette étoile, puis";
+"    resumes the route." = "    reprend l'itinéraire.";
+"    route but stops the auto jump; {3} resumes it from where you are." = "    en cours mais coupe le saut auto ; {3} le relance de l'endroit où tu es.";
+"  • Every route is saved: More ▾ > Route history shows it on a map and replays it." = "  • Chaque itinéraire est enregistré : Plus ▾ > Historique des itinéraires le montre sur une carte et le rejoue.";
+"THE MAP (\"Map\" button)" = "LA CARTE (bouton « Carte »)";
+"  click a point. \"Go\" starts the route; one way or loop for 2 and 3." = "  clique un point. « Y aller » lance l'itinéraire ; aller simple ou boucle pour 2 et 3.";
+"  Your current route is drawn in pink (steps done in dark, next step circled) and the" = "  Ton itinéraire actuel est tracé en rose (étapes faites en sombre, prochaine cerclée) et la";
+"  map opens framed on it. A destination that needs a permit is reported before leaving." = "  carte s'ouvre cadrée dessus. Une destination sous autorisation est signalée avant le départ.";
+"  • Update: once a day at most, FirstFinder looks for a new version on GitHub. More ▾ >" = "  • Mise à jour : une fois par jour au plus, FirstFinder cherche une nouvelle version sur GitHub.";
+"    \"Update to version…\" installs it, then restart EDMC. By hand: replace load.py, L10n" = "    Plus ▾ > « Mettre à jour vers la version… » l'installe, puis relance EDMC. À la main : remplace";
+"    and the firstfinder/ folder. The donnees/ folder (your analyses, routes, learned names" = "    load.py, L10n et le dossier firstfinder/. Le dossier donnees/ (analyses, itinéraires, noms";
+"    and copied settings) is always kept." = "    appris et réglages copiés) est toujours gardé.";
+"rings" = "anneaux";
+"to discover" = "à découvrir";

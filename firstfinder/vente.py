@@ -525,7 +525,7 @@ def _redraw() -> None:
 def open_window(parent) -> None:
     from .core import _set_message
     if not S.pos:
-        _set_message(_L('Sell nearby: position unknown, make a jump first'))
+        _set_message(_L('Refuel nearby: position unknown, make a jump first'))
         return
     top = _w.get("top")
     try:
@@ -534,12 +534,12 @@ def open_window(parent) -> None:
     except tk.TclError:
         pass
     top = tk.Toplevel(parent, background=BG)
-    top.title(_L('FirstFinder - Sell nearby'))
+    top.title(_L('FirstFinder - Refuel nearby'))
     top.attributes("-topmost", True)
     _w.clear()
     _w["top"] = top
     size = pad_size()
-    tk.Label(top, text=_L('Sell nearby'), bg=BG, fg=TXT, font=(FONT, 14, "bold")).pack(
+    tk.Label(top, text=_L('Refuel nearby'), bg=BG, fg=TXT, font=(FONT, 14, "bold")).pack(
         anchor="w", padx=12, pady=(10, 0))
     # 1.2.0 (choix de l'auteur) : ce que l'on veut vendre, avec les noms du jeu
     checks = tk.Frame(top, bg=BG)

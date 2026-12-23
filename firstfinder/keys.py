@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import sys
 
+from .i18n import _L
 from .constants import (
     DEFAULT_EXTRA,
     DEFAULT_KEYS,
@@ -29,13 +30,18 @@ from .core import (
 )
 
 
+def _keys_human(text: str) -> str:
+    """1.2.76 : « Shift » ou « Maj » selon la langue d'EDMC (affichage seulement)."""
+    return re.sub(r"\b(?:Shift|Maj)\b", _L('Shift'), str(text or ""))
+
+
 def _shortcut_text(group: str, n: int) -> str:
     """Libelle du raccourci pour la ligne n : 'Ctrl+1', 'Alt+2', 'Ctrl+Alt+3'."""
     if group == "sys":
-        return f"{_mods_text(K_MODCOPY, 'Ctrl')}+{n}"
+        return _keys_human(f"{_mods_text(K_MODCOPY, 'Ctrl')}+{n}")
     if group == "around":
-        return f"{_mods_text(K_MODBOXEL, 'Alt')}+{n}"
-    return f"{_mods_text(K_MODROUTE, 'Ctrl+Shift')}+{n}"
+        return _keys_human(f"{_mods_text(K_MODBOXEL, 'Alt')}+{n}")
+    return _keys_human(f"{_mods_text(K_MODROUTE, 'Ctrl+Shift')}+{n}")
 
 
 def _vk_from_scancode(scan: int) -> int:

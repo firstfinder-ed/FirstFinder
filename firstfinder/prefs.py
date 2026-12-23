@@ -696,11 +696,11 @@ def _build_prefs(parent) -> tk.Frame:
 
     t = it_sub(_L('Path'))
     t.title(_L('Jump-by-jump route'), tip=(
-        _L('Fuel is simulated at each change: refuels happen on known scoopable stars (« REFUEL HERE »). Each route is saved in donnees/itineraires (« Routes… » button to replay it).')))
+        _L('Fuel is simulated at each change: refuels happen on known scoopable stars (“REFUEL HERE”). Each route is saved in donnees/itineraires (More ▾ > Route history to replay it).')))
     t.check(_L('Enable the route to the destination'), "route",
             tip=_L('Destination bar, steps and detours in the FirstFinder window.'))
     t.check(_L("Plot the route with Spansh (your ship's range and fuel)"), "route_spansh",
-            tip=_L('Exact plotter: range, fuel, neutrons. The mode (Auto, Fast, Economical, Neutrons), « FSD supercharged » and « Auto jump » are chosen in the FirstFinder window, under the destination.'), indent=1, parent="route")
+            tip=_L('Exact plotter: range, fuel, neutrons. The mode (Auto, Fast, Economical, Neutrons), “FSD supercharged” and “Auto jump” are chosen in the FirstFinder window, under the destination.'), indent=1, parent="route")
     t.check(_L('Start from the route plotted in the galaxy map'), "route_game", indent=1, parent="route")
     t.check(_L('Replace steps with systems to discover'), "route_subst",
             tip=_L('A step is only replaced by something better: undiscovered, guessed boxel (missing from databases), no known body, then partial. Boxel not found in the game: the original step is targeted.'),
@@ -733,21 +733,21 @@ def _build_prefs(parent) -> tk.Frame:
             tip=_L('Without opening the map yourself.'))
     t.field(_L('Delay after arrival'), "autotarget_delay", "s")
     t.field(_L('System search speed'), "autotarget_speed", "%",
-            tip=_L('Too fast: the game answers « unknown system ». 400 at most recommended.'))
+            tip=_L('Too fast: the game answers “unknown system”. 400 at most recommended.'))
     t.field(_L('Speed of the other keys'), "autotarget_speed_val", "%",
             tip=_L('Flight, icons and confirmation.'))
     try:
         from .autotarget import binds_report
         t.title(_L('Game keys'), tip=(
-            _L('Highway: enable « Use FSD cone boost » in the galaxy map route options so the game goes through neutron stars.')))
+            _L('Highway: enable “Use jet-cone boost” in the galaxy map route options so the game goes through neutron stars.')))
         t.label(binds_report())
     except Exception as ex:
         logger.debug("Rapport des touches indisponible", exc_info=ex)
 
     t = it_sub("Exploration")
     t.title(_L('Undiscovered systems (chances measured from your journals)'), tip=(
-        _L('The game says « discovered » as soon as a player has sold the star, even without EDDN: near the bubble (under 5000 ly from Sol), ~1 % of systems with no known body are really pristine. The chances shown come from the distance to Sol, the system size (a, b better than d, e) and your arrivals (learnt at each jump).')))
-    t.field(_L('Go exploring: minimum distance from Sol'), "explore_min", "al")
+        _L('The game says “discovered” as soon as a player has sold the star, even without EDDN: near the bubble (under 5000 ly from Sol), ~1 % of systems with no known body are really pristine. The chances shown come from the distance to Sol, the system size (a, b better than d, e) and your arrivals (learnt at each jump).')))
+    t.field(_L('Map: minimum distance from Sol'), "explore_min", "al")
     t.field(_L('Minimum chance for a detour with no known body'), "chance_min", "%")
     t.check(_L('Already discovered on arrival: copy the next candidate straight away'), "switch")
 
@@ -757,7 +757,7 @@ def _build_prefs(parent) -> tk.Frame:
     t.field(_L('Auto mode: highway beyond'), "highway_min", "al")
     t.field(_L('Spansh efficiency'), "highway_eff", "%",
             tip=_L('Lower = more detours through neutron stars.'))
-    t.combo(_L('System for the « Back to the bubble » button'), K_HOME, lambda v: v.strip() or None, capture=False,
+    t.combo(_L('System for the “Back to the bubble” button'), K_HOME, lambda v: v.strip() or None, capture=False,
             default="Sol")
 
     # ---- Boxels
@@ -777,7 +777,7 @@ def _build_prefs(parent) -> tk.Frame:
     t.check(_L('Confirm with Enter after pasting'), "pasteenter")
     t.check(_L('Type the text key by key instead of Ctrl+V (if pasting is ignored)'), "pastemode")
     t.note(
-        _L("When an estimated number already exists in a database, the plugin moves to the\nnext number (up to the limit above) instead of stopping.\nWith a destination, « next » picks the boxel most in line.\nThe cursor must already be in the map's search field.\nStar check: paste a boxel, plot the route; the game shows the star\nclass. Scoopable: direct route. Otherwise: the next boxel is copied.\nPasting on its own: Settings > Experimental.")
+        _L("When an estimated number already exists in a database, the plugin moves to the\nnext number (up to the limit above) instead of stopping.\nWith a destination, “next” picks the boxel most in line.\nThe cursor must already be in the map's search field.\nStar check: paste a boxel, plot the route; the game shows the star\nclass. Scoopable: direct route. Otherwise: the next boxel is copied.\nPasting on its own: Settings > Experimental.")
     )
 
     # ---- Raccourcis
@@ -806,7 +806,7 @@ def _build_prefs(parent) -> tk.Frame:
     t.combo(_L('Run the bubble around the ship'), K_KEY_SCAN, None, False, DEFAULT_EXTRA[K_KEY_SCAN], True, True)
     t.combo(_L('Show / hide the overlay'), K_KEY_OVL, None, False, DEFAULT_EXTRA[K_KEY_OVL], True, True)
     t.combo(_L('Copy the whole analysis'), K_KEY_ANALYSIS, None, False, DEFAULT_EXTRA[K_KEY_ANALYSIS], True, True)
-    t.combo(_L('Go exploring (destination outside the bubble)'), K_KEY_EXPLORE, None, False, DEFAULT_EXTRA[K_KEY_EXPLORE], True, True)
+    t.combo(_L('Map (destination outside the bubble)'), K_KEY_EXPLORE, None, False, DEFAULT_EXTRA[K_KEY_EXPLORE], True, True)
     t.combo(_L('Auto jump: target the next step now'), K_KEY_TARGET, None, False, DEFAULT_EXTRA[K_KEY_TARGET], True, True)
     t.combo(_L('Copy the current system (if needed)'), K_KEY_HERE, None, False, DEFAULT_EXTRA[K_KEY_HERE], True, True)
     t.combo(_L('Copy the final destination'), K_KEY_DEST, None, False, DEFAULT_EXTRA[K_KEY_DEST], True, True)
@@ -814,7 +814,7 @@ def _build_prefs(parent) -> tk.Frame:
     hk_status = t.label(_hotkey_status_text())
     t.button(_L('Refresh the diagnosis'), lambda: hk_status.config(text=_hotkey_status_text()))
     t.note(
-        _L('Press a shortcut: the « received » counter should go up. Otherwise Windows\nrefused the combination (taken elsewhere) or the game runs as administrator\n(then run EDMC as administrator). Actions also show in the overlay.')
+        _L('Press a shortcut: the “received” counter should go up. Otherwise Windows\nrefused the combination (taken elsewhere) or the game runs as administrator\n(then run EDMC as administrator). Actions also show in the overlay.')
     )
 
     # ---- Overlay (sous-menus : la page est trop grande pour un seul ecran)
@@ -891,14 +891,14 @@ def _build_prefs(parent) -> tk.Frame:
     t.title(_L('Banners shown'))
     _banners_block(t)
     t.title(_L('Details'))
-    t.check(_L('« FIRSTFINDER » title (EDMCOverlay mode)'), "o_title")
+    t.check(_L('“FIRSTFINDER” title (EDMCOverlay mode)'), "o_title")
     t.check(_L('Shortcut shown in accent colour at the start of each line'), "o_short")
     t.check(_L('Arrival star on the system line'), "o_star")
     t.check(_L('FSS spectrum: capture of the bar when the FSS opens (pristine system) and line of the planet types present'), "fss_spectre")
     t.check(_L('Folded overlay: one line per card (fuel alert kept), unfolded while a key below is held'), "o_fold")
     t.combo(_L('Keys that unfold (separated by commas: Ctrl, Alt, Shift, Win, F1, Num0, A…)'), K_FOLD_KEYS, _parse_fold_keys, capture=False)
     t.note(
-        _L('Type the keys on the keyboard, separated by commas (e.g. Ctrl, Alt, Shift, F1).\nOne key per entry, without « + »: Ctrl+A is refused. Holding one is enough.\nAllowed keys: Ctrl, Alt, Shift (or Maj), Win, F1 to F24, Num0 to Num9, a letter\nor a digit, Space, Tab, Enter, Up, Down, Left, Right, Ins, Del, Home,\nEnd, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².\n« OK » on the right of the field = valid entry; otherwise, Ctrl, Alt, Shift is used.')
+        _L('Type the keys on the keyboard, separated by commas (e.g. Ctrl, Alt, Shift, F1).\nOne key per entry, without “+”: Ctrl+A is refused. Holding one is enough.\nAllowed keys: Ctrl, Alt, Shift (or Maj), Win, F1 to F24, Num0 to Num9, a letter\nor a digit, Space, Tab, Enter, Up, Down, Left, Right, Ins, Del, Home,\nEnd, PgUp, PgDn, NumPlus, NumMinus, NumMul, NumDiv, ².\n“OK” on the right of the field = valid entry; otherwise, Ctrl, Alt, Shift is used.')
     )
     t.check(_L('Compact text (short details)'), "compact")
     t.field(_L('Lines per section (1-5)'), "results")
@@ -985,7 +985,7 @@ def _build_prefs(parent) -> tk.Frame:
         logger.debug("Combobox indisponible", exc_info=ex)
     t.row += 1
     t.note(
-        _L('« FirstFinder » also sets the look below (panel, dark background, margin 0,\ndetail under the name...). The other themes only change the colours.')
+        _L('“FirstFinder” also sets the look below (panel, dark background, margin 0,\ndetail under the name...). The other themes only change the colours.')
     )
     t.title(_L('Card look'))
     t.field(_L('Text size in % (60-200)'), "ovscale")
@@ -1039,17 +1039,42 @@ def _build_prefs(parent) -> tk.Frame:
     )
 
 
+    # ---- A decouvrir (1.2.27, demande de l'auteur) : filtres de la carte « À découvrir près de toi »
+    t = new_tab(_L('To discover'))
+    t.title(_L('“To discover near you” card: what to show'))
+    t.check(_L('○ Undiscovered systems (known to the databases, never claimed)'), "td_undisc")
+    t.check(_L('◐ Partial systems (planets, bio or rings left to scan)'), "td_partial")
+    t.check(_L('★ Guessed names unknown to the databases (Alt+1…)'), "td_guess")
+    t.check(_L('● Black holes'), "td_bh")
+    # 1.2.46 (demande de l'auteur) : non decouverts, deja decouverts, ou les deux (cocher les deux)
+    t.check(_L('undiscovered ones (unknown to the databases)'), "td_bh_new", indent=1, parent="td_bh")
+    t.check(_L('already discovered (grey, nearest within 500 ly)'), "td_bh_known", indent=1, parent="td_bh")
+    t.check(_L('✦ Wolf-Rayet stars'), "td_wr")
+    t.check(_L('undiscovered ones (unknown to the databases)'), "td_wr_new", indent=1, parent="td_wr")
+    t.check(_L('already discovered (grey, nearest within 500 ly)'), "td_wr_known", indent=1, parent="td_wr")
+    t.check(_L('◇ Probable black holes / Wolf-Rayet (f, g, h boxels within the range below)'), "td_prob",
+            tip=_L('The mass letter of a system name (a to h) gives the size of its main star. Black holes are mostly in e, f, g boxels, Wolf-Rayet in h boxels. Guessed names of the nearest f, g, h boxels, unknown to the databases, are shown as “probable” with an approximate distance (centre of the boxel). Target one (Alt+1…): the game gives the real star.'))
+    t.field(_L('Range of the probables in ly (100-1000)'), "td_prob_ly", indent=1, parent="td_prob")
+    t.check(_L('Automatic range (the value above becomes the maximum)'), "td_prob_auto", indent=1, parent="td_prob",
+            tip=_L('Starts at 500 ly, grows by 100 ly every 30 s while the database checks are idle, and shrinks (down to 300 ly) when they are overloaded (many names waiting, or Spansh paused).'))
+    t.check(_L('Only black holes and Wolf-Rayet (hide everything else)'), "td_only")
+    t.note(_L('Black holes and Wolf-Rayet always come first. Undiscovered ones are in no database:\nonly the game sees them, when a system is targeted (Alt+1…, auto jump, by hand)\nor is on the route plotted in the galaxy map. Tip: in the galaxy map, filter the stars by type.'))
+    t.title(_L('Sounds'))
+    t.check(_L('Sound when a new black hole is spotted (low note falling)'), "snd_bh")
+    t.check(_L('Sound when a new Wolf-Rayet is spotted (two bright notes rising)'), "snd_wr")
+    t.note(_L('Once per star. Volume: Sounds tab.'))
+
     # ---- Points d'interet du systeme actuel (0.69.0, demande de l'auteur)
     t = new_tab(_L('Points of interest'))
-    t.title(_L('« Worth a look » card: what is worth the detour in the current system'))
-    t.check(_L('Show the « Worth a look » card (right of the system slip)'), "poi")
+    t.title(_L('“Worth a look” card: what is worth the detour in the current system'))
+    t.check(_L('Show the “Worth a look” card (right of the system card)'), "poi")
     t.check(_L("In the ship's cockpit"), "poi_ship")
     t.check(_L('In the system map'), "poi_sysmap")
     t.check(_L('Soft sound when a must-see site appears (Guardian, Thargoid, Titan, non-human signal, stellar phenomenon)'), "poi_snd")
     t.note(
         _L('Folded: only the best point. Unfolded (unfold key held): all points.\nA point disappears once you have been there: approach to the planet, probe, landing,\nsupercruise exit on the body or arrival at the signal.')
     )
-    t.note(_L('A must-see site (★★★) stays, marked « here », until you leave its planet.'))
+    t.note(_L('A must-see site (★★★) stays, marked “here”, until you leave its planet.'))
     t.title(_L('What is detected'))
     t.check(_L('1) System signals: notable stellar phenomena, non-human signals,'), "poi_sys")
     t.note(
@@ -1084,11 +1109,11 @@ def _build_prefs(parent) -> tk.Frame:
     t.help(_L('They only save time: everything else in FirstFinder works without them.'), indent=0)
     t.title(_L('Auto jump'))
     t.check(_L('After each arrival, target the next step in the galaxy map'), "autotarget",
-            tip=_L('Opens the map, searches for the system, plots the route and closes. The « Auto jump » button of the FirstFinder window does the same. Delay and speeds: Route > Auto jump.'))
+            tip=_L('Opens the map, searches for the system, plots the route and closes. The “Auto jump” button of the FirstFinder window does the same. Delay and speeds: Route > Auto jump.'))
     t.check(_L('Boxel not found: try the next names in the map (up to 15)'), "boxel_hunt",
             tip=_L('With Alt+1…: if the game does not know the guessed name, the next one is tried without closing the map. Unticked: a single try.'))
     t.check(_L('Star not scoopable: paste the next boxel into the map straight away'), "starpaste",
-            tip=_L('With « Check the star of the plotted boxel » (Boxels tab): when the plotted system has a non-scoopable star, the next boxel is pasted (Ctrl+V, then Enter if ticked) into the map search field. Unticked: it is only copied, you paste it yourself.'))
+            tip=_L('With “Check the star of the plotted boxel” (Boxels tab): when the plotted system has a non-scoopable star, the next boxel is pasted (Ctrl+V, then Enter if ticked) into the map search field. Unticked: it is only copied, you paste it yourself.'))
     t.title(_L('Automatic discovery scanner (once per system)'))
     t.check(_L('Fire the scanner on arrival in each system'), "honk")
     t.combo(
@@ -1096,7 +1121,7 @@ def _build_prefs(parent) -> tk.Frame:
         lambda v: _parse_combo(v, allow_bare=True), False, "", True, True, True,
     )
     t.note(
-        _L("Where to find this key: the game has no « scanner » command. The scanner is a\nmodule placed in a fire group and is triggered with Primary fire or Secondary fire.\nIn the game: Options > Controls > Ship controls > Weapons > Primary fire (or\nSecondary fire, whichever triggers the scanner). Keep the joystick button in\nthe 1st slot and put a free KEYBOARD key in the 2nd slot (e.g. Insert, End), then enter\nthe same key here. The plugin cannot simulate a joystick button.\nThe plugin switches the HUD to analysis mode if needed (KEYBOARD key « HUD mode »),\nand goes back to the scanner's fire group once it has seen it work.")
+        _L("Where to find this key: the game has no “scanner” command. The scanner is a\nmodule placed in a fire group and is triggered with Primary fire or Secondary fire.\nIn the game: Options > Controls > Ship controls > Weapons > Primary fire (or\nSecondary fire, whichever triggers the scanner). Keep the joystick button in\nthe 1st slot and put a free KEYBOARD key in the 2nd slot (e.g. Insert, End), then enter\nthe same key here. The plugin cannot simulate a joystick button.\nThe plugin switches the HUD to analysis mode if needed (KEYBOARD key “HUD mode”),\nand goes back to the scanner's fire group once it has seen it work.")
     )
     t.field(_L('Key hold time in seconds (1-10)'), "honkhold")
     t.field(_L('Delay after arrival in seconds (0-30)'), "honkdelay")
@@ -1109,14 +1134,14 @@ def _build_prefs(parent) -> tk.Frame:
     t.title(_L('Automatic FSS'))
     t.check(_L('After the scanner, open the FSS by itself to read the spectrum (planet types), then close it'), "fss_auto")
     t.note(
-        _L('Undiscovered or partial systems (honk below 100 %), before auto jump. You need a KEYBOARD key for\n« Open FSS » in the game (Options > Controls > Ship controls > Full\nSpectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses\n« Set speed to 0% » (KEYBOARD key needed, Ship\ncontrols > Flight throttle), then puts the throttle back to 100% when leaving (« Set speed to\n100% », KEYBOARD key too). With a throttle, move it to take back control.\nAlso needs « FSS spectrum » ticked in Overlay.')
+        _L('Undiscovered systems, or known ones with bodies missing from the databases, before auto jump. You need a KEYBOARD key for\n“Open FSS” in the game (Options > Controls > Ship controls > Full\nSpectrum System Scanner mode). The game only opens the FSS at zero throttle: the plugin first presses\n“Set speed to 0%” (KEYBOARD key needed, Ship\ncontrols > Flight throttle), then puts the throttle back to 100% when leaving (“Set speed to\n100%”, KEYBOARD key too). With a throttle, move it to take back control.\nAlso needs “FSS spectrum” ticked in Overlay.')
     )
 
     t.title(_L('Emergency close of Elite Dangerous'))
     t.check(_L('Enable the emergency close (two presses within 5 s)'), "kill")
     t.combo(_L('Close key (² = key below Esc on AZERTY)'), K_KILLKEY, None, False, "Ctrl+\u00b2")
     t.note(
-        _L('Active everywhere in the game (ship, SRV, on foot, maps, menus) and in EDMC,\neven when the other shortcuts are limited to the cockpit.\nRefused in combat or interdiction against another player (« combat logging »,\npunished by Frontier). Against an NPC, or if the game is frozen, it stays allowed.\nLimit: during an interdiction, the game only says a player is involved at the end\n(or if you targeted them before); the plugin cannot know earlier.')
+        _L('Active everywhere in the game (ship, SRV, on foot, maps, menus) and in EDMC,\neven when the other shortcuts are limited to the cockpit.\nRefused in combat or interdiction against another player (“combat logging”,\npunished by Frontier). Against an NPC, or if the game is frozen, it stays allowed.\nLimit: during an interdiction, the game only says a player is involved at the end\n(or if you targeted them before); the plugin cannot know earlier.')
     )
 
     # ---- Expert (0.71.0) : requetes et mode EDMCOverlay de secours, inutiles a un debutant
@@ -1343,7 +1368,7 @@ def _mode_banner(outer, simple, adv):
     btns: dict[str, tk.Label] = {}
     hints = {
         "simple": _L('The essential settings. Everything else is in advanced mode.'),
-        "avance": _L('All settings, sorted by topic. Hover over a « ? » for the explanation.'),
+        "avance": _L('All settings, sorted by topic. Hover over a “?” for the explanation.'),
     }
 
     def show(mode: str) -> None:
@@ -1462,7 +1487,7 @@ _BANNERS = (
     ("o_bio", _L('System bio')), ("o_route", _L('Route')),
     ("o_scans", _L('Planet scan values')), ("poi", _L('Worth a look (points of interest)')),
     ("o_fuel", _L('Fuel alert')), ("radar", _L('Surface mini radar')),
-    ("o_toast", _L('Action messages')), ("o_banner", _L('« UNDISCOVERED » banner on arrival')),
+    ("o_toast", _L('Action messages')), ("o_banner", _L('“UNDISCOVERED” banner on arrival')),
 )
 
 

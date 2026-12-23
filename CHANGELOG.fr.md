@@ -2,6 +2,420 @@
 
 [English](CHANGELOG.md) · Français
 
+## 1.2.76 — 2026-12-23
+
+- En anglais, la ligne de l'étoile et des planètes (« F star · Planets: … ») est de nouveau en
+  haut de la carte du système ; elle tombait tout en bas, et disparaissait overlay replié.
+- Aide remise à jour : Carte, Ravitaillement proche, À voir, trous noirs et Wolf-Rayet,
+  historique des itinéraires, mises à jour.
+- Les raccourcis sont écrits dans la langue d'EDMC (« Ctrl+Maj+J » en français, « Ctrl+Shift+J »
+  en anglais), les types de planètes de la ligne « Scans planètes » aussi (« métal élevé » au
+  lieu de « High metal content world »), et le radar de surface a la bonne virgule. Tant que le
+  jeu n'a pas donné sa langue, les noms d'espèces suivent celle d'EDMC.
+- « À découvrir près de toi » : la raison de la proposition n'est plus coupée à 40 lettres.
+- Des mots restés en français dans l'interface anglaise sont traduits (anneaux dans « À voir »,
+  libellés de l'itinéraire). « Partir explorer » s'appelle Carte aussi dans les réglages et messages.
+- Plusieurs phrases et bulles d'aide corrigées en français.
+
+## 1.2.75 — 2026-12-23
+
+- Saut auto : de retour dans un système à étoile à neutrons où le FSD avait déjà été
+  surchargé, l’étape suivante était visée tout de suite, sans attendre la nouvelle surcharge.
+  Un saut efface maintenant toujours la surcharge.
+
+## 1.2.74 — 2026-12-23
+
+- Chasse aux trous noirs : un probable à étoile ordinaire (TTS, B…) ne fait plus taper le boxel
+  suivant par la vérification d’étoile dans la recherche de la carte, par-dessus le nom suivant
+  (noms bizarres à 1 ou 2 lettres).
+- Fin d’une chasse lancée pendant l’attente de surcharge sur une étoile à neutrons : l’étape
+  suivante est revisée (portée ×4) au lieu d’un nouveau calcul de l’itinéraire.
+
+## 1.2.73 — 2026-12-23
+- Carte : à l'ouverture, la vue est cadrée sur l'itinéraire actuel (ta position et les étapes restantes, jusqu'à la fin).
+
+## 1.2.72 — 2026-12-23
+- Le bouton « Ravitaillement au plus près » devient « Ravitaillement proche » et change de place avec « Carte » : « Carte » est à droite de ✕, « Ravitaillement proche » sur la deuxième ligne.
+
+## 1.2.71 — 2026-12-23
+- Boutons renommés : « Carte » (vendre au plus près) devient « Ravitaillement au plus près », et sa fenêtre s'appelle « Ravitaillement proche ». « Partir explorer » devient « Carte ».
+- Dans la carte, un titre « Itinéraire » est ajouté au-dessus de Proche, Moyen, Lointain et Manuel.
+
+## 1.2.70 — 2026-12-23
+- Carte « Partir explorer » : tout l'itinéraire actuel est tracé (étapes faites en sombre, reste en rose, prochaine étape cerclée), avec le nombre d'étapes et la distance restantes. La fin de l'itinéraire reste marquée.
+- Fenêtre des itinéraires enregistrés : l'itinéraire sélectionné s'affiche sur une carte (départ, étapes, fin). Molette pour zoomer, glisser pour se déplacer, double-clic pour revoir le trajet entier.
+
+## 1.2.68 — 2026-12-22
+
+- Carte « Partir explorer » : la fin de l'itinéraire en cours est affichée (carré rose avec son
+  nom et sa distance, pointillé depuis ta position).
+
+## 1.2.67 — 2026-12-22
+
+- Fenêtre des trous noirs : une seule liste avec les trous noirs et Wolf-Rayet trouvés par
+  FirstFinder (gardés) et ceux déjà découverts par les joueurs (Spansh, à moins de 500 al).
+  Chaque ligne écrit la sorte (Trou noir / Wolf-Rayet) et un badge NON DÉCOUVERT / DÉJÀ
+  DÉCOUVERT / VISITÉ PAR TOI. Deux cases, « Non découverts » et « Déjà découverts », filtrent la
+  liste (retenues). ✕ retire une étoile trouvée de la liste.
+
+## 1.2.66 — 2026-12-22
+
+- Chasse aux trous noirs (Alt+n sur un probable) : une lettre de masse dont la chance apprise
+  est sous 2 % est sautée (les boxels f en ce moment), 2 noms au plus par boxel et 15 noms au
+  plus par chasse (avant : 40). Le 22/12, 30 des 39 noms étaient des boxels f à 1 %.
+- Chaque trou noir et chaque Wolf-Rayet vus par le jeu sont maintenant gardés (fichier de
+  données), même après une relance ; pas encore visités, ils reviennent dans « À découvrir
+  près de toi ».
+- « Y aller » sur un trou noir ou une Wolf-Rayet de la fenêtre des trous noirs trace un
+  itinéraire rapide (sans autoroute à neutrons, pas économique), sans changer le réglage.
+
+## 1.2.65 — 2026-12-22
+
+- Le panneau de fin de chasse « AUCUN TROU NOIR NI WOLF-RAYET TROUVÉ » reste maintenant
+  vraiment affiché au moins 3,5 s (le temps où il est masqué, carte galactique ou jeu en
+  arrière-plan, ne compte pas). L’itinéraire reprend seulement après. « TROU NOIR TROUVÉ »
+  reste affiché au moins 3 s.
+
+## 1.2.64 — 2026-12-22
+
+- Saut auto, carburant : sur une étoile à neutrons, le contrôle du carburant tournait avant la
+  surcharge et jugeait le saut boosté « en plusieurs sauts » : il était sauté à chaque étoile
+  (8 étoiles à neutrons de suite, 32 t → 1,8 t). Une surcharge attendue compte maintenant comme un
+  saut boosté, et le détour pour écoper part quand on arriverait avec moins de deux sauts complets.
+
+## 1.2.63 — 2026-12-22
+
+- « Partir explorer » : les destinations sont vérifiées (autorisation) avant le départ. Un système
+  refusé par le jeu (retenu dans `donnees/permis.json`), ou un nom deviné juste à côté, n'est plus
+  proposé : la proposition suivante s'affiche. Une zone où Spansh connaît un système sous
+  autorisation demande un second « Y aller » (tu as peut-être le permis). Limite : un système
+  vierge sous autorisation est inconnu des bases, il n'est appris qu'au premier refus du jeu.
+
+## 1.2.62 — 2026-12-22
+
+- Le bouton « Copier #1 » (et Ctrl+chiffre dans la fenêtre EDMC) copie de nouveau dans le
+  presse-papiers. Depuis la 1.2.58, rien n’était copié avec le ciblage auto. Le ciblage en jeu
+  ne touche toujours pas au presse-papiers.
+
+## 1.2.61 — 2026-12-22
+
+- « Calculer » marche de nouveau avec la destination d'un grand voyage (la 1.2.59 gardait le
+  voyage et ne calculait rien).
+- Une destination refusée par Spansh (inconnue ou sous autorisation) est remplacée par le système
+  connu le plus proche qui ne demande pas d'autorisation. Grand voyage : après deux refus dans le
+  même secteur (zone sous autorisation), le voisin est pris dans un autre secteur, 3 essais au plus.
+
+## 1.2.60 — 2026-12-21
+
+- Saut auto : à l'ouverture de la carte galactique, le jeu peut retracer sa route vers une
+  destination du trajet en cours (par exemple la fin d'un grand voyage). Elle était prise pour un
+  détour choisi par le joueur : le saut auto se coupait et la carte restait ouverte. Le ciblage
+  continue maintenant.
+
+## 1.2.59 — 2026-12-21
+
+- Saut auto : une longue route (des milliers d'années-lumière) peut prendre plus de 10 s au jeu.
+  FirstFinder attend plus longtemps, selon la distance, et ne refait plus d'appui long, qui
+  effaçait la route tout juste arrivée.
+- « Calculer » avec la destination d'un grand voyage garde le voyage (avant : remplacé par un
+  trajet Spansh vers le système connu le plus proche).
+- Grand voyage : une étape que le jeu ne trace pas (nom deviné absent, ou système sous
+  autorisation) est remplacée par le système connu de Spansh le plus proche (150 al au plus),
+  puis visée.
+
+## 1.2.58 — 2026-12-21
+
+- Le presse-papiers n'est plus utilisé par le ciblage auto : les noms de systèmes sont tapés en
+  caractères Unicode dans la recherche de la carte galactique (pas de « @ », même en AZERTY), et
+  Alt+n ne copie plus le nom. Maj+1 tape le dernier nom quand il n'est pas dans le presse-papiers.
+
+## 1.2.57 — 2026-12-21
+
+- Le saut auto visait des étapes déjà passées : après le remplacement d'une étape, une nouvelle
+  visée pouvait partir pendant le saut, ou depuis un trajet déjà remplacé. Cette visée en plus
+  (1.2.53) est retirée ; l'arrivée dans le système d'origine d'une étape remplacée compte
+  toujours.
+- Étoile à neutrons : à l'arrivée, avant la surcharge, une étape à 0,3 al au-delà de la portée
+  surchargée lançait un nouveau calcul qui ignorait la surcharge. La décision attend maintenant
+  la surcharge, avec 1 % de tolérance ; si l'étape est vraiment hors de portée, le trajet est
+  recalculé avec la surcharge.
+
+## 1.2.56 — 2026-12-21
+
+- Route tardive vers un probable ordinaire alors que le saut auto est arrêté : la cible du jeu
+  d'avant la chasse est retracée (sinon un message demande de choisir une autre destination).
+  Avant, la route tardive restait et pouvait être suivie par erreur.
+- Une route tardive est aussi reconnue après une relance d'EDMC.
+
+## 1.2.55 — 2026-12-21
+
+- Une route tracée en retard par le jeu vers un probable ordinaire (souvent à la réouverture de
+  la carte galactique) est maintenant remplacée : l'étape suivante de l'itinéraire est tracée par
+  l'appui long (nouvelle route) au lieu d'être seulement visée, et le jeu ne revient plus à la
+  route tardive.
+
+## 1.2.54 — 2026-12-21
+
+- Saut auto coupé par erreur : quand un nom était introuvable, l'icône « Cibler le système »
+  pouvait viser le prochain saut de la route déjà tracée dans le jeu, ce qui était pris pour un
+  détour choisi par toi. Tous les systèmes de cette route comptent maintenant comme ceux de
+  FirstFinder.
+- Saut auto repris hors du trajet, près de la destination : la destination était prise pour
+  déjà atteinte et rien n'était visé. La destination est maintenant visée ; s'il ne reste
+  aucune étape, un message le dit.
+
+## 1.2.53 — 2026-12-21
+
+- Le saut auto s'arrêtait après l'arrivée dans une étape qui venait d'être remplacée (par une
+  étoile ravitaillable) : l'ancienne étape était encore visée, et à l'arrivée FirstFinder ne la
+  reconnaissait plus. L'arrivée dans le système d'origine d'une étape remplacée compte
+  maintenant, et quand l'étape suivante est remplacée, le saut auto vise la nouvelle.
+
+## 1.2.52 — 2026-12-21
+
+- Saut auto sur une étoile à neutrons : à l'arrivée, avant la surcharge, l'étape suivante (saut
+  boosté) était jugée hors de portée et un nouveau calcul d'itinéraire partait. La visée
+  l'attendait, environ 20 secondes après la surcharge. La surcharge à venir compte maintenant :
+  la visée revient à environ 3 secondes après.
+
+## 1.2.51 — 2026-12-21
+
+- Le saut auto ne repartait pas : le calcul de l'itinéraire attendait derrière les nombreuses
+  vérifications de noms envoyées à Spansh (étoiles rares probables). Les calculs d'itinéraire
+  passent maintenant en premier. Si Spansh échoue ou est en pause, le saut auto vise quand même
+  l'étape prévue (le jeu trace les sauts intermédiaires).
+
+## 1.2.50 — 2026-12-21
+
+- Saut auto sur une étoile à neutrons qui n'est pas une étape à neutrons du trajet (mode Auto,
+  système de remplacement) : il visait tout de suite l'étape suivante. Il attend maintenant la
+  surcharge du FSD, comme sur un trajet à neutrons, puis recalcule avec un premier saut boosté
+  et vise environ 3 secondes après la surcharge.
+
+## 1.2.49 — 2026-12-21
+
+- Les probables déjà essayés et introuvables dans le jeu ne sont plus reproposés après une
+  relance d'EDMC (avant, ils n'étaient sautés que jusqu'à la relance).
+- Ce qui est appris sur le collage des noms dans la carte galactique est gardé entre deux
+  relances. Avant, après chaque relance, chaque probable était collé puis retapé lettre par
+  lettre (~21 s par nom).
+
+## 1.2.48 — 2026-12-21
+
+- Nouvelle case « Portée automatique » sous la portée des probables (décochée par défaut). La
+  portée part alors de 500 al, monte de 100 al toutes les 30 s quand les vérifications des bases
+  sont au calme, et redescend (jusqu'à 300 al) quand elles saturent. Le réglage de portée devient
+  le maximum.
+
+## 1.2.47 — 2026-12-21
+
+- Trous noirs / Wolf-Rayet probables : la portée se règle dans Réglages > À découvrir (100 à
+  1000 al, 1000 par défaut ; avant, 500 al fixe). Deux fois plus de boxels f, g, h guettés à 1000 al.
+
+## 1.2.46 — 2026-12-21
+
+- Réglages > À découvrir : les trous noirs et les Wolf-Rayet ont chacun deux cases, « non
+  découverts » et « déjà découverts ». Coche l'une ou les deux. Les déjà découverts (le plus
+  proche à moins de 500 al, d'après Spansh, ou vus par le jeu) s'affichent en gris sur la ligne
+  étoile rare. Par défaut : non découverts seulement, comme avant. Pas de son pour une sorte dont
+  la case « non découverts » est décochée.
+
+## 1.2.45 — 2026-12-21
+
+- Après une chasse aux trous noirs / Wolf-Rayet (Alt+n sur une ligne probable) sans étoile rare
+  et sans itinéraire à reprendre, la cible du jeu d'avant la chasse est visée de nouveau. Avant,
+  la route du jeu menait encore à la dernière étoile ordinaire trouvée (souvent une étoile B).
+
+## 1.2.44 — 2026-12-21
+
+- Quand une chasse aux trous noirs / Wolf-Rayet (Alt+n sur une ligne probable) a essayé tous les
+  noms sans en trouver, la carte galactique se ferme toute seule, même si tu l'avais ouverte, et un
+  panneau « AUCUN TROU NOIR NI WOLF-RAYET TROUVÉ » donne le nombre de noms essayés pendant
+  3,5 secondes. Puis le saut auto de l'itinéraire reprend.
+- Un probable lointain (plusieurs sauts) peut voir sa route tracée par le jeu bien après que
+  FirstFinder l'a abandonné. Cette route tardive remplaçait ton itinéraire. Désormais : si elle
+  mène à un trou noir ou une Wolf-Rayet, un panneau « TROU NOIR TROUVÉ » s'affiche, la route du jeu
+  est gardée et le saut auto se met en pause ; sinon la route tardive est ignorée et ton itinéraire
+  reste. Les chances apprises sont corrigées (le nom n'était pas « introuvable »).
+
+## 1.2.43 — 2026-12-21
+
+- Quand une chasse aux trous noirs / Wolf-Rayet se termine sans en trouver (plus de probables,
+  nouvel appui sur la touche, ou carte galactique fermée), le saut auto de l'itinéraire reprend
+  tout seul. Si une étoile rare est trouvée, le saut auto reste en pause pour que tu y ailles.
+
+## 1.2.42 — 2026-12-21
+
+- Les trous noirs / Wolf-Rayet probables sont vérifiés bien plus vite : ils passent en tête de la
+  file, devant les systèmes devinés ordinaires, et la réponse de Spansh suffit (EDSM, limité à 20
+  requêtes par minute et partagé avec les recherches de bulle, était le goulot).
+
+## 1.2.41 — 2026-12-21
+
+- Un trou noir / Wolf-Rayet probable encore « vérification… » se vise maintenant avec son
+  raccourci : avant, la touche ne faisait rien tant que les bases n'avaient pas répondu (seulement
+  un message dans la fenêtre d'EDMC).
+
+## 1.2.40 — 2026-12-21
+
+- Les trous noirs / Wolf-Rayet probables pouvaient rester « vérification… » sans fin : ils étaient
+  retirés de la file de vérification à chaque saut (trop loin du nouveau système) et refusés
+  quand la file était pleine. Ils y restent maintenant et passent en premier.
+- Chasse encore plus rapide : quand un nom n'existe pas, l'appui long efface la route déjà tracée ;
+  FirstFinder le prend aussitôt comme réponse au lieu d'attendre, et se contente de retracer ta route.
+
+## 1.2.39 — 2026-12-21
+
+- Chasse aux trous noirs / Wolf-Rayet plus rapide : pour chaque probable, l'attente des
+  résultats de la recherche est de 1,2 s au plus et celle de la caméra de la carte de 1,5 s (au
+  lieu de 3,5 s au plus et 3 s).
+
+## 1.2.38 — 2026-12-21
+
+- Chasse aux trous noirs / Wolf-Rayet : le raccourci de la ligne probable (Alt+2) essaie
+  maintenant les probables l'un après l'autre jusqu'à trouver un trou noir ou une Wolf-Rayet,
+  jusqu'à la fermeture de la carte, ou jusqu'à un nouvel appui sur la même touche (40 noms au
+  plus). Une étoile ordinaire est sautée au lieu de garder la route.
+- Plus rapide : quand un numéro n'existe pas dans un boxel (par exemple « f0 »), les numéros
+  suivants ne sont plus essayés, et chaque probable attend 2,5 s la réponse du jeu au lieu de 4 s.
+
+## 1.2.37 — 2026-12-21
+
+- Boxels devinés : après un nom sans tiret comme « Pha Aeb OA-Z b0 », le nom suivant était
+  deviné « b0-1 », qui n'existe pas (environ 70 s perdues à le viser). C'est maintenant « b1 ».
+
+## 1.2.36 — 2026-12-20
+
+- Ciblage auto : le nom du système est maintenant collé (Ctrl+V) dans la recherche de la carte
+  galactique au lieu d'être tapé lettre par lettre, ce qui insérait parfois des caractères
+  parasites comme « @ ». Si le jeu ignore le collage, le nom est retapé, et FirstFinder retient
+  la méthode qui marche.
+- Trous noirs / Wolf-Rayet probables : un nom que le jeu ne confirme pas est seulement sauté
+  jusqu'à la relance d'EDMC ; tout son boxel n'est plus écarté pour de bon.
+- Carte galactique : quand tu cliques sur un trou noir ou une Wolf-Rayet (par exemple avec le
+  filtre par type d'étoile de la carte), un bandeau dit aussitôt s'il est NON DÉCOUVERT (avec son
+  son), DÉJÀ DÉCOUVERT, ou encore en vérification.
+- Probables : un seul essai par Alt+n. Chaque probable visé est noté (introuvable, étoile
+  ordinaire, trou noir / Wolf-Rayet) et FirstFinder apprend la vraie chance de chaque lettre de
+  masse ; la ligne l'affiche (≈30 %) et la meilleure chance passe en premier.
+
+## 1.2.35 — 2026-12-20
+
+- Carte itinéraire : sur une étape de plusieurs sauts (par exemple vers une étoile rare), le
+  nombre de sauts restants restait figé jusqu'à l'arrivée (5 sauts tout du long). Il est
+  maintenant recompté depuis ta position après chaque saut.
+
+## 1.2.34 — 2026-12-20
+
+- Sons trou noir et Wolf-Rayet : ils partent quand l'étoile est vraiment listée non découverte
+  (inconnue des bases), et plus dès que le jeu la montre. Une étoile visée ou sur une route
+  tracée dans la carte galactique sonne dès la fin de la vérification, même overlay masqué.
+
+## 1.2.33 — 2026-12-20
+
+- À découvrir près de toi : trous noirs, Wolf-Rayet et probables n'occupent plus qu'une ligne
+  (une Wolf-Rayet confirmée d'abord,
+  puis un trou noir confirmé, sinon le probable le plus proche), en 2e position (Alt+2), visible même quand l'overlay est replié. Avec 3 résultats, ils
+  prenaient toutes les lignes et les systèmes à découvrir disparaissaient. Le suivant arrive
+  quand le premier est visité ou écarté.
+
+## 1.2.32 — 2026-12-20
+
+- Saut auto : une longue route (FSD surchargé) peut mettre plus de 4 secondes à se tracer ; la
+  confirmation arrivait juste après et le ciblage était compté comme raté. FirstFinder attend
+  maintenant jusqu'à 6 secondes une route tracée.
+
+## 1.2.31 — 2026-12-20
+
+- Trous noirs / Wolf-Rayet probables (Alt+n) : un nom que le jeu ne connaît pas (boxel vide) est
+  écarté pour de bon et seuls d'autres probables sont essayés, 3 au plus. Avant, la recherche
+  continuait avec les boxels devinés ordinaires (jusqu'à 15 noms) et la carte galactique restait
+  ouverte.
+
+## 1.2.30 — 2026-12-20
+
+- Saut auto : un système juste au-delà de la portée (ici 82,97 al pour 82,77 al avec 8 t de
+  cargaison) était pris pour atteignable en un saut et seulement visé, sans route, donc le jeu
+  refusait de sauter. Le calcul de portée garde maintenant une petite marge de sécurité, et un
+  système hors de portée est toujours atteint en traçant une route.
+
+## 1.2.29 — 2026-12-20
+
+- Trous noirs et Wolf-Rayet probables (◇ PROBABLE) guettés en permanence autour de toi : noms
+  devinés des boxels f, g et h les plus proches qui touchent une sphère de 500 al, inconnus
+  des bases, avec une distance approchée et les raccourcis Alt+n. La lettre de masse d'un nom
+  donne la taille de son étoile principale (trous noirs connus : 36 % e, 36 % f, 20 % g, 7 % h ;
+  Wolf-Rayet : 92 % h). Une fois visé, le jeu donne la vraie étoile : rare = confirmé avec son
+  son, sinon écarté.
+- Aide : nouveau paragraphe sur comment et à quelles conditions les trous noirs et Wolf-Rayet
+  sont repérés.
+- Onglet « À découvrir » : case pour les probables.
+
+## 1.2.28 — 2026-12-20
+
+- Saut auto : correction de la 1.2.26. Juste après un saut, une route encore tracée dans le jeu
+  était abandonnée et la fin de route (hors de portée) visée directement, donc le jeu refusait
+  de sauter (« carburant insuffisant »). Une route enregistrée par le jeu n'est plus jugée
+  périmée que si elle date d'avant le dernier chargement du jeu.
+
+## 1.2.27 — 2026-12-20
+
+- Trous noirs et Wolf-Rayet à découvrir : ils passent en tête de « À découvrir près de toi »
+  avec leur repère (● TROU NOIR, ✦ WOLF-RAYET). Ceux que le jeu montre (route tracée dans la
+  carte galactique, système visé) et que les bases ne connaissent pas sont marqués « sans doute
+  non découvert » et prennent les premiers raccourcis Alt+1, Alt+2…
+- Un son pour chaque nouveau trou noir (note grave qui tombe) et chaque nouvelle Wolf-Rayet
+  (deux notes claires qui montent), une seule fois par étoile.
+- Nouvel onglet de réglages « À découvrir » (mode Avancé) : ce que montre la carte (non
+  découverts, partiels, noms devinés, trous noirs, Wolf-Rayet, ou seulement trous noirs et
+  Wolf-Rayet) et les deux sons.
+- La fenêtre « Trous noirs, Wolf-Rayet » (depuis « À voir ») liste aussi les Wolf-Rayet.
+
+## 1.2.26 — 2026-12-20
+
+- Saut auto après une relance du jeu : la route enregistrée par le jeu (NavRoute.json) lors de
+  la session précédente était prise pour une route encore tracée ; rien n'était visé et il
+  fallait retracer l'itinéraire dans la carte galactique. Elle ne compte plus que si le jeu a
+  vraiment une destination sur cette route.
+
+## 1.2.25 — 2026-12-20
+
+- Détour : quand tu vises toi-même un système hors de l'itinéraire (même pendant que le saut
+  auto tape l'étape suivante), le saut auto se coupe (« Saut auto coupé : détour vers … »).
+  L'itinéraire est gardé ; le raccourci « viser maintenant » le relance depuis là où tu es.
+- Saut auto plus rapide : la pause entre la saisie du nom du système et le choix du résultat
+  était de 3,5 s à chaque fois. Elle commence à 1,5 s et s'adapte toute seule (de 1 à 3,5 s) :
+  elle raccourcit après chaque cible confirmée et s'allonge quand le jeu n'a pas confirmé.
+- Carburant sur l'autoroute à neutrons : quand l'étoile à neutrons suivante est à un saut, non
+  ravitaillable, et que tu y arriverais avec moins d'un saut complet de carburant, le saut auto
+  vise l'étoile ravitaillable la plus proche, puis reprend l'itinéraire. (Cas vécu : 6 étoiles
+  à neutrons d'affilée, de 27,8 t à 1,9 t.)
+- FSS automatique : dans un système déjà découvert, il ne s'ouvre que s'il manque des corps
+  dans les bases. Avant, il s'ouvrait dans presque tous les systèmes connus.
+- Overlay : masqué dès qu'une autre fenêtre est active. Le jeu est reconnu à sa propre fenêtre,
+  plus à son titre (un dossier ou une page web nommés « Elite Dangerous » gardaient l'overlay).
+- « À voir » : un mégavaisseau affiche son nom et sa distance depuis l'arrivée quand Spansh la
+  connaît, sinon « position : panneau de navigation ».
+- Fenêtre EDMC : les phrases longues passent à la ligne à la largeur de la barre de boutons
+  (jusqu'à « À voir »).
+- Cadres empilés (mode vertical, carte galactique) : le bordereau du système est aussi large
+  que les cadres du dessous.
+- Mises à jour : une fois par jour au plus, FirstFinder regarde la dernière version sur GitHub.
+  Si elle est plus récente, la fenêtre EDMC le dit, et Plus ▾ > « Mettre à jour vers la
+  version … » la télécharge et l'installe (ton dossier donnees est gardé, l'ancienne version
+  est rangée dans donnees/maj) ; relance ensuite EDMC. Plus ▾ > « Rechercher une mise à
+  jour » vérifie tout de suite.
+
+## 1.2.24 — 2026-12-20
+
+- Bouton « Trous noirs proches » dans la fenêtre « À voir » : les trous noirs à moins de
+  500 al. « Connus de Spansh » liste ceux déjà visités ; « Vus par le jeu » liste les trous
+  noirs de la route tracée dans la carte galactique ou du système visé, vérifiés dans les
+  bases (« inconnu des bases : sans doute non découvert »). « Y aller » trace l'itinéraire.
+- Les trous noirs non découverts ne sont dans aucune base : filtre la carte galactique par
+  type d'étoile (trous noirs), puis vise-en un ou trace une route.
+- « À voir » (overlay) affiche les trous noirs de la route du jeu (★★) jusqu'à ce que tu y sois.
+
 ## 1.2.23 — 2026-12-17
 
 - Interface anglaise : plus aucun mot français quand EDMC est en anglais. Les noms des thèmes,

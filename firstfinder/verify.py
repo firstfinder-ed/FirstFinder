@@ -82,9 +82,13 @@ def _guess_boxels(
         m = BOXEL_RE.match(name)
         if not m:
             continue
+        # 1.2.37 : sans tiret (« … b0 », « … d4 »), N1 est omis (0) et le nombre est le numero
+        # du systeme : suivant = « b1 », et non « b0-1 » (nom inexistant)
         has_n2 = m.group(5) is not None
-        prefix = name[:m.start(5)] if has_n2 else name + "-"
-        n2 = int(m.group(5)) if has_n2 else 0
+        if not has_n2 and not m.group(4):
+            continue
+        prefix = name[:m.start(5)] if has_n2 else name[:m.start(4)]
+        n2 = int(m.group(5)) if has_n2 else int(m.group(4))
         group = groups.setdefault(prefix, {"mc": m.group(3), "ns": set(), "xyz": []})
         group["ns"].add(n2)
         if isinstance(xyz, (list, tuple)) and len(xyz) == 3:
@@ -257,12 +261,23 @@ def _verify_boxel(name: str) -> str:
         if name in S.verifying:
             return "pending"
         limit = max(4, min(60, _setting_int(K_VERIFYMAX, 12)))
-        if len(S.verifying) >= limit:
+        # 1.2.40 (cas de l'auteur, 2026-12-21 08:00 : « Schafaae EG-Y g0 … vérification… » sans
+        # fin) : un probable (trou noir / Wolf-Rayet) passe meme si la file est pleine
+        if len(S.verifying) >= limit and not (len(S.verifying) < limit + 8 and _is_probable(name)):
             return "pending"
         # 1.1.6 : le budget horaire ne compte plus que les requetes EDSM (voir
         # _check_boxel_known) ; Spansh et EDAstro supportent bien plus que 240 noms/h
         S.verifying.add(name)
-    S.verify_queue.put(name)
+    if _is_probable(name):
+        # 1.2.42 (auteur : « comment augmenter la rapidite ? ») : un probable passe devant
+        # les boxels ordinaires de la file
+        q = S.verify_queue
+        with q.mutex:
+            q.queue.appendleft(name)
+            q.unfinished_tasks += 1
+            q.not_empty.notify()
+    else:
+        S.verify_queue.put(name)
     return "pending"
 
 
@@ -331,10 +346,13 @@ def _check_boxel_known(session, name: str) -> str:
     with S.lock:
         S.verify_starts = [t for t in S.verify_starts if now - t < 3600]
         edsm_ok = len(S.verify_starts) < max(20, _setting_int(K_VERIFYHOUR, 240))
+    # 1.2.42 : pour un probable, la reponse de Spansh suffit (EDSM, limite a 20 requetes par
+    # minute et partage avec les bulles, etait le goulot) ; c'est le jeu qui tranche ensuite
+    quick = _is_probable(name) and bool(_setting_int(K_SPANSH, 1))
     sources = (
         ("spansh", bool(_setting_int(K_SPANSH, 1)), spansh),
-        ("edsm", edsm_ok, edsm),  # budget horaire EDSM atteint : Spansh/EDAstro seuls
-        ("edastro", bool(_setting_int(K_EDASTRO, 1)) and S.edastro_bad < 3, edastro),
+        ("edsm", edsm_ok and not quick, edsm),  # budget horaire EDSM atteint : Spansh/EDAstro seuls
+        ("edastro", bool(_setting_int(K_EDASTRO, 1)) and S.edastro_bad < 3 and not quick, edastro),
     )
     paused: _RateLimited | None = None
     for key, enabled, check in sources:
@@ -350,6 +368,14 @@ def _check_boxel_known(session, name: str) -> str:
     if paused is not None and not done & {"spansh", "edsm"}:
         raise paused  # aucune base principale n'a pu repondre
     return "unknown"
+
+
+def _is_probable(name: str) -> bool:
+    try:
+        from .trous_noirs import is_probable
+        return is_probable(name)
+    except Exception:
+        return False
 
 
 def reprioritize(center: Any, radius: float) -> None:
@@ -374,7 +400,9 @@ def reprioritize(center: Any, radius: float) -> None:
             xyz = xyz_of_name(name)
         except Exception:
             xyz = None
-        if xyz is None or math.dist(center, xyz) <= radius + 100:
+        # 1.2.40 : les probables (jusqu'a ~650 al) restent dans la file : avant, ils en etaient
+        # retires a chaque saut et restaient « verification… » pour toujours
+        if xyz is None or math.dist(center, xyz) <= radius + 100 or _is_probable(name):
             kept.append(name)
         else:
             dropped += 1
@@ -387,7 +415,7 @@ def reprioritize(center: Any, radius: float) -> None:
         except Exception:
             xyz = None
         return math.dist(center, xyz) if xyz else 1e9
-    for name in sorted(kept, key=_d):
+    for name in sorted(kept, key=lambda n: (not _is_probable(n), _d(n))):  # probables d'abord
         S.verify_queue.put(name)
     if dropped:
         logger.debug(f"Verification des noms devines : {dropped} nom(s) lointain(s) retire(s) de la file")

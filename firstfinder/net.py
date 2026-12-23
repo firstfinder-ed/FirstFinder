@@ -102,7 +102,7 @@ class _Limiter:
             burst = 2.0  # EDSM coupe vite (429) et ne donne plus son quota
         return per_min / 60.0, burst, gap
 
-    def acquire(self, host: str, max_block: float | None = None) -> None:
+    def acquire(self, host: str, max_block: float | None = None, priority: bool = False) -> None:
         # max_block : attente maximale permise a cet appelant (None = MAX_BLOCK).
         # Les recherches presses (bulle a l'arrivee) passent une attente courte
         # et preferent abandonner la source plutot que bloquer tout le scan.
@@ -119,6 +119,29 @@ class _Limiter:
                     and st["reset_at"] > now
                 ):
                     raise _RateLimited(host, st["reset_at"] - now, _L('quota almost used up'))
+                rate, burst, gap = self._policy(host)
+                if priority:
+                    # 1.2.51 (cas de l'auteur, 2026-12-21 16:30) : le calcul de l'itineraire
+                    # attendait derriere les verifications de noms (etoiles rares probables) et le
+                    # saut auto ne repartait pas. Requete prioritaire : pas de file d'attente,
+                    # seulement 1 s entre deux requetes prioritaires ; elle consomme quand meme
+                    # un jeton (les autres requetes ralentissent d'autant). La pause apres un
+                    # 429 / 5xx reste respectee (test plus haut).
+                    wait = max(st.get("prio_next", 0.0) - now, 0.0)
+                    if wait <= 0.0:
+                        if st["tokens"] is not None:
+                            st["tokens"] -= 1.0
+                        st["prio_next"] = now + 1.0
+                        st["total"] += 1
+                        return
+            if priority:
+                # attente hors du verrou (les autres fils continuent)
+                if S.stop.wait(wait):
+                    raise RuntimeError(_L('stop requested'))
+                continue
+            with self.lock:
+                st = self._st(host)
+                now = time.time()
                 rate, burst, gap = self._policy(host)
                 rate *= st["scale"]  # cadence reduite apres un 429 / 5xx
                 gap = gap / max(st["scale"], 0.15)
@@ -223,9 +246,10 @@ LIMITER = _Limiter()
 class _ThrottledSession:
     """Enveloppe la session requests : toute requete passe par le limiteur."""
 
-    def __init__(self, inner: Any, max_block: float | None = None) -> None:
+    def __init__(self, inner: Any, max_block: float | None = None, priority: bool = False) -> None:
         self._inner = inner
         self._max_block = max_block
+        self._priority = priority
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -235,7 +259,7 @@ class _ThrottledSession:
         send = getattr(self._inner, method)
         if host in LOCAL_HOSTS:
             return send(url, **kwargs)
-        LIMITER.acquire(host, self._max_block)
+        LIMITER.acquire(host, self._max_block, self._priority)
         try:
             response = send(url, **kwargs)
         except Exception:
@@ -251,12 +275,13 @@ class _ThrottledSession:
         return self._call("post", url, **kwargs)
 
 
-def _new_session(max_block: float | None = None):
-    """Session limitee ; max_block borne l'attente d'un jeton (voir acquire)."""
+def _new_session(max_block: float | None = None, priority: bool = False):
+    """Session limitee ; max_block borne l'attente d'un jeton (voir acquire). priority (1.2.51) :
+    calcul d'itineraire, passe avant les autres requetes."""
     session = timeout_session.new_session()
     agent = getattr(config, "user_agent", "EDMarketConnector")
     session.headers["User-Agent"] = f"{agent} {PLUGIN_NAME}/{VERSION}"
-    return _ThrottledSession(session, max_block)
+    return _ThrottledSession(session, max_block, priority)
 
 
 def _loads_lenient(response) -> Any:

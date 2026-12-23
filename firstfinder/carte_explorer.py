@@ -14,7 +14,7 @@ Code ecrit pour FirstFinder.
 """
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, fix
 import math
 import threading
 import tkinter as tk
@@ -116,14 +116,14 @@ def open_window(parent) -> None:
         except tk.TclError:
             pass
     top = tk.Toplevel(parent, background=BG)
-    top.title(_L('FirstFinder - Go exploring'))
+    top.title(_L('FirstFinder - Map'))
     top.protocol("WM_DELETE_WINDOW", _close)
     _w.clear()
     _w.update(top=top, view=GALAXY, lists=[[], [], [], []], idx=[0, 0, 0, 0], manual=None,
               picking=False, ready=False, busy=False, result=None, cols=None, drag=None,
               fitted=False, sel=0)
     _ensure_pos()
-    tk.Label(top, text=_L('Go exploring'), bg=BG, fg=TXT, font=(FONT, 14, "bold")).grid(
+    tk.Label(top, text=_L('Map'), bg=BG, fg=TXT, font=(FONT, 14, "bold")).grid(
         row=0, column=0, sticky=tk.W, padx=12, pady=(10, 0))
     where = tk.Frame(top, bg=BG)
     where.grid(row=1, column=0, columnspan=2, sticky=tk.W, padx=12, pady=(2, 8))
@@ -157,6 +157,8 @@ def open_window(parent) -> None:
     _button(bar, _L('Whole galaxy'), _whole).pack(side=tk.LEFT)
     side = tk.Frame(top, bg=BG)
     side.grid(row=2, column=1, rowspan=3, sticky=tk.N, padx=(0, 12), pady=4)
+    # 1.2.71 (auteur) : titre « Itineraire » au-dessus des propositions
+    tk.Label(side, text=_L('Route'), bg=BG, fg=TXT, font=(FONT, 12, "bold")).pack(anchor=tk.W, pady=(0, 6))
     _w["cards"] = [_card(side, i) for i in range(4)]
     opts = tk.Frame(side, bg=BG)
     opts.pack(fill=tk.X)
@@ -231,6 +233,8 @@ def _poll() -> None:
     top = _w.get("top")
     if top is None:
         return
+    if _w.get("checked"):
+        _after_check()
     if _w.get("dirty"):
         _w["dirty"] = False
         _update_cards()
@@ -242,7 +246,8 @@ def _poll() -> None:
         _w["idx"][:3] = [0, 0, 0]
         _w["busy"] = False
         if not _w["fitted"]:
-            _fit(only=_w.get("sel", 0))
+            if not _fit_itin():  # 1.2.73 (auteur) : zoom de depart sur l'itineraire actuel
+                _fit(only=_w.get("sel", 0))
             _w["fitted"] = True
         _where_text()
         _update_cards()
@@ -408,7 +413,7 @@ def _update_cards() -> None:
                      _L('the exact system will be chosen at departure (the most pristine near the point)')]
         elif i == 3:
             c["sub"].configure(text="")
-            texts = [_L('« Pick on the map », then click a point.'), "", ""]
+            texts = [_L('“Pick on the map”, then click a point.'), "", ""]
         else:
             c["sub"].configure(text="")
             texts = [_L('Calculating…') if _w.get("busy") else _L('No suggestion.'), "", ""]
@@ -427,10 +432,71 @@ def _update_cards() -> None:
                                if S.pos else _L('Position unknown: make a jump first.'))
 
 
+def _points(i: int, cur: dict[str, Any]) -> list[tuple[str, Any]]:
+    """1.2.63 : systemes a verifier avant le depart (arrivee, ou chaque etape du voyage)."""
+    if i == 0 and cur.get("dest"):
+        return [(cur["dest"]["name"], cur["dest"].get("xyz"))]
+    if i in (0, 3):
+        return [(cur.get("name") or "", cur.get("xyz"))]
+    out = []
+    for st in cur.get("steps") or []:
+        names = secteurs.guessed_names(tuple(st["xyz"]), 1)
+        out.append((names[0] if names else st["sector"]["name"], st["xyz"]))
+    return out
+
+
 def _go(i: int) -> None:
+    """1.2.63 (demande de l'auteur) : les destinations sont verifiees (autorisation) avant de
+    partir ; une proposition bloquee passe a la suivante."""
     cur = _current(i)
-    if not cur:
+    if not cur or _w.get("checking"):
         return
+    _w["checking"] = True
+    _w["status"].configure(text=_L('Checking the destination (permit)…'))
+    pts = _points(i, cur)
+
+    def work() -> None:
+        from . import permis
+        from .net import _new_session
+        try:
+            why, hard = permis.check(_new_session(), pts)
+        except Exception as ex:
+            logger.debug("Verification des autorisations en erreur", exc_info=ex)
+            why, hard = "", False
+        _w["checked"] = (i, cur, why, hard)
+    threading.Thread(target=work, name="FirstFinder-explorer-permis", daemon=True).start()
+
+
+def _after_check() -> None:
+    i, cur, why, hard = _w.pop("checked")
+    _w["checking"] = False
+    if cur is not _current(i):
+        return  # proposition changee pendant la verification
+    if why and not hard:
+        # zone sous autorisation selon Spansh : l'auteur a peut-etre le permis (demande de
+        # l'auteur : « si j'ai le permis, tu valides ») -> second « Y aller » = depart
+        if _w.get("permit_ok") is cur:
+            logger.info(f"Partir explorer : {why}, depart confirme (permis)")
+            _start(i, cur)
+            return
+        _w["permit_ok"] = cur
+        _w["status"].configure(text=_L('{v1}: if you have the permit, press “Go” again.').format(v1=why))
+        return
+    if why:
+        logger.info(f"Partir explorer : proposition ecartee, {why}")
+        if i < 3 and len(_w["lists"][i]) > 1:
+            lst = _w["lists"][i]
+            lst.remove(cur)  # plus proposee dans cette fenetre
+            _w["idx"][i] %= len(lst)
+            _select(i)
+            _w["status"].configure(text=_L('{v1}: next suggestion shown, check it then “Go” again.').format(v1=why))
+        else:
+            _w["status"].configure(text=_L('{v1}: choose another destination.').format(v1=why))
+        return
+    _start(i, cur)
+
+
+def _start(i: int, cur: dict[str, Any]) -> None:
     ok = False
     try:
         if i == 0 and cur.get("dest"):
@@ -542,6 +608,24 @@ def _fit(only: int | None = None) -> None:
                   max(SPAN_MIN, min(SPAN_MAX, span)))
 
 
+def _fit_itin() -> bool:
+    """1.2.73 (demande de l'auteur) : vue de depart cadree sur l'itineraire actuel (ta position et
+    les etapes qui restent, jusqu'a la fin). Faux s'il n'y a pas d'itineraire."""
+    it = S.itin or {}
+    jumps = [j for j in (it.get("jumps") or []) if len(j.get("xyz") or ()) == 3]
+    if len(jumps) < 2:
+        return False
+    idx = max(0, min(int(it.get("index", 0) or 0), len(jumps) - 1))
+    pts = [tuple(j["xyz"]) for j in jumps[idx:]]
+    if S.pos:
+        pts.append(tuple(S.pos))
+    xs, zs = [p[0] for p in pts], [p[2] for p in pts]
+    span = max(max(xs) - min(xs), max(zs) - min(zs)) * 1.3 + 300
+    _w["view"] = ((min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2,
+                  max(SPAN_MIN, min(SPAN_MAX, span)))
+    return True
+
+
 def _center_me() -> None:
     if S.pos:
         _w["view"] = (S.pos[0], S.pos[2], 20000.0)
@@ -605,9 +689,7 @@ def _draw() -> None:
                          outline=SPACE, width=2)
         _tag(c, x + 14, y, f"{i + 1}  {_arrival(i)}", ED_ORANGE_LIGHT)
     marks = [("Sol", (0.0, 0.0, 0.0), "#ffe14d"), ("Sgr A*", secteurs.SGR_A, "#ffffff")]
-    dest = S.dest or {}
-    if dest.get("xyz"):
-        marks.append(("", tuple(dest["xyz"]), DIM))  # itineraire en cours : simple repere
+    _draw_route_end(c)
     for name, xyz, col in marks:
         x, y = _px(xyz[0], xyz[2])
         if 0 <= x <= MAP and 0 <= y <= MAP:
@@ -622,6 +704,67 @@ def _draw() -> None:
         _tag(c, x + 22, y + 16, _L('You: {v1}').format(v1=S.current or '?'), CYAN)
     c.create_text(MAP - 8, MAP - 10, text=_L('width {v1}').format(v1=_al(span)), fill=DIM, anchor=tk.E,
                   font=(FONT, 8))
+
+
+ROUTE_END = "#ff6fb0"  # 1.2.68 : fin de l'itineraire en cours (rose, distinct des propositions et de la carte)
+
+
+def _route_end() -> tuple[str, tuple[float, float, float]] | None:
+    """Destination finale de l'itineraire en cours (sinon destination simple)."""
+    it = S.itin or {}
+    dest = it.get("dest") or S.dest or {}
+    xyz = dest.get("xyz")
+    if not xyz or len(xyz) != 3:
+        return None
+    return str(dest.get("name") or ""), tuple(float(v) for v in xyz)
+
+
+def _draw_route_end(c) -> None:
+    """1.2.68 (demande de l'auteur) : point final de l'itineraire en cours sur la carte, avec
+    son nom et sa distance. 1.2.70 (demande de l'auteur) : tout l'itineraire actuel est trace
+    (etapes deja faites en sombre, reste en rose, prochaine etape cerclee) ; sans itineraire,
+    trait pointille depuis « Toi » vers la destination simple."""
+    end = _route_end()
+    if not end:
+        return
+    name, xyz = end
+    x, y = _px(xyz[0], xyz[2])
+    it = S.itin or {}
+    jumps = [j for j in (it.get("jumps") or []) if len(j.get("xyz") or ()) == 3]
+    if len(jumps) >= 2:
+        idx = max(0, min(int(it.get("index", 0) or 0), len(jumps) - 1))
+        done = [_px(j["xyz"][0], j["xyz"][2]) for j in jumps[:idx + 1]]
+        rest = [_px(j["xyz"][0], j["xyz"][2]) for j in jumps[idx + 1:]]
+        if S.pos:
+            rest.insert(0, _px(S.pos[0], S.pos[2]))
+        elif done:
+            rest.insert(0, done[-1])
+        if len(done) >= 2:
+            c.create_line(*[v for p in done for v in p], fill=_dim(ROUTE_END), width=2)
+        if len(rest) >= 2:
+            flat = [v for p in rest for v in p]
+            c.create_line(*flat, fill=SPACE, width=6)
+            c.create_line(*flat, fill=ROUTE_END, width=3)
+            last = None
+            for px, py in rest[1:-1]:  # points d'etape, pas plus serres que 6 px
+                if last is None or math.dist(last, (px, py)) >= 6:
+                    c.create_oval(px - 3, py - 3, px + 3, py + 3, fill=ROUTE_END, outline=SPACE)
+                    last = (px, py)
+            if len(rest) > 2:
+                nx, ny = rest[1]
+                c.create_oval(nx - 7, ny - 7, nx + 7, ny + 7, outline=ROUTE_END, width=2)
+        left = sum(math.dist(a["xyz"], b["xyz"]) for a, b in zip(jumps[idx:], jumps[idx + 1:]))
+        n = len(jumps) - 1 - idx
+        _tag(c, 6, 14, fix(_L('Current route: {v1} step(s) left · {v2}').format(v1=n, v2=_al(left))), ROUTE_END)
+    elif S.pos:
+        x0, y0 = _px(S.pos[0], S.pos[2])
+        c.create_line(x0, y0, x, y, fill=ROUTE_END, width=2, dash=(3, 5))
+    if not (0 <= x <= MAP and 0 <= y <= MAP):
+        return
+    c.create_rectangle(x - 7, y - 7, x + 7, y + 7, fill=ROUTE_END, outline=SPACE, width=2)
+    c.create_line(x - 3, y, x + 3, y, fill=SPACE, width=2)  # petit drapeau : carre barre
+    dist = f" · {_al(math.dist(S.pos, xyz))}" if S.pos else ""
+    _tag(c, x + 14, y + 14, _L('Route end: {v1}').format(v1=name) + dist, ROUTE_END)
 
 
 def _tag(c, x: float, y: float, text: str, color: str) -> None:

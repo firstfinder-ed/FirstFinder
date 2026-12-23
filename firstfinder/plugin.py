@@ -284,6 +284,11 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
     frame.after(500, _fg_poll)
     frame.after(700, _native_poll)
     frame.after(900, _radar_poll)
+    try:
+        from . import maj
+        frame.after(20000, maj.start)  # 1.2.25 : version plus recente sur GitHub ? (1 fois/jour)
+    except Exception as ex:
+        logger.debug("Verification des mises a jour non programmee", exc_info=ex)
 
     frame.bind_all(EVENT, _on_update)
     frame.bind_all(HOTKEY_EVENT, _on_hotkey)
@@ -315,6 +320,8 @@ def _poi_reset(quiet: bool, address: Any = None) -> None:
         if not isinstance(address, int):
             address = S.addr.get(S.current) if S.current else None
         interet.reset(S.current, address, quiet)
+        from . import trous_noirs
+        trous_noirs.on_arrival(S.current)  # 1.2.24 : ce trou noir est atteint
     except Exception as ex:
         logger.debug("Points d'interet : remise a zero impossible", exc_info=ex)
 
@@ -505,6 +512,11 @@ def journal_entry(
         S.player_contact = time.time()
     elif event in ("FSDJump", "LoadGame", "Died"):
         S.player_contact = 0.0
+    if event in ("FSDJump", "CarrierJump", "Died"):
+        # 1.2.75 (cas de l'auteur, 23/12 06:03 : retour dans Chraufue EC-D d12-38, surcharge de
+        # 05:58) : le saut consomme la surcharge. Avant, S.boosted_in gardait ce systeme et, a
+        # chaque retour, le saut auto visait sans attendre la nouvelle surcharge.
+        S.boosted_in = ""
     if event == "Loadout":
         _apply_loadout(entry)
         itineraire.apply_loadout(entry)
@@ -646,6 +658,11 @@ def journal_entry(
         except Exception as ex:
             logger.debug("Controle carburant de la route du jeu impossible", exc_info=ex)
         itineraire.from_game_route(route)  # route de la carte galactique : trajet de base
+        try:
+            from . import trous_noirs
+            trous_noirs.on_navroute(route)  # 1.2.24 : trous noirs sur la route du jeu
+        except Exception as ex:
+            logger.debug("Trous noirs de la route illisibles", exc_info=ex)
     elif event == "NavRouteClear":
         from . import autotarget
         autotarget.route_cleared()  # 1.2.14 : route effacee (validation d'une destination deja tracee)
@@ -655,6 +672,11 @@ def journal_entry(
         autotarget.confirm(S.target)
         _add_candidate(S.target, entry.get("SystemAddress"))
         _check_target_star(S.target, str(entry.get("StarClass") or ""))
+        try:
+            from . import trous_noirs
+            trous_noirs.on_target(entry)  # 1.2.24 : trou noir vise dans la carte galactique
+        except Exception as ex:
+            logger.debug("Trou noir vise illisible", exc_info=ex)
         if S.target:
             from .scan import preload
             preload(S.target)  # 1.1.4 : bulle de la prochaine etape prechargee

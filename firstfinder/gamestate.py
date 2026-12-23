@@ -57,6 +57,30 @@ def _sync_state(state: dict[str, Any] | None) -> None:
         S.fuel_cap = _num(cap.get("Main")) or S.fuel_cap
 
 
+GAME_WINDOW_CLASS = "FrontierDevelopmentsAppWinClass"
+
+
+def _game_window_active(user32) -> bool:
+    """1.2.25 (cas de l'auteur, 2026-12-18 : bordereaux restes visibles sur Windows) : le jeu est
+    reconnu a la CLASSE de sa fenetre. Avant, au titre : toute fenetre dont le titre contient
+    « Elite Dangerous » (dossier des sauvegardes du jeu, page web...) gardait l'overlay."""
+    import ctypes
+    from ctypes import wintypes
+
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    hwnd = user32.GetForegroundWindow()
+    if not hwnd:
+        return False  # bureau, changement de fenetre en cours
+    buf = ctypes.create_unicode_buffer(256)
+    if user32.GetClassNameW(hwnd, buf, 256) and buf.value:
+        if buf.value == GAME_WINDOW_CLASS:
+            return True
+        title = _foreground_title(user32)
+        return "elite - dangerous (client)" in title.lower()  # secours : titre exact du jeu
+    return _game_is_foreground(_foreground_title(user32))
+
+
 def _game_is_foreground(title: str) -> bool:
     low = (title or "").lower()
     if "market connector" in low or "edmarketconnector" in low:
@@ -74,7 +98,7 @@ def _fg_poll() -> None:
         try:
             import ctypes
 
-            fg = _game_is_foreground(_foreground_title(ctypes.windll.user32))
+            fg = _game_window_active(ctypes.windll.user32)
         except Exception:
             fg = True
     if fg != S.fg_game:

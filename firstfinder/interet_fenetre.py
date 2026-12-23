@@ -29,8 +29,14 @@ def open_window(parent) -> None:
     top.attributes("-topmost", True)
     _w.clear()
     _w["top"] = top
-    head = tk.Label(top, bg=BG, fg=TXT, font=(FONT, 14, "bold"), anchor="w")
-    head.pack(anchor="w", padx=12, pady=(10, 0))
+    hrow = tk.Frame(top, bg=BG)
+    hrow.pack(fill="x", padx=12, pady=(10, 0))
+    head = tk.Label(hrow, bg=BG, fg=TXT, font=(FONT, 14, "bold"), anchor="w")
+    head.pack(side="left")
+    # 1.2.24 (demande de l'auteur) : trous noirs a moins de 500 al, surtout non decouverts
+    bh = tk.Button(hrow, text=_L('Black holes, Wolf-Rayet'))
+    bh.configure(command=lambda: _open_bh(top))
+    bh.pack(side="right")
     _w["head"] = head
     tk.Label(top, text=_L('Ranked by interest: ★★★ must see, ★★ rare, ★ worth seeing, no star: if you pass by.'),
              bg=BG, fg=DIM, font=(FONT, 9), anchor="w").pack(anchor="w", padx=12, pady=(2, 8))
@@ -40,6 +46,14 @@ def open_window(parent) -> None:
     _w["body"] = body
     _w["sig"] = None
     _draw()
+
+
+def _open_bh(top) -> None:
+    try:
+        from .trous_noirs import open_window as bh_window
+        bh_window(top)
+    except Exception as ex:
+        logger.error("Fenetre trous noirs", exc_info=ex)
 
 
 def _draw() -> None:

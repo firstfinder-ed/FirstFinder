@@ -25,7 +25,7 @@ MODES = (
     ("neutrons", "Neutrons"),
 )
 _MODE_HELP = (
-    _L('Route mode (then « Plot »):\n• Auto: straight to the destination (no neutron detour). Looks for pristine systems on the way\n• Fast: like Auto, jumps close to max range, neutrons if the settings box is ticked. Looks for pristine systems (less room)\n• Economical: shorter jumps, less fuel. The best for discovering\n• Neutrons: neutron star highway (FSD x4 after the cone), the fastest, but looks for no pristine system\nAlso in this menu: « FSD supercharged at start ».')
+    _L('Route mode (then “Calculate”):\n• Auto: straight to the destination (no neutron detour). Looks for pristine systems on the way\n• Fast: like Auto, jumps close to max range, neutrons if the settings box is ticked. Looks for pristine systems (less room)\n• Economical: shorter jumps, less fuel. The best for discovering\n• Neutrons: neutron star highway (FSD x4 after the cone), the fastest, but looks for no pristine system\nAlso in this menu: “FSD supercharged at start”.')
 )
 
 _w: dict[str, tk.Widget] = {}
@@ -128,6 +128,15 @@ def _plus_menu(btn, on_history) -> None:
     menu.add_separator()
     menu.add_command(label=_L('Clear the system list'), command=_clear_cands)
     menu.add_command(label=_L('Copy the full analysis'), command=_copy_analysis)
+    # 1.2.25 (demande de l'auteur) : mises a jour depuis GitHub
+    from . import maj
+    menu.add_separator()
+    info = getattr(S, "update_info", None)
+    if info:
+        menu.add_command(label=_L('Update to version {v1}').format(v1=info["version"]), command=maj.install)
+        menu.add_command(label=_L('What is new (GitHub page)'), command=maj.open_page)
+    else:
+        menu.add_command(label=_L('Check for updates'), command=lambda: maj.start(force=True))
     _popup(btn, menu)
 
 
@@ -174,9 +183,9 @@ def _open_voyage(btn) -> None:
 
 
 def _key_text() -> str:
-    from .keys import _extra_text
+    from .keys import _extra_text, _keys_human
     try:
-        return _extra_text(K_KEY_TARGET) or ""
+        return _keys_human(_extra_text(K_KEY_TARGET))
     except Exception:
         return ""
 
@@ -192,7 +201,7 @@ def build_dest_bar(frame, entry_var, on_calc, on_clear, on_explore, on_home, on_
     entry = tk.Entry(row0, textvariable=entry_var, width=26)
     entry.grid(row=0, column=1, padx=(4, 0))
     entry.bind("<Return>", lambda _e: on_calc())
-    bulle(entry, _L('System to reach (Enter = Plot). A route plotted in the galaxy map also shows here.'))
+    bulle(entry, _L('System to reach (Enter = Calculate). A route plotted in the galaxy map also shows here.'))
     mode = tk.Button(row0, text=_mode_text())
     mode.configure(command=lambda: _mode_menu(mode))
     mode.grid(row=0, column=2, padx=(6, 0))
@@ -203,9 +212,10 @@ def build_dest_bar(frame, entry_var, on_calc, on_clear, on_explore, on_home, on_
     bulle(tk.Button(row0, text="✕", command=on_clear),
           _L('Stops the current route and clears the destination (it stays in the history).')).grid(
         row=0, column=4, padx=(4, 0))
-    carte = tk.Button(row0, text=_L('Map'))  # 1.1.26 (auteur) : « Vendre au plus près » sur une carte
-    carte.configure(command=lambda: _open_sale(carte))  # 1.1.27 (auteur) : a droite de la croix
-    bulle(carte, _L('Map to sell nearby: the nearest station and fleet carrier buying exploration and exobiology data, and Sol. « Go » plots the route.')).grid(row=0, column=5, padx=(4, 0))
+    # 1.2.72 (auteur) : « Carte » (ex Partir explorer) a droite de la croix, a la place de la vente
+    explore = tk.Button(row0, text=_L('Map'))
+    explore.configure(command=lambda: _open_map(explore))
+    bulle(explore, _L('Opens the galaxy map: 3 suggested voyages (near, medium, far), Previous / Next to see others, or a point picked by hand on the map.')).grid(row=0, column=5, padx=(4, 0))
     voir = tk.Button(row0, text=_L('Worth a look'))  # 1.2.21 (auteur) : liste complete
     voir.configure(command=lambda: _open_poi(voir))
     bulle(voir, _L('Everything worth a look in the current system, ranked by interest (the overlay shows the first {n} only).').format(n=10)).grid(row=0, column=6, padx=(4, 0))
@@ -218,22 +228,23 @@ def build_dest_bar(frame, entry_var, on_calc, on_clear, on_explore, on_home, on_
     _w["scan"] = scan
     auto = tk.Button(row1, text=_auto_text(), command=_toggle_autotarget)
     _w["auto"] = auto
-    # 0.73.0 (auteur) : un seul bouton, qui ouvre la carte « Partir explorer »
-    explore = tk.Button(row1, text=_L('Go exploring'))
-    explore.configure(command=lambda: _open_map(explore))
+    # 1.1.26 (auteur) : « Vendre au plus près » sur une carte ; 1.2.72 : « Ravitaillement proche »,
+    # a la place de l'ancien bouton « Carte » (positions inversees a la demande de l'auteur)
+    carte = tk.Button(row1, text=_L('Refuel nearby'))
+    carte.configure(command=lambda: _open_sale(carte))
     plus = tk.Button(row1, text=_L('More ▾'))
     plus.configure(command=lambda: _plus_menu(plus, on_history))
     items = (
         (scan, _L('Analyses the systems around you (EDSM, Spansh) and ranks those still to discover.')),
         (tk.Button(row1, text=_L('Copy #1'), command=_copy_first),
          _L('Copies the best suggested system: paste it into the galaxy map search.')),
-        (explore,
-         _L('Opens the galaxy map: 3 suggested voyages (near, medium, far), Previous / Next to see others, or a point picked by hand on the map.')),
+        (carte,
+         _L('Map to sell nearby: the nearest station and fleet carrier buying exploration and exobiology data, and Sol. “Go” plots the route.')),
         (tk.Button(row1, text=_L('Back to the bubble'), command=on_home),
          _L('Neutron highway to {home} (adjustable).').format(home=home)),
         (auto, _L('Auto jump (click = on / off): at each step, the plugin opens the galaxy map, searches for the next step, plots the route and closes the map.\n')
                + (_L('{key}: target the next step right now.').format(key=key) if key else
-                  _L('« Target now » shortcut: Settings > Shortcuts.'))),
+                  _L('“Target now” shortcut: Settings > Shortcuts.'))),
         (plus, _L('Route history, clear the list, copy the full analysis.')),
     )
     for col, (widget, tip) in enumerate(items):

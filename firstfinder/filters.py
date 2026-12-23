@@ -863,6 +863,11 @@ _TYPE_SHORT = {
     "earthlike body": "TELLURIQUE", "earth-like world": "TELLURIQUE", "water world": "AQUATIQUE",
     "ammonia world": "AMMONIAQUE", "water giant": "géante aquatique",
     "helium rich gas giant": "géante hélium", "helium gas giant": "géante hélium",
+    # 1.2.76 : noms de Spansh, qui restaient en anglais dans la ligne « Scans planètes »
+    "high metal content world": "métal élevé", "metal-rich body": "riche en métaux",
+    "rocky ice world": "rocheux glacé", "helium-rich gas giant": "géante hélium",
+    "gas giant with water-based life": "géante vie aqua.",
+    "gas giant with ammonia-based life": "géante vie amm.",
     "gas giant with water based life": "géante vie aqua.",
     "gas giant with ammonia based life": "géante vie amm.",
 }
@@ -875,6 +880,8 @@ def _type_short(body: dict[str, Any]) -> str:
     label = _TYPE_SHORT.get(low)
     if label is None and low.startswith("sudarsky class "):
         label = "géante " + sub.split()[2]
+    elif label is None and low.startswith("class ") and low.endswith(" gas giant"):
+        label = "géante " + sub.split()[1]
     label = label or sub
     terra = str(body.get("terraformingState") or "").lower()
     if terra and "not" not in terra and "terraform" in terra:
@@ -886,7 +893,7 @@ def planet_label(short: str) -> str:
     """1.1.16 (choix de l'auteur) : « 7 » -> « n°7 », pour ne pas lire « 7 AQUATIQUE » comme
     « 7 aquatiques ». Un nom qui commence par une lettre (« A 2 ») ne change pas."""
     s = str(short or "")
-    return f"n°{s}" if s[:1].isdigit() else s
+    return _L('#{v1}').format(v1=s) if s[:1].isdigit() else s
 
 
 def _here_summary_segments() -> list[list[tuple[str, str]]]:

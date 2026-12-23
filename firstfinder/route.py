@@ -362,7 +362,7 @@ def _bubble_entries() -> list[dict[str, Any]]:
 
 def _bubble_info(e: dict[str, Any]) -> str:
     if _setting_int(K_COMPACT, 1):
-        return f"{_score_label(e['score'])} | {e['label'][:40]}"
+        return f"{_score_label(e['score'])} | {e['label'][:90]}"
     return (
         _L('relevance {v1} ({v2}) | {v3}{v4}').format(v1=_score_label(e['score']), v2=e['score'], v3=e['label'], v4=_star_note(e.get('star', '')))
     )
@@ -436,7 +436,7 @@ def _route_details(plan: dict[str, Any] | None = None) -> list[tuple[str, float,
         jumps = _leg_jumps(st["leg"], plan["boost"][i - 1])
         kind = (
             "NEUTRON" if st.get("neutron") else "BOXEL" if st.get("est")
-            else "partiel" if st.get("fallback") else "candidat"
+            else _L('partially discovered') if st.get("fallback") else _L('to discover')
         )
         if _setting_int(K_COMPACT, 1):
             info = f"{kind} | {jumps}s | {st['label'][:40]}"
@@ -557,13 +557,16 @@ def _set_destination() -> None:
             # champ vide mais itineraire actif (ex. route de la carte galactique) : on le garde ;
             # seul le bouton « Effacer » l'arrete (0.42.1 : un clic l'effacait par erreur)
             S.explore_name = S.itin["dest"]["name"]
-            S.toast = (_L('Current route kept (« ✕ » button to stop it)'), time.time() + 6)
+            S.toast = (_L('Current route kept (“✕” button to stop it)'), time.time() + 6)
             _refresh_ui()
             return
         S.dest = None
         S.dest_msg = ""
         _refresh_ui()
         return
+    # 1.2.61 (cas de l'auteur, 2026-12-22 02:06) : la 1.2.59 gardait le grand voyage quand on
+    # cliquait « Calculer » avec sa destination ; plus aucun calcul n'etait possible. « Calculer »
+    # calcule toujours (destination absente ou refusee : systeme voisin connu, voir _plot_worker).
     if S.current and name.lower() == S.current.lower():  # deja sur place : rien a tracer
         from .itineraire import finish
         finish(None, toast=False)
@@ -663,7 +666,7 @@ def _explore_worker(pos: tuple[float, float, float], target=None) -> None:
         result, message = explore_pick(_new_session(), pos, target)
     except Exception as ex:
         logger.debug("Explore destination failed", exc_info=ex)
-        message = _L('Go exploring: search impossible ({v1})').format(v1=str(ex)[:70])
+        message = _L('Map: search impossible ({v1})').format(v1=str(ex)[:70])
     if result:
         explore_go(result)
     else:
@@ -689,6 +692,11 @@ def explore_pick(session, pos, target=None) -> tuple[dict[str, Any] | None, str]
     seen = {n.lower() for n in (S.known | S.visited | S.my_discovered)}
     rank = {"undisc?": 0, "partial": 1, "known": 2}
     found = [c for c in found if c["name"].lower() not in seen]
+    # 1.2.63 (demande de l'auteur) : pas de destination sous autorisation (Spansh, ou refusee par
+    # le jeu et retenue dans donnees/permis.json)
+    from . import permis
+    found = [c for c in found if not c.get("permit") and not permis.is_refused(c["name"])
+             and not permis.near_refused(c["xyz"])]
     found = itineraire.drop_visited(session, found, 40)  # deja visites (EDSM) : ecartes
     found.sort(key=lambda c: (rank.get(c["kind"], 3), -c.get("chance", 0),
                               math.dist(c["xyz"], target)))
@@ -698,7 +706,7 @@ def explore_pick(session, pos, target=None) -> tuple[dict[str, Any] | None, str]
                   "chance": best.get("chance"), "count": count,
                   "gap": math.dist(best["xyz"], target)}
     else:
-        message = _L('Go exploring: no system found near the target point')
+        message = _L('Map: no system found near the target point')
     return result, message
 
 
@@ -712,7 +720,7 @@ def explore_go(result: dict[str, Any]) -> None:
     if kind == "undisc?" and isinstance(p, (int, float)):
         label = _L('undiscovered {v1}').format(v1=chances.pct_text(p))
     else:
-        label = {"partial": "partiel"}.get(kind, "connu")
+        label = {"partial": _L('partially discovered')}.get(kind, _L('already known'))
     sol = math.dist(result["xyz"], (0.0, 0.0, 0.0))
     zone = _L(', little-visited area ({count} known systems within 50 ly)').format(count=count) if count else ""
     S.dest_msg = _L('Exploration: {v1} ({label}, {sol:.0f} ly from Sol{zone})').format(v1=result['name'], label=label, sol=sol, zone=zone)
@@ -729,7 +737,7 @@ def explore_to_system(result: dict[str, Any]) -> bool:
     """Carte « Partir explorer » : « Y aller » vers le systeme deja affiche sur la carte."""
     from .core import _set_message
     if not _route_on():
-        _set_message(_L('Go exploring: enable the route first (settings)'))
+        _set_message(_L('Map: enable the route first (settings)'))
         return False
     explore_go(result)
     return True
@@ -740,14 +748,14 @@ def _explore() -> None:
     from .core import _set_message
     from .display import _refresh_ui
     if not _route_on():
-        _set_message(_L('Go exploring: enable the route first (settings)'))
+        _set_message(_L('Map: enable the route first (settings)'))
         return
     if not S.pos:
-        _set_message(_L('Go exploring: position unknown, make a jump first'))
+        _set_message(_L('Map: position unknown, make a jump first'))
         return
     if not _setting_int(K_BOXEL, 0):
         _set_message(
-            _L('Go exploring: enable « Add guessed system names » to get undiscovered boxels on the route')
+            _L('Map: enable “Add guessed system names” to get undiscovered boxels on the route')
         )
     S.dest_msg = _L('Looking for an exploration destination...')
     _refresh_ui()
@@ -762,10 +770,10 @@ def explore_to(point) -> bool:
     from .core import _set_message
     from .display import _refresh_ui
     if not _route_on():
-        _set_message(_L('Go exploring: enable the route first (settings)'))
+        _set_message(_L('Map: enable the route first (settings)'))
         return False
     if not S.pos:
-        _set_message(_L('Go exploring: position unknown, make a jump first'))
+        _set_message(_L('Map: position unknown, make a jump first'))
         return False
     S.dest_msg = _L('Looking for a system to discover near the chosen point...')
     _refresh_ui()

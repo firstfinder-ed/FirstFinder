@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from .core import _data_dir, logger
+from .i18n import _is_fr
 
 _RES = Path(__file__).resolve().parent / "ressources" / "noms_bio.json"
 _FILE = "noms_bio.json"
@@ -65,7 +66,8 @@ def _index() -> dict[str, dict[str, str]]:
 
 
 def _lang() -> str:
-    return str((_learned or {}).get("langue") or "French/FR")
+    # 1.2.76 : tant que le jeu n'a pas donne sa langue, celle d'EDMC (avant : toujours le francais)
+    return str((_learned or {}).get("langue") or ("French/FR" if _is_fr() else "English/UK"))
 
 
 def _name(kind: str, codex_id: str) -> str:

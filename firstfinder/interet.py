@@ -171,6 +171,10 @@ def _signal(e: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
         loc = ""
     elif stype == "megaship" or "megaship" in low:
         label, score, key, tier = _L('Megaship'), 45, name, T_SEE
+        # 1.2.25 (cas de l'auteur, MU Cassiopeia, 2026-12-19) : le nom du mégavaisseau
+        # (« Generation Ship Artemis ») n'etait pas affiche : SignalName sans _Localised
+        if not loc and name and not name.startswith("$"):
+            loc = name
     elif stype == "installation":
         label, score, key, tier = "Installation", 45, name, T_SEE
     elif stype == "touristbeacon" or "tourist" in low:
@@ -191,7 +195,8 @@ def _signal(e: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     left = e.get("TimeRemaining")
     until = _ts(e) + float(left) if isinstance(left, (int, float)) else 0.0
     return key, {"label": label, "detail": detail, "score": score, "tier": tier, "count": 1,
-                 "until": until,
+                 "until": until, "ship": stype == "megaship" or "megaship" in low,
+                 "sname": name,
                  "names": {name.lower(), str(e.get("USSType") or "").lower()} - {""}}
 
 
@@ -345,7 +350,7 @@ def _planet_features(b: dict[str, Any], by_id: dict[Any, dict], siblings: dict[A
         rings = b.get("rings")
         if isinstance(rings, list) and any(
                 isinstance(r, dict) and "belt" not in str(r.get("name") or "").lower() for r in rings):
-            out.append((_L('rings seen from the ground') if land else "anneaux", 55 if land else 15 if gas else 25,
+            out.append((_L('rings seen from the ground') if land else _L('rings'), 55 if land else 15 if gas else 25,
                         T_SEE if land else T_PASS))
     parents = b.get("parents") if isinstance(b.get("parents"), list) else []
     if _opt(K_POI_MOON) and sum(1 for p in parents if isinstance(p, dict) and "Planet" in p) >= 2:
@@ -457,7 +462,7 @@ def _body_points(dump: dict[str, Any], st: dict[str, Any]) -> list[dict[str, Any
                     if fp and fp[0] == "Null":
                         c = _close_orbit(b, by_id, siblings)
                         if c:
-                            feats.append((_L('stars ') + c[0].replace("jumeaux ", ""), c[1], c[2]))
+                            feats.append((_L('stars ') + c[0].replace("jumeaux ", "").replace(" twins", ""), c[1], c[2]))
         elif b.get("type") == "Planet":
             if _opt(K_POI_PLAN):
                 feats += _planet_features(b, by_id, siblings)
@@ -505,6 +510,28 @@ def _body_points(dump: dict[str, Any], st: dict[str, Any]) -> list[dict[str, Any
     return out
 
 
+def _ship_distance(name: str) -> float | None:
+    """1.2.25 : distance (ls) d'un megavaisseau depuis l'etoile d'arrivee, d'apres les stations
+    du systeme dans Spansh (type « Mega ship »), sinon None."""
+    here = S.here_bio
+    dump = here.get("dump") if here and here.get("system") == S.current else None
+    if not isinstance(dump, dict) or not name:
+        return None
+    low = name.lower()
+    # stations du systeme, puis celles rattachees a un corps (distance du corps en secours)
+    places = [(st, None) for st in dump.get("stations") or []]
+    for b in dump.get("bodies") or []:
+        if isinstance(b, dict):
+            places += [(st, b.get("distanceToArrival")) for st in b.get("stations") or []]
+    for st, body_d in places:
+        if not isinstance(st, dict) or str(st.get("name") or "").lower() != low:
+            continue
+        d = st.get("distanceToArrival", st.get("distance_to_arrival", body_d))
+        if isinstance(d, (int, float)):
+            return float(d)
+    return None
+
+
 # ----------------------------------------------------------------- Liste affichee
 def points() -> list[dict[str, Any]]:
     """Points d'interet du systeme actuel, du plus interessant au moins interessant."""
@@ -524,8 +551,17 @@ def points() -> list[dict[str, Any]]:
                     continue
                 label = p["label"]
                 tier = p.get("tier", T_PASS)
-                out.append({"key": f"sig:{key}", "name": label, "detail": p["detail"],
-                            "score": p["score"], "tier": tier, "distv": 0.0, "dist": "",
+                detail, dist, distv = p["detail"], "", 0.0
+                if p.get("ship"):
+                    # 1.2.25 (demande de l'auteur : « je ne vois pas la position du mégavaisseau ») :
+                    # le journal ne la donne pas ; distance depuis l'arrivee si Spansh la connait
+                    d = _ship_distance(p.get("sname") or "")
+                    if d is not None:
+                        dist, distv = f"{d:,.0f} ls".replace(",", " "), d
+                    else:
+                        detail = (detail + " · " if detail else "") + _L('position: navigation panel')
+                out.append({"key": f"sig:{key}", "name": label, "detail": detail,
+                            "score": p["score"], "tier": tier, "distv": distv, "dist": dist,
                             "rare": tier == T_MUST})
         here = S.here_bio
         dump = here.get("dump") if here and here.get("system") == S.current else None
@@ -534,6 +570,12 @@ def points() -> list[dict[str, Any]]:
                 out += _body_points(dump, st)
             except Exception as ex:
                 logger.debug("Points d'interet : corps illisibles", exc_info=ex)
+        if _opt(K_POI_STAR):
+            try:  # 1.2.24 (demande de l'auteur) : trous noirs de la route du jeu / vise
+                from . import trous_noirs
+                out += trous_noirs.poi_points()
+            except Exception as ex:
+                logger.debug("Points d'interet : trous noirs illisibles", exc_info=ex)
         # 1.2.19 : niveau d'abord, puis le plus interessant, puis le plus proche
         out.sort(key=lambda p: (p["tier"], -p["score"], p["distv"]))
         _announce(st, out)

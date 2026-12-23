@@ -45,6 +45,7 @@ from .store import (
     _lay,
 )
 from .overlay import (
+    _is_types_note,
     _overlay_allowed,
 )
 
@@ -253,6 +254,10 @@ def _card_layout(
         # suivantes trop longues passent a la ligne (souhait de l'auteur)
         dot_w = int(12 * scale) if str(notes[0][0]).startswith(_L('System:')) else 0
         notes_w = max(int(120 * scale), measure("note", notes[0][0]) + 2 * pad + dot_w)
+        if not horizontal and widths:
+            # 1.2.25 (demande de l'auteur, 2026-12-18, carte galactique) : cadres empiles, le
+            # bordereau du systeme n'est plus plus etroit que les cartes du dessous
+            notes_w = max(notes_w, max(widths))
 
     cards: list[dict[str, Any]] = []
     x = y = 0
@@ -846,6 +851,10 @@ class _Banner:
         self.canvas: Any = None
         self.key: Any = None
         self.shown = False
+        # 1.2.65 : bandeau a duree minimale VISIBLE (5e champ de S.banner, en secondes)
+        self._mban: Any = None
+        self._mseen = 0.0
+        self._mlast: float | None = None
 
     def _ensure(self) -> bool:
         if self.win is not None:
@@ -890,9 +899,21 @@ class _Banner:
 
     def tick(self) -> None:
         ban = S.banner
-        if not ban or time.time() >= ban[2]:
+        now = time.time()
+        mins = ban[4] if ban and len(ban) > 4 and ban[4] else 0
+        if mins:
+            # 1.2.65 (demande de l'auteur) : le panneau de fin de chasse reste au moins `mins`
+            # secondes reellement affiche (le temps masque, carte ou jeu en arriere-plan, ne
+            # compte pas), 30 s au plus apres l'echeance
+            if self._mban is not ban:
+                self._mban, self._mseen, self._mlast = ban, 0.0, None
+            done = self._mseen >= mins or now >= ban[2] + 30
+        else:
+            done = not ban or now >= ban[2]
+        if done:
             if ban:
                 S.banner = None
+            self._mlast = None
             self.hide()
             return
         if not _setting_int(K_O_BANNER, 1):
@@ -900,15 +921,21 @@ class _Banner:
             self.hide()
             return
         if not _native_active() or not _setting_int(K_OVERLAY, 1) or not _overlay_allowed():
+            self._mlast = None
             self.hide()
             return
         if not self._ensure():
             return
+        if mins:
+            if self._mlast is not None:
+                self._mseen += now - self._mlast
+            self._mlast = now
         import tkinter.font as tkfont
 
-        title, system, _fin = ban
+        title, system = ban[0], ban[1]
+        color = ban[3] if len(ban) > 3 and ban[3] else _pal("undisc")  # 1.2.36 : couleur du verdict
         scale = max(0.6, min(2.0, _lay(K_OVSCALE, 100) / 100.0))
-        key = (title, system, scale, _pal("undisc"))
+        key = (title, system, scale, color)
         if key != self.key:
             f_title = tkfont.Font(family="Segoe UI", size=int(round(26 * scale)), weight="bold")
             f_sys = tkfont.Font(family="Segoe UI", size=int(round(15 * scale)), weight="bold")
@@ -919,9 +946,9 @@ class _Banner:
             c.config(width=w, height=h)
             c.create_polygon(
                 _round_rect_points(2, 2, w - 2, h - 2, (_skin("radius") + 2) * scale), smooth=True,
-                fill=_skin("bg"), outline=_pal("undisc"), width=2,
+                fill=_skin("bg"), outline=color, width=2,
             )
-            c.create_text(w / 2, h * 0.38, text=title, fill=_pal("undisc"), font=f_title)
+            c.create_text(w / 2, h * 0.38, text=title, fill=color, font=f_title)
             c.create_text(w / 2, h * 0.74, text=system, fill=_skin("main"), font=f_sys)
             self.size = (w, h)
             self.key = key
@@ -983,7 +1010,7 @@ def _folded(data: dict) -> dict:
     warn = _pal("warn")
     notes = data["notes"]
     # replie : la ligne Scans n'apparait qu'au depliage, tout en bas (0.64.0, souhait de l'auteur)
-    kept = notes[:1] + [n for n in notes[1:] if n[1] == warn or str(n[0]).startswith((_L('Spectrum:'), _L('Planets:'), _L('Star '), "Bio", "▸"))]
+    kept = notes[:1] + [n for n in notes[1:] if n[1] == warn or _is_types_note(n[0]) or str(n[0]).startswith(("Bio", "▸"))]
     # replie : seulement la planete bio la plus chere (la premiere « ▸ »), le reste au depliage
     # lignes deja triees par valeur restante : la premiere encore a prelever (sans ✓) ;
     # une planete finie passe la main a la suivante (0.64.1, souhait de l'auteur)
@@ -999,7 +1026,21 @@ def _folded(data: dict) -> dict:
         if len(rows) > 1 and str(rows[0][1]).startswith(_L("Loading…")):
             return rows[:2]
         return rows[:1]
-    secs = [dict(s, rows=_first(s["rows"]), foot2="") for s in data["sections"] if s.get("key") != "bubble"]
+
+    # 1.2.33 (demande de l'auteur) : la ligne trou noir / Wolf-Rayet / probable reste affichee
+    # meme repliee, a sa place (2e ligne)
+    # repere par son symbole (la couleur jaune existe aussi dans certains themes)
+    rare_marks = ("●", "✦", "◇")
+
+    def _rows(s: dict) -> list:
+        rows = s["rows"]
+        keep = _first(rows)
+        if s.get("key") == "around":
+            rare = [r for r in rows if len(r) > 4 and isinstance(r[4], (tuple, list))
+                    and str(r[4][0]).startswith(rare_marks)]
+            keep = [r for r in rows if r in keep or r in rare[:1]]
+        return keep
+    secs = [dict(s, rows=_rows(s), foot2="") for s in data["sections"] if s.get("key") != "bubble"]
     # 1.2.22 (auteur) : « À voir » replie tient sur UNE ligne : « ● À voir  ★★ Mars  831 ls »,
     # sans le nombre de points ni le detail
     for i, s in enumerate(secs):
@@ -1020,4 +1061,9 @@ def _native_poll() -> None:
         BANNER.tick()
     except Exception as ex:
         logger.debug("Bandeau tick failed", exc_info=ex)
+    try:
+        from .trous_noirs import check_sounds
+        check_sounds()  # 1.2.34 : son des que l'etoile rare est confirmee non decouverte
+    except Exception as ex:
+        logger.debug("Son etoile rare : verification ratee", exc_info=ex)
     S.frame.after(150, _native_poll)

@@ -38,7 +38,7 @@ from .inputsim import (
 )
 
 
-def _copy_index(n: int) -> bool:
+def _copy_index(n: int, explicit: bool = False) -> bool:
     if S.frame is None:
         return False
     items = _visit_list()
@@ -48,7 +48,7 @@ def _copy_index(n: int) -> bool:
         _set_message(_L('No system #{n} (the list has {v2})').format(n=n, v2=len(items)))
     else:
         name = items[n - 1][0]
-        if _clip(name):
+        if _clip(name, explicit=explicit):
             _set_message(_L('Copied #{n}: {name}').format(n=n, name=name))
             return True
         _set_message(_L('Copy failed #{n}: {name}').format(n=n, name=name))
@@ -56,12 +56,19 @@ def _copy_index(n: int) -> bool:
 
 
 def _copy_first() -> None:
-    _copy_index(1)
+    # 1.2.62 : bouton « Copier #1 » clique a la main -> vraie copie, meme avec le ciblage auto
+    _copy_index(1, explicit=True)
 
 
-def _clip(name: str) -> bool:
+def _clip(name: str, explicit: bool = False) -> bool:
     if S.frame is None:
         return False
+    from . import autotarget
+    if autotarget.enabled() and not explicit:
+        # 1.2.58 (demande de l'auteur : « ça me remplit mon presse-papier ») : avec le ciblage
+        # auto, le nom n'est plus copie ; il est garde pour Maj+1, qui le tape
+        S.last_copied = name
+        return True
     from . import clip
     try:
         if not clip.copy(name):  # 0.68.3 : hors de l'historique Win+V
@@ -76,7 +83,8 @@ def _clip(name: str) -> bool:
 def _copy_boxel(n: int) -> bool:
     if S.frame is None:
         return False
-    items = _boxel_list(filter_stars=False)  # Alt+n : filtre d'etoile non applique
+    from .trous_noirs import alt_list
+    items = alt_list()  # Alt+n : filtre d'etoile non applique ; 1.2.27 : etoiles rares en tete
     if not items and S.verifying:
         _set_message(
             _L('No boxel checked yet ({v1} being checked): try again in a few seconds').format(v1=len(S.verifying))
@@ -88,7 +96,9 @@ def _copy_boxel(n: int) -> bool:
     else:
         entry = items[n - 1]
         name = entry["name"]
-        if entry.get("vstate") == "pending":
+        # 1.2.41 (cas de l'auteur, 2026-12-21 09:15 : Alt+2 sur un probable « vérification… »,
+        # rien ne se passait) : un probable se vise tout de suite, c'est le jeu qui tranche
+        if entry.get("vstate") == "pending" and not entry.get("prob"):
             # pas encore controle dans EDSM / Spansh / EDAstro : il est peut-etre deja
             # decouvert (cas d'un nom devine pendant que l'analyse de la bulle tourne)
             _set_message(
@@ -166,6 +176,16 @@ def _check_target_star(name: str, cls: str) -> None:
     S.star_seen[name] = cls
     if not _setting_int(K_STARCHECK, 0) or name != S.last_copied:
         return
+    try:
+        # 1.2.74 (cas de l'auteur, 23/12 05:39 : « des noms a 2 lettres, une lettre ou un
+        # chiffre ») : pendant un ciblage auto (chasse aux trous noirs comprise), le ciblage juge
+        # lui-meme l'etoile. Avant, une etoile TTS / B d'un probable faisait coller le boxel
+        # suivant dans la recherche de la carte, en meme temps que la saisie du nom suivant.
+        from . import autotarget, trous_noirs
+        if autotarget.busy() or trous_noirs.is_probable(name):
+            return
+    except Exception as ex:
+        logger.debug("Verification d'etoile : ciblage inconnu", exc_info=ex)
     now = time.time()
     if now - S.star_checked.get(name, 0.0) < 10:
         return  # NavRoute et FSDTarget arrivent ensemble : un seul traitement

@@ -206,9 +206,20 @@ def _paste_worker(mode: int, text: str, enter: bool) -> None:
             user32 = ctypes.windll.user32
             _wait_modifiers_released(user32)
             time.sleep(PASTE_DELAY)
-            if mode == 1 and text:
+            typed = mode == 1 and bool(text)
+            if not typed and text:
+                # 1.2.58 : le ciblage auto ne copie plus le nom ; s'il n'est pas dans le
+                # presse-papiers, il est tape (Unicode) au lieu de coller autre chose
+                try:
+                    from .clip import _read_win
+                    typed = _read_win().strip() != text.strip()
+                except Exception:
+                    typed = False
+                if typed:
+                    _type_text(user32, text, unicode=True)
+            elif typed:
                 _type_text(user32, text)
-            else:
+            if not typed:
                 _scan_key(user32, SC_CTRL, False)
                 _scan_key(user32, SC_V, False)
                 _scan_key(user32, SC_V, True)

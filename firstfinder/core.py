@@ -177,6 +177,8 @@ class _State:
         self.msg_ids: set[str] = set()
         self.events: collections.deque = collections.deque(maxlen=60)
         self.dest_bar: Any = None
+        self.update_info: dict[str, Any] | None = None  # 1.2.25 : version plus recente sur GitHub
+        self.update_done = ""  # 1.2.25 : version installee par « Mettre a jour » (relancer EDMC)
         self.edastro_bad = 0
         self.verify_errors: dict[str, int] = {}
         self.verify_starts: list[float] = []

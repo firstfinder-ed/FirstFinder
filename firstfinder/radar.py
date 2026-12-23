@@ -18,7 +18,7 @@ recoupees avec la table d'ED Outrider.
 """
 from __future__ import annotations
 
-from .i18n import _L
+from .i18n import _L, dsep
 from collections import deque
 from typing import Any
 import json
@@ -248,7 +248,7 @@ def radar_journal(entry: dict[str, Any]) -> None:
 
 
 def _fmt_m(m: float) -> str:
-    return f"{m / 1000:.1f} km".replace(".", ",") if m >= 1000 else f"{int(round(m))} m"
+    return f"{m / 1000:.1f} km".replace(".", dsep()) if m >= 1000 else f"{int(round(m))} m"
 
 
 def _auto_half(colony: int | None, pending: list[list[float]]) -> float:
